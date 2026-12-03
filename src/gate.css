@@ -10,3 +10,5 @@
 .glist a:hover{background:var(--accent-soft)} .glist span{color:var(--muted);font-size:12px;font-weight:400}
 .userbox{border-top:1px solid var(--line);padding:12px 8px 0;display:flex;flex-direction:column;gap:2px;font-size:12px}
 .userbox b{font-weight:600;overflow-wrap:anywhere} .userbox span{color:var(--muted)} .userbox .actions{gap:10px;margin-top:4px}
+
+.gform[hidden]{display:none}
