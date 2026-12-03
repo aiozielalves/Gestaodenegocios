@@ -412,7 +412,7 @@ function bindModelos(){
 }
 /* ---------- espaço da empresa e acessos (Supabase) ---------- */
 const ESP={};
-const linkDe = c => c.link || (c.slug ? location.origin+location.pathname.replace(/admin\.html$/,"")+"?empresa="+c.slug : "");
+const linkDe = c => c.link || (c.slug ? location.origin+location.pathname.replace(/admin(\.html)?$/,"")+"?empresa="+c.slug : "");
 function espacoHTML(c){
   if (!window.GNS) return "";
   if (!c.empresa_id) return `<div class="panel" style="background:var(--sunk)"><h3 style="margin:0;font-size:15px">Espaço da empresa</h3><p class="note">Cria a empresa na plataforma com a estrutura abaixo, regras padrão da IA e o link de acesso.</p><div class="actions"><button class="btn pri" id="dCriar">Criar espaço da empresa</button></div></div>`;
@@ -433,7 +433,7 @@ function bindEspaco(c, up){
       const est=c.estrutura||montarEstrutura("servicos",[],false);
       const docs=[["empresa",{nome:c.nome,segmento:c.segmento||"",anoInicial:new Date().getFullYear(),criadoEm:Date.now()}],["estrutura",est],["regras",{texto:REGRAS_PADRAO}],["mapCA",{map:{}}],["fichas",{custos:{}}]];
       const {error:e2}=await GNS.sb.from("docs").insert(docs.map(([id,data])=>({empresa_id:emp.id,col:"config",id,data}))); if(e2) throw e2;
-      const link=location.origin+location.pathname.replace(/admin\.html$/,"")+"?empresa="+slug;
+      const link=location.origin+location.pathname.replace(/admin(\.html)?$/,"")+"?empresa="+slug;
       await up({empresa_id:emp.id, slug, link, proximo:"Convidar a equipe e carregar o histórico"});
       setStatus("Espaço criado. Convide a equipe abaixo.");
     }catch(err){ setStatus("Não foi possível criar ("+(err.message||err)+").", true); b.disabled=false; }
