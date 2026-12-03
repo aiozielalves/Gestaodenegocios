@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestão de Negócios</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: console — fixed left rail of modules (top strip on phones), each module a stack of panels; summary first, detail below */
+:root{
+  /* Tema único claro: fundo branco, verde-floresta como acento, cinzas levemente esverdeados */
+  color-scheme: light;
+  --bg:#ffffff; --surface:#ffffff; --rail:#f7f9f7; --sunk:#f2f5f2; --line:#e3e8e3; --fg:#17211a; --muted:#5f6b62;
+  --accent:#23683a; --accent-soft:#e6f2e9; --plan:#c3ccc5;
+  --good:#1d7a43; --good-bg:#e3f4e9; --warn:#946300; --warn-bg:#fdf1d6; --bad:#b3261e; --bad-bg:#fbe4e1; --neu:#5f6b62; --neu-bg:#eef1ee;
+  --ifood:#d1382d; --anota:#2457a6; --c1:#d1382d; --c2:#2457a6; --c3:#c27d0e; --c4:#6b46c1; --c5:#0f766e;
+  --shadow:0 1px 2px rgba(23,33,26,.05), 0 1px 1px rgba(23,33,26,.03);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--f-body);margin:0}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding-left:max(14px,env(safe-area-inset-left,0px))}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.brand b{font:700 22px/1.1 var(--f-display);letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.navgrp{display:flex;flex-direction:column;gap:2px}
+.navgrp h6{margin:0 0 4px;padding:0 8px;font:500 10.5px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--sunk)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav .cnt{font:500 11px var(--f-mono);background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:0 6px}
+.rail .foot{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 8px;line-height:1.45}
+main{padding-block:28px 56px;padding-left:max(16px,2.4vw);padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.head h1{margin:0;font:700 clamp(22px,2.6vw,30px)/1.1 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl label{font-size:12px;color:var(--muted)}
+select,input[type=number]{font:500 13px var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=number]{width:84px;font-family:var(--f-mono)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gmain{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.gwide{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1400px){.gwide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){.gmain{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font:600 15px/1.3 var(--f-body)}
+.panel h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.src{font-size:11.5px;color:var(--muted)}
+.src code{font-family:var(--f-mono);font-size:11px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font:600 24px/1.1 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .sub{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 11.5px/1 var(--f-body);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-fav{background:var(--good-bg);color:var(--good)} .p-med{background:var(--neu-bg);color:var(--neu)}
+.p-ate{background:var(--warn-bg);color:var(--warn)} .p-cri{background:var(--bad-bg);color:var(--bad)}
+.tw{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 11px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface);position:sticky;top:0}
+td{font-family:var(--f-mono);font-size:12.5px}
+th:first-child,td:first-child{text-align:left;font-family:var(--f-body);font-size:13px;position:sticky;left:0;background:var(--surface)}
+tr.tot td{font-weight:600;background:var(--sunk)} tr.tot td:first-child{background:var(--sunk)}
+tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+td.neg{color:var(--bad)} td.pos{color:var(--good)}
+td.dim{color:var(--muted)}
+td.wrap{white-space:normal;min-width:220px;font-family:var(--f-body);font-size:12.5px;text-align:left}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--f-mono)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;min-width:60px}
+.bar span{display:block;height:100%;background:var(--accent)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.stage{display:flex;flex-direction:column;gap:8px}
+.stage h3{margin:0;font:600 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.node{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.node b{font-weight:600;font-size:13px}
+.node span{font-size:12px;color:var(--muted)}
+.node.in{border-left:3px solid var(--plan)} .node.core{border-left:3px solid var(--accent)} .node.out{border-left:3px solid var(--warn)}
+.matrix td.ok{color:var(--good)} .matrix td.no{color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.dot.ok{background:var(--good)} .dot.no{border:1.5px solid var(--line)} .dot.part{background:var(--warn)}
+.note{font-size:12.5px;color:var(--muted);max-width:75ch}
+.pend{display:flex;flex-direction:column;gap:10px}
+.pend article{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;background:var(--surface)}
+.pend .n{font:600 13px var(--f-mono);color:var(--bad)}
+.pend h4{margin:0;font-size:14px}
+.pend p{margin:0;color:var(--muted);font-size:13px;grid-column:2}
+.pend .meta{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.chip{background:var(--sunk);border-radius:4px;padding:2px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:500 12.5px var(--f-body);background:var(--surface);color:var(--fg);border:0;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dan{color:var(--bad);border-color:var(--bad-bg)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.form input,.form select,.form textarea,.inl{font:400 13.5px var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+.form textarea{min-height:70px;resize:vertical}
+.inl{width:auto;padding:4px 6px;font-size:12.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:12.5px;color:var(--muted)}
+.status.err{color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:500 12px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pend article.done{opacity:.62}
+.pend .ctrls{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.late{color:var(--bad);font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted);text-align:center}
+.cat{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.cat:first-child{border-top:0;padding-top:0}
+.cat header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.cat h3{margin:0;font:600 14px var(--f-body)}
+.addlink{font:500 11.5px var(--f-body);color:var(--accent);text-decoration:none;margin-left:6px;white-space:nowrap}
+.addlink:hover{text-decoration:underline}
+@media (max-width:820px){.form{grid-template-columns:minmax(0,1fr)}}
+.tg{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 4px 0 0;width:16px}
+table.plan td.cell{cursor:default}
+table.plan td.ed{cursor:text}
+table.plan td.ed:hover{background:var(--accent-soft)}
+table.plan td.man{color:var(--accent);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+table.plan tr.grp td{background:var(--sunk)}
+table.plan tr.grp td:first-child{background:var(--sunk)}
+.inl.num{text-align:right;font-family:var(--f-mono);width:84px}
+.cellin{width:88px;padding:2px 4px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--line);border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;color:var(--muted);background:var(--bg)}
+.drop b{color:var(--fg);font-size:14px}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.files li > div:first-child{min-width:0;overflow-wrap:anywhere}
+.warn{color:var(--warn);font-size:12px}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.check .dim{display:block;font-size:12px;margin-left:16px}
+table.rev tr.off td{opacity:.5}
+.verdict .vhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.verdict .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vtitle{margin:4px 0 6px;font:700 clamp(19px,2.2vw,26px)/1.2 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;flex:none}
+.score b{font:700 30px/1 var(--f-mono)} .score span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.prio{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
+.reltexto p{margin:0 0 10px;max-width:75ch;line-height:1.6}
+table.rev td{vertical-align:middle}
+.linkbtn{border:0;background:none;padding:0;color:var(--fg);font:inherit;font-size:12.5px;text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:pointer;text-align:left}
+.linkbtn:hover{color:var(--accent)}
+.nav a.off{opacity:.35;pointer-events:none}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg)}
+.form input[type=checkbox],.chk input[type=checkbox]{width:auto;flex:none;margin:0;accent-color:var(--accent)}
+.form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:13px}
+textarea.regras{width:100%;min-height:220px;font:12.5px/1.5 var(--f-mono);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px}
+tr.off td{opacity:.5}
+.verdict .vhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.verdict .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vtitle{margin:4px 0 6px;font:700 clamp(19px,2.2vw,26px)/1.2 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;flex:none}
+.score b{font:700 30px/1 var(--f-mono)} .score span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.prio{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
+.reltexto p{margin:0 0 10px;max-width:75ch;line-height:1.6}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}
+  .rail{position:sticky;height:auto;flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-right:0;border-bottom:1px solid var(--line);z-index:5}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .brand span,.navgrp h6,.rail .foot{display:none}
+  .brand b{font-size:17px;white-space:nowrap}
+  .navgrp{flex-direction:row}
+  .nav a{white-space:nowrap}
+  .g2,.g3,.flow{grid-template-columns:minmax(0,1fr)}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+@media (max-width:480px){.g4{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.view{animation:fade .18s ease-out}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+</style>
+
+<style>#gnGate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.gatebox{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.gatebrand b{display:block;font:700 24px/1.1 var(--f-display)} .gatebrand span{color:var(--muted);font-size:13px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;font-size:14px}
+.gor{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--line)}
+.gform{display:flex;flex-direction:column;gap:8px}.gform input{font:400 14px var(--f-body);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+.glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.glist a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500}
+.glist a:hover{background:var(--accent-soft)} .glist span{color:var(--muted);font-size:12px;font-weight:400}
+.userbox{border-top:1px solid var(--line);padding:12px 8px 0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.userbox b{font-weight:600;overflow-wrap:anywhere} .userbox span{color:var(--muted)} .userbox .actions{gap:10px;margin-top:4px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>window.GN_MODO="empresa";</script>
+<script src="js/supa-shim.js"></script>
+</head><body>
+<div class="app">
+  <nav class="rail" aria-label="Módulos">
+    <div class="brand"><b id="brandEmp">Gestão de Negócios</b><span id="brandSub">Gestão de Negócios</span></div>
+    <div class="navgrp nav"><h6>Resultado</h6>
+      <a href="#relatorio">Relatório estratégico</a>
+      <a href="#painel">Visão geral</a>
+      <a href="#dre">DRE &amp; desvios</a>
+      <a href="#canais" id="navCanais">Canais de venda</a>
+    </div>
+    <div class="navgrp nav"><h6>Orçamento</h6>
+      <a href="#orcamento">Planejamento</a>
+      <a href="#realizacao">Realização</a>
+      <a href="#acompanhamento">Orçado × realizado</a>
+    </div>
+    <div class="navgrp nav" id="navSnap"><h6>Operação (planilha)</h6>
+      <a href="#produtos">Cardápio &amp; preços</a>
+      <a href="#cmv">Insumos &amp; CMV</a>
+      <a href="#caixa">Fluxo de caixa</a>
+    </div>
+    <div class="navgrp nav"><h6>Governança</h6>
+      <a href="#pendencias">Pendências <span class="cnt" id="pendCnt" hidden></span></a>
+      <a href="#acoes">Plano de ação <span class="cnt" id="acoesCnt" hidden></span></a>
+      <a href="#arquitetura">Arquitetura &amp; fechamento</a>
+      <a href="#config" id="navAdmin">Administração</a>
+    </div>
+    <div class="userbox" id="userBox" hidden></div>
+    <div class="foot" id="railFoot">Cada empresa é um espaço isolado: só quem foi convidado vê os dados, e cada pessoa vê os módulos do seu papel.</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<script>
+let D = {real:[], plan:[], canais:[]};
+const M = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MF = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const store = { get(k,d){try{const v=localStorage.getItem("gn."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem("gn."+k,JSON.stringify(v))}catch(e){}} };
+const P_DEF = {amar:0.05, verm:0.1, min:1000, mc:0.45, mo:0.08};
+const P = Object.assign({}, P_DEF, store.get("params", {})||{});
+const line = (arr, lab) => arr.find(x => x.l.toUpperCase().startsWith(lab.toUpperCase()));
+let ANO = store.get("ano", new Date().getFullYear());
+let RB = zeros12(), closed = Array(12).fill(false), lastClosed = -1, mes = store.get("mes", 9);
+function zeros12(){ return Array(12).fill(0); }
+
+const nf0 = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl = v => (v<0?"−":"")+"R$ "+nf0.format(Math.abs(v));
+const brlK = v => { const a=Math.abs(v); const s=v<0?"−":""; return a>=1e6? s+"R$ "+nf2.format(a/1e6)+" mi" : a>=1e3? s+"R$ "+nf1.format(a/1e3)+" mil" : s+"R$ "+nf0.format(a); };
+const pc = (v,d=1) => (v==null||!isFinite(v))?"—":(v<0?"−":"")+new Intl.NumberFormat("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}).format(Math.abs(v*100))+"%";
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sum = a => a.reduce((s,x)=>s+(+x||0),0);
+const acum = (v,i) => sum(v.slice(0,i+1).filter((_,k)=>closed[k]));
+
+/* ---------- Farol (mesma regra da aba "Análise DRE") ---------- */
+const isPct = l => l.includes("%");
+const isRev = l => { const x=(D.real||[]).find(y=>y.l===l); return x ? !!x.rev : !l.startsWith("(-)"); };
+function farol(label, real, plan, revFlag){
+  const dv = real - plan, rev = revFlag ?? isRev(label);
+  const eff = rev ? dv : -dv, p = plan ? dv/Math.abs(plan) : 0;
+  let k="med", t="Na média";
+  if (Math.abs(dv) >= P.min){
+    if (eff >= 0){k="fav"; t="Favorável";}
+    else if (Math.abs(p) > P.verm){k="cri"; t="Crítico";}
+    else if (Math.abs(p) > P.amar){k="ate"; t="Atenção";}
+  }
+  let leit = "Aderente ao orçamento";
+  if (k==="fav") leit = rev ? `Acima do orçado em ${brl(Math.abs(dv))} — ganho no resultado` : `Gasto abaixo do orçado em ${brl(Math.abs(dv))} — ganho no resultado`;
+  if (k==="ate"||k==="cri") leit = rev ? `Abaixo do orçado em ${brl(Math.abs(dv))} (${pc(Math.abs(p))}) — investigar volume, preço e mix` : `Gasto acima do orçado em ${brl(Math.abs(dv))} (${pc(Math.abs(p))}) — revisar causa e renegociar`;
+  return {dv,p,eff,k,t,leit};
+}
+const pill = f => `<span class="pill p-${f.k}">${f.t}</span>`;
+
+/* ---------- Gráfico de colunas + linha (SVG) ---------- */
+function nice(max,min=0){ const span=max-min||1; const step=Math.pow(10,Math.floor(Math.log10(span/4))); const m=[1,2,2.5,5,10].find(x=>span/(x*step)<=5)*step; return {lo:Math.floor(min/m)*m, hi:Math.ceil(max/m)*m, step:m}; }
+function chart({labels, bars=[], lines=[], h=230, fmt=brlK, active=-1}){
+  const W=720, L=64, R=12, T=12, B=26, ih=h-T-B, iw=W-L-R;
+  const all=[...bars.flatMap(s=>s.v),...lines.flatMap(s=>s.v)].filter(v=>v!=null);
+  const sc=nice(Math.max(0,...all), Math.min(0,...all));
+  const af = fmt===brlK ? (v=>{ const a=Math.abs(v), sg=v<0?"−":""; return a>=1e6? sg+nf1.format(a/1e6)+" mi" : a>=1e3? sg+nf0.format(a/1e3)+" mil" : sg+nf0.format(a); }) : fmt;
+  const y=v=>T+ih-(v-sc.lo)/(sc.hi-sc.lo)*ih, gw=iw/labels.length, bw=Math.min(22,(gw-10)/Math.max(1,bars.length));
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
+  for(let v=sc.lo; v<=sc.hi+1e-9; v+=sc.step){ s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v===0?1.4:1}" ${v===0?"":'stroke-dasharray="2 3"'}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${af(v)}</text>`; }
+  labels.forEach((lb,i)=>{ const cx=L+gw*i+gw/2;
+    if(i===active) s+=`<rect x="${L+gw*i+2}" y="${T}" width="${gw-4}" height="${ih}" fill="var(--accent-soft)" opacity=".6"/>`;
+    bars.forEach((b,j)=>{ const v=b.v[i]; if(v==null) return; const x=cx-bars.length*bw/2+j*bw; const y0=y(0), y1=y(v); s+=`<rect x="${x+1}" y="${Math.min(y0,y1)}" width="${bw-2}" height="${Math.max(1,Math.abs(y1-y0))}" rx="2" fill="${b.c}"><title>${b.n} ${M[i]}: ${fmt(v)}</title></rect>`; });
+    s+=`<text x="${cx}" y="${h-8}" text-anchor="middle">${lb}</text>`; });
+  lines.forEach(ln=>{ let d="", pts=""; ln.v.forEach((v,i)=>{ if(v==null) return; const x=L+gw*i+gw/2; d+=(d?"L":"M")+x+" "+y(v); pts+=`<circle cx="${x}" cy="${y(v)}" r="${i===active?4.5:3}" fill="${ln.c}" stroke="var(--surface)" stroke-width="1.5"><title>${ln.n} ${M[i]}: ${fmt(v)}</title></circle>`; }); s+=`<path d="${d}" fill="none" stroke="${ln.c}" stroke-width="2" ${ln.dash?'stroke-dasharray="5 4"':""}/>${pts}`; });
+  return s+"</svg>";
+}
+const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
+const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
+const mesSel = () => `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]?"":"disabled"}>${MF[i]}${closed[i]?"":" (não fechado)"}</option>`).join("")}</select></div>`;
+const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1><p>${p}</p></div>${ctl}</header>`;
+const nulls = v => v.map((x,i)=>closed[i]?x:null);
+const snapVazio = t => head(t, "Este módulo mostra dados operacionais importados da planilha da empresa.") + `<div class="empty">Esta empresa ainda não tem dados operacionais importados.</div>`;
+
+/* ---------- Views ---------- */
+const V = {};
+V.painel = () => {
+  if (lastClosed<0) return semRealizado("Visão geral");
+  const r=k=>line(D.real,k).v[mes], p=k=>line(D.plan,k).v[mes];
+  const rb=r("RECEITA BRUTA"), lb=r("LUCRO BRUTO"), lo=r("(=) LUCRO OPERACIONAL"), ll=r("(=) LUCRO LÍQUIDO"), df=r("(-) Despesas Financeiras");
+  const mc=lb/rb, mo=lo/rb;
+  const k = (lab,val,sub) => `<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${sub}</span></div>`;
+  const fR=farol("RECEITA BRUTA",rb,p("RECEITA BRUTA")), fL=farol("(=) LUCRO LÍQUIDO",ll,p("(=) LUCRO LÍQUIDO"));
+  const devs = D.real.filter(x=>CATS.includes(x.l)).map(x=>({l:x.l,...farol(x.l,x.v[mes],line(D.plan,x.l).v[mes])})).filter(x=>x.k==="cri"||x.k==="ate").sort((a,b)=>a.eff-b.eff).slice(0,5);
+  const chs=D.canais.map(c=>({c:c.ch, r:line(c.linhas,"RECEITA BRUTA").v[mes], lb:line(c.linhas,"LUCRO BRUTO").v[mes]})); const tch=chs.reduce((t,x)=>t+x.r,0);
+  return head(`Visão geral — ${MF[mes]}`, "Resultado do mês contra o planejamento, com os desvios que pedem ação primeiro.", mesSel()) +
+  `<section class="grid g4">
+    ${k("Receita bruta", brlK(rb), `${pill(fR)} plano ${brlK(p("RECEITA BRUTA"))}`)}
+    ${k("Margem de contribuição", pc(mc), `<span class="pill p-${mc>=P.mc?"fav":mc>=P.mc-0.05?"ate":"cri"}">meta ${pc(P.mc)}</span>`)}
+    ${k("Lucro operacional", brlK(lo), `<span class="pill p-${mo>=P.mo?"fav":mo>=0?"ate":"cri"}">${pc(mo)} da receita · meta ${pc(P.mo)}</span>`)}
+    ${k("Lucro líquido", brlK(ll), `${pill(fL)} desp. financeiras ${brlK(df)}`)}
+  </section>
+  <section class="grid gmain">
+    <div class="panel"><h2>Receita e lucro líquido <small>realizado × plano, ${ANO}</small></h2>
+      <div class="chart">${chart({labels:M,active:mes,bars:[{n:"Receita plano",c:"var(--plan)",v:line(D.plan,"RECEITA BRUTA").v},{n:"Receita real",c:"var(--accent)",v:nulls(RB)}],lines:[{n:"Lucro líquido",c:"var(--warn)",v:nulls(line(D.real,"(=) LUCRO LÍQUIDO").v)}]})}</div>
+      ${legend([["Receita plano","var(--plan)"],["Receita realizada","var(--accent)"],["Lucro líquido realizado","var(--warn)"]])}
+      <p class="src">Realizado: histórico e arquivos importados em Realização. Plano: módulo Planejamento. Meses sem realizado ficam em branco.</p>
+    </div>
+    <div class="panel"><h2>Desvios que pedem ação <small>${MF[mes]}</small></h2>
+      ${devs.length? `<div class="tw"><table><thead><tr><th>Linha</th><th>Desvio</th><th>Farol</th></tr></thead><tbody>${devs.map(d=>`<tr><td>${esc(d.l)}</td><td class="neg">${brl(d.eff)}</td><td>${pill(d)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Nenhum desvio desfavorável acima dos limites neste mês.</p>`}
+      ${chs.length>1?`<h2 style="margin-top:6px">Canais no mês</h2>
+      <div class="tw"><table><thead><tr><th>Canal</th><th>Receita</th><th>Part.</th><th>MC %</th></tr></thead><tbody>
+        ${chs.map(x=>`<tr><td><span class="dot" style="background:${x.c.cor}"></span> ${esc(x.c.nome)}</td><td>${brlK(x.r)}</td><td>${pc(tch?x.r/tch:0,0)}</td><td>${pc(x.r?x.lb/x.r:null)}</td></tr>`).join("")}
+      </tbody></table></div>`:""}
+      <a href="#dre" class="src">Abrir DRE completo →</a>
+      <h2 style="margin-top:6px">Governança</h2>
+      <div id="livePainel">${painelLive()}</div>
+    </div>
+  </section>`;
+};
+
+V.dre = () => {
+  let mode = store.get("dreMode","mes");
+  if (lastClosed<0 && mode!=="orc") mode="orc";
+  let rows="";
+  D.real.forEach(x=>{
+    const pl=line(D.plan,x.l).v;
+    const tot = x.l.startsWith("(=)") || x.l==="(-) DESPESAS FIXAS" || (!x.g && !x.l.startsWith("(") && x.l===x.l.toUpperCase());
+    const sub = !!x.g;
+    if(mode==="mes"){
+      if(isPct(x.l)){ rows+=`<tr class="sub"><td>${esc(x.l)}</td><td class="dim">${pc(x.v[mes])}</td><td class="dim">${pc(pl[mes])}</td><td></td><td></td><td></td><td></td><td class="dim">${pc(acum(line(D.real,isPct(x.l)&&x.l.startsWith("Margem de")?"LUCRO BRUTO":"(=) LUCRO OPERACIONAL").v,mes)/acum(RB,mes))}</td><td></td></tr>`; return; }
+      const f=farol(x.l,x.v[mes],pl[mes]), ar=acum(x.v,mes), ap=acum(pl,mes), fa=farol(x.l,ar,ap);
+      const canAct = (f.k==="ate"||f.k==="cri") && CATS.includes(x.l);
+      rows+=`<tr class="${tot?"tot":sub?"sub":""}"><td>${esc(x.l)}${canAct?`<a class="addlink" href="#acoes" data-prefill="${esc(x.l)}">+ ação</a>`:""}</td><td>${brl(x.v[mes])}</td><td class="dim">${brl(pl[mes])}</td><td class="${f.eff<0&&f.k!=="med"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pc(f.p)}</td><td>${pill(f)}</td><td class="wrap">${esc(f.leit)}</td><td>${brl(ar)}</td><td>${pill(fa)}</td></tr>`;
+    } else {
+      const vv = mode==="orc" ? pl : x.v, sh = i => mode==="orc" || closed[i];
+      rows+=`<tr class="${tot?"tot":sub?"sub":""}"><td>${esc(x.l)}</td>${vv.map((v,i)=>`<td class="${sh(i)?"":"dim"}">${sh(i)?(isPct(x.l)?pc(v):brlK(v)):"—"}</td>`).join("")}<td>${isPct(x.l)?"":brlK(mode==="orc"?sum(vv):acum(vv,11))}</td></tr>`;
+    }
+  });
+  const thead = mode==="mes" ? `<tr><th>Linha do DRE</th><th>Real ${M[mes]}</th><th>Plano ${M[mes]}</th><th>Desvio R$</th><th>Desvio %</th><th>Farol</th><th style="text-align:left">Leitura / ação sugerida</th><th>Real acum.</th><th>Farol acum.</th></tr>` : `<tr><th>Linha do DRE</th>${M.map(m=>`<th>${m}</th>`).join("")}<th>Ano</th></tr>`;
+  return head(`DRE gerencial & análise de desvios — ${ANO}`, "Realizado × orçado por linha, com farol automático. Os limites são editáveis e recalculam tudo na hora.", `<div class="ctl"><div class="seg" role="group" aria-label="Visão"><button id="mMes" aria-pressed="${mode==="mes"}" ${lastClosed<0?"disabled":""}>Mês</button><button id="mAno" aria-pressed="${mode==="ano"}" ${lastClosed<0?"disabled":""}>Realizado no ano</button><button id="mOrc" aria-pressed="${mode==="orc"}">Orçado no ano</button></div>${mode==="mes"?mesSel():`<div class="ctl">${anoSel()}</div>`}</div>`) +
+  `<section class="panel"><h2>Parâmetros do farol</h2>
+    <div class="ctl" style="gap:16px">
+      <label>Atenção acima de <input type="number" id="pAmar" step="1" value="${Math.round(P.amar*100)}"> %</label>
+      <label>Crítico acima de <input type="number" id="pVerm" step="1" value="${Math.round(P.verm*100)}"> %</label>
+      <label>Desvio mínimo relevante R$ <input type="number" id="pMin" step="100" value="${P.min}"></label>
+      <label>Meta MC <input type="number" id="pMc" step="0.1" value="${(P.mc*100).toFixed(1)}"> %</label>
+      <label>Meta margem op. <input type="number" id="pMo" step="0.1" value="${(P.mo*100).toFixed(1)}"> %</label>
+    </div>
+    <div class="legend">${pill({k:"fav",t:"Favorável"})}${pill({k:"med",t:"Na média"})}${pill({k:"ate",t:"Atenção"})}${pill({k:"cri",t:"Crítico"})}<span>Desvios abaixo do mínimo relevante não são sinalizados. Acumulado considera só meses fechados.</span></div>
+  </section>
+  <section class="panel"><div class="tw"><table><thead>${thead}</thead><tbody>${rows}</tbody></table></div>
+  <p class="src">Realizado e orçado calculados conta a conta (módulos Realização e Planejamento), agrupados pelo papel de cada centro de custo (Configurações).</p></section>`;
+};
+
+V.canais = () => {
+  if (lastClosed<0) return semRealizado("Canais de venda");
+  if (!D.canais.length) return head("Canais de venda","Nenhum canal cadastrado.") + `<div class="empty">Cadastre os canais de venda em <a href="#config">Administração</a>.</div>`;
+  const C=D.canais, g=(a,k)=>line(a,k).v;
+  const tbl = ({ch,linhas:arr}) => `<div class="panel"><h2><span class="dot" style="background:${ch.cor}"></span> DRE ${esc(ch.nome)} <small>${MF[mes]}</small></h2><div class="tw"><table><thead><tr><th>Linha</th><th>${M[mes]}</th><th>% receita</th><th>Ano</th></tr></thead><tbody>${arr.map(x=>isPct(x.l)?`<tr class="sub"><td>${esc(x.l)}</td><td>${pc(x.v[mes])}</td><td></td><td></td></tr>`:`<tr class="${x.l.startsWith("(-)")?"sub":"tot"}"><td>${esc(x.l)}</td><td>${brl(x.v[mes])}</td><td class="dim">${pc(arr[0].v[mes]?x.v[mes]/arr[0].v[mes]:null)}</td><td>${brlK(acum(x.v,11))}</td></tr>`).join("")}</tbody></table></div></div>`;
+  const comDed = C.filter(c=>c.linhas.length>6);
+  return head(`Canais de venda — ${ANO}`, "Quanto cada canal fatura e quanto sobra depois de deduções (taxas, comissões, promoções) e CMV.", mesSel()) +
+  `<section class="grid gwide">${C.map(tbl).join("")}</section>
+  <section class="grid g2">
+    <div class="panel"><h2>Receita por canal <small>${ANO}</small></h2><div class="chart">${chart({labels:M,active:mes,bars:C.map(c=>({n:c.ch.nome,c:c.ch.cor,v:nulls(g(c.linhas,"RECEITA BRUTA"))}))})}</div>${legend(C.map(c=>[esc(c.ch.nome),c.ch.cor]))}</div>
+    <div class="panel"><h2>Margem de contribuição % <small>por canal</small></h2><div class="chart">${chart({labels:M,active:mes,fmt:v=>pc(v,0),lines:C.map(c=>({n:c.ch.nome,c:c.ch.cor,v:nulls(g(c.linhas,"RECEITA BRUTA").map((r,i)=>r?g(c.linhas,"LUCRO BRUTO")[i]/r:null))}))})}</div>${legend(C.map(c=>[esc(c.ch.nome),c.ch.cor]))}</div>
+  </section>
+  ${comDed.map(({ch,linhas})=>{ const r=g(linhas,"RECEITA BRUTA"), ded=linhas.filter(x=>x.l.startsWith("(-)")&&!x.l.includes("CMV")); return `<section class="panel"><h2>Deduções do canal ${esc(ch.nome)} <small>% da receita bruta do canal</small></h2>
+    <div class="tw"><table><thead><tr><th>Componente</th>${M.map(m=>`<th>${m}</th>`).join("")}</tr></thead><tbody>
+    ${ded.map(c=>`<tr><td>${esc(c.l.replace("(-) ",""))}</td>${c.v.map((v,i)=>`<td class="${closed[i]&&r[i]?"":"dim"}">${closed[i]&&r[i]?pc(v/r[i]):"—"}</td>`).join("")}</tr>`).join("")}
+    <tr class="tot"><td>Total</td>${M.map((_,i)=>`<td>${closed[i]&&r[i]?pc(sum(ded.map(c=>c.v[i]))/r[i]):"—"}</td>`).join("")}</tr>
+    </tbody></table></div></section>`; }).join("")}`;
+};
+
+V.produtos = () => {
+  if (!LIVE.snap) return snapVazio("Cardápio & preços");
+  const D=LIVE.snap;
+  const cats=[...new Set(D.port.map(p=>p.cat))];
+  const cat=store.get("cat","Pizzas"); const sel=cats.includes(cat)?cat:cats[0];
+  const list=D.port.filter(p=>p.cat===sel).map(p=>({...p,cmv:p.c/p.v,mc:p.v-p.c,cmvI:p.ifr?p.c/p.ifr:null})).sort((a,b)=>a.def-b.def);
+  const abc=D.abc.slice().sort((a,b)=>b.mc-a.mc);
+  const maxMc=Math.max(...abc.map(a=>a.mc));
+  const cls=c=>String(c||"").charAt(0);
+  const below=list.filter(p=>p.def<0).length;
+  return head("Cardápio & preços", "Ficha técnica, preço de balcão e preço no iFood. A defasagem mostra quanto cada item recebe abaixo do preço sugerido para manter a margem no marketplace.", `<div class="ctl"><label for="catSel">Categoria</label><select id="catSel">${cats.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("")}</select></div>`) +
+  `<section class="panel"><h2>${esc(sel)} <small>${list.length} itens · ${below} com preço iFood abaixo do sugerido</small></h2>
+   <div class="tw"><table><thead><tr><th>Produto</th><th>Custo</th><th>Preço balcão</th><th>CMV %</th><th>MC R$</th><th>Preço iFood</th><th>Sugerido iFood</th><th>Recebido iFood</th><th>Defasagem</th></tr></thead><tbody>
+   ${list.map(p=>`<tr><td>${esc(p.p)}</td><td>${nf2.format(p.c)}</td><td>${nf2.format(p.v)}</td><td class="${p.cmv>0.35?"neg":""}">${pc(p.cmv)}</td><td>${nf2.format(p.mc)}</td><td>${p.ifr?nf2.format(p.ifr):"—"}</td><td class="dim">${p.sug?nf2.format(p.sug):"—"}</td><td>${p.rec?nf2.format(p.rec):"—"}</td><td class="${p.def<0?"neg":"pos"}">${p.def?nf2.format(p.def):"—"}</td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="src">Fonte: <code>Portfólio</code> (análise de CMV de 25/02/26, cardápio atual). Valores em R$ por unidade.</p></section>
+  <section class="panel"><h2>Curva ABC por margem <small>junho/2026, único mês com ficha técnica apurada</small></h2>
+   <div class="tw"><table><thead><tr><th>Produto</th><th>Qtd</th><th>Preço médio</th><th>Receita</th><th>MC líquida</th><th style="text-align:left">Peso</th><th>% acum.</th><th>Classe</th></tr></thead><tbody>
+   ${abc.slice(0,25).map(a=>`<tr><td>${esc(a.p)}</td><td>${nf0.format(a.q)}</td><td>${nf2.format(a.pr)}</td><td>${brl(a.rec)}</td><td>${brl(a.mc)}</td><td><div class="bar"><span style="width:${(a.mc/maxMc*100).toFixed(1)}%"></span></div></td><td>${pc(a.acum,0)}</td><td><span class="pill p-${cls(a.cl)==="A"?"fav":cls(a.cl)==="B"?"med":"ate"}">${esc(a.cl)}</span></td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="src">Fonte: <code>DRE - Produto</code>, com quantidades de <code>Entrada - Saipos</code>. Mostrando os 25 itens de maior margem de ${abc.length}.</p></section>`;
+};
+
+V.cmv = () => {
+  if (!LIVE.snap) return snapVazio("Insumos & CMV");
+  const D=LIVE.snap;
+  const I=D.insumos, idx=I.map(x=>M.indexOf(x.m));
+  const comp=M.map((_,i)=>{const x=I.find(r=>r.m===M[i]);return x&&closed[i]?x.compra:null});
+  const cons=M.map((_,i)=>{const x=I.find(r=>r.m===M[i]);return x&&closed[i]?x.cmvR:null});
+  const piz=D.qtd.find(q=>q.p==="Pizzas");
+  return head("Insumos & CMV", "Compras de mercadoria pagas no caixa contra o consumo pela ficha técnica. A diferença indica variação de estoque, perda ou ficha desatualizada.") +
+  `<section class="panel"><h2>Compras × consumo teórico <small>2026</small></h2>
+    <div class="chart">${chart({labels:M,bars:[{n:"Compras (caixa)",c:"var(--plan)",v:comp},{n:"CMV ficha técnica",c:"var(--accent)",v:cons}]})}</div>
+    ${legend([["Compras de mercadoria (fluxo de caixa 4.02)","var(--plan)"],["Consumo por ficha técnica (iFood + Anota Aí)","var(--accent)"]])}
+    <div class="tw"><table><thead><tr><th>Mês</th><th>Bebidas</th><th>Embalagens</th><th>Insumos</th><th>Total compras</th><th>CMV ficha</th><th>Diferença</th><th>Dif. %</th><th>Pizzas vendidas</th></tr></thead><tbody>
+    ${I.filter(x=>closed[M.indexOf(x.m)]).map(x=>{const d=x.compra-(x.cmvR||0);const i=M.indexOf(x.m);return `<tr><td>${MF[i]}</td><td>${brl(x.bev)}</td><td>${brl(x.emb)}</td><td>${brl(x.ins)}</td><td>${brl(x.compra)}</td><td>${brl(x.cmvR||0)}</td><td class="${Math.abs(d)>0.15*x.compra?"neg":""}">${brl(d)}</td><td>${x.compra?pc(d/x.compra):"—"}</td><td>${piz?nf0.format(piz.q[i]):"—"}</td></tr>`}).join("")}
+    </tbody></table></div>
+    <p class="src">Fonte: <code>Insumos - CMV</code> (compras do <code>Entrada - Fluxo de Caixa</code>, consumo do <code>Real. Orçamento</code>) e quantidades do <code>Entrada - Saipos</code>.</p></section>`;
+};
+
+V.caixa = () => {
+  if (!LIVE.snap) return snapVazio("Fluxo de caixa");
+  const D=LIVE.snap;
+  const F=D.fluxo, show=M.map((_,i)=>closed[i]||F[1].r[i]);
+  const sf=line(F,"Saldo Final");
+  return head("Fluxo de caixa", "Previsto × realizado por grupo do plano de contas, com o saldo final de cada mês.") +
+  `<section class="panel"><h2>Saldo final de caixa <small>previsto × realizado</small></h2>
+   <div class="chart">${chart({labels:M,bars:[{n:"Previsto",c:"var(--plan)",v:sf.p.map((v,i)=>show[i]?v:null)},{n:"Realizado",c:"var(--accent)",v:sf.r.map((v,i)=>show[i]?v:null)}]})}</div>
+   ${legend([["Previsto","var(--plan)"],["Realizado","var(--accent)"]])}</section>
+  <section class="panel"><div class="tw"><table><thead><tr><th>Grupo</th>${M.map((m,i)=>show[i]?`<th>${m} real</th>`:"").join("")}</tr></thead><tbody>
+   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${x.r.map((v,i)=>show[i]?`<td class="${v<0?"neg":""}">${brlK(v)}</td>`:"").join("")}</tr>`}).join("")}
+   </tbody></table></div>
+   <p class="src">Fonte: <code>Entrada - Fluxo de Caixa</code> (relatório do sistema financeiro). Previsto disponível na mesma aba.</p></section>`;
+};
+
+/* ---------- Dados compartilhados (db) ---------- */
+const ST = {aberta:["Aberta","ate"], andamento:["Em andamento","med"], resolvida:["Resolvida","fav"]};
+const LIVE = {db:null, user:null, me:null, canWrite:null, pend:null, acoes:null, err:null, members:[], lanc:[], imps:[], saipos:{}, planos:{}, planContas:{}, maps:{}, lancVer:0, planVer:0, _pcSub:{}, hist:{}, snap:null, cfgDocs:null, cfgLoaded:false, cfgVer:0, rels:{}, isAdmin:null};
+const ui = {pendFiltro: store.get("pendFiltro","ativas"), editPend:null, editAcao:null, prefill:null, confirm:null};
+const today = () => new Date().toISOString().slice(0,10);
+const fmtDate = s => s ? s.split("-").reverse().join("/") : "";
+const isLate = x => x.prazo && x.status!=="resolvida" && x.prazo < today();
+const respSpan = id => id ? `<span data-uid="${esc(id)}">…</span>` : `<span class="dim">sem responsável</span>`;
+
+async function fillNames(root){
+  const els=[...root.querySelectorAll("[data-uid]")]; if(!els.length) return;
+  if(!LIVE.user){ els.forEach(e=>e.textContent="Membro da equipe"); return; }
+  const ids=[...new Set(els.map(e=>e.dataset.uid))];
+  let ps={}; try{ ps=await LIVE.user.profiles(ids) || {}; }catch(e){}
+  els.forEach(e=>{ const p=ps[e.dataset.uid]; e.textContent = (p&&p.name) || (e.dataset.uid===LIVE.me?"Você":"Membro da equipe"); });
+}
+function respOptions(sel){
+  const opts=[`<option value="">Sem responsável</option>`];
+  if(LIVE.me) opts.push(`<option value="${esc(LIVE.me)}" ${sel===LIVE.me?"selected":""}>Eu</option>`);
+  LIVE.members.filter(m=>m.id!==LIVE.me).forEach(m=>opts.push(`<option value="${esc(m.id)}" ${sel===m.id?"selected":""}>${esc(m.name||"Membro")}</option>`));
+  if(sel && sel!==LIVE.me && !LIVE.members.some(m=>m.id===sel)) opts.push(`<option value="${esc(sel)}" selected>Responsável atual</option>`);
+  return opts.join("");
+}
+function setStatus(msg, err){ const el=document.getElementById("liveStatus"); if(el){ el.textContent=msg; el.className="status"+(err?" err":""); } }
+async function write(fn, okMsg){
+  try{ await fn(); setStatus(okMsg); }
+  catch(e){ setStatus(e&&e.code==="not_granted" ? "Você tem acesso só de leitura. Peça ao dono do link permissão de edição." : "Não foi possível salvar ("+(e&&e.code||"erro")+"). Tente de novo.", true); }
+}
+function liveBanner(){
+  if(LIVE.err==="nodb") return `<p class="status err">Não foi possível acessar os dados da empresa. Verifique o login e a conexão e recarregue a página.</p>`;
+  if(LIVE.err==="timeout") return `<p class="status err">Os dados compartilhados não responderam. Verifique a conexão e recarregue a página.</p>`;
+  if(LIVE.err) return `<p class="status err">Erro ao ler os dados compartilhados (${esc(LIVE.err)}).</p>`;
+  return "";
+}
+function updateCounts(){
+  const pc_=document.getElementById("pendCnt"), ac=document.getElementById("acoesCnt");
+  if(LIVE.pend){ const n=LIVE.pend.filter(p=>p.status!=="resolvida").length; pc_.textContent=n; pc_.hidden=!n; }
+  if(LIVE.acoes){ const n=LIVE.acoes.filter(a=>a.status!=="resolvida").length; ac.textContent=n; ac.hidden=!n; ac.style.background="var(--accent-soft)"; ac.style.color="var(--accent)"; }
+}
+
+(async function connect(){
+  await null;
+  const c=window.claude;
+  if(!c||!c.use){ LIVE.err="nodb"; onLive(); return; }
+  const timer=setTimeout(()=>{ if(LIVE.pend==null){ LIVE.err="timeout"; onLive(); } },10000);
+  const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+  LIVE.db=db; LIVE.user=user;
+  if(!db){ clearTimeout(timer); LIVE.err="nodb"; onLive(); return; }
+  if(user){ try{ LIVE.me=await user.id(); }catch(e){} try{ LIVE.canWrite=await user.can("data.write"); }catch(e){} }
+  db.collection("pendencias").onSnapshot(s=>{ clearTimeout(timer); LIVE.err=null; LIVE.pend=s.docs.map(d=>({id:d.id,...d.data()})); onLive(); }, e=>{ clearTimeout(timer); LIVE.err=e.code; onLive(); });
+  db.collection("acoes").onSnapshot(s=>{ LIVE.acoes=s.docs.map(d=>({id:d.id,...d.data()})); onLive(); }, e=>{ LIVE.err=e.code; onLive(); });
+  const docs = s => s.docs.map(d=>({id:d.id,...d.data()}));
+  db.collection("lancamentos").onSnapshot(s=>{ LIVE.lanc=docs(s); LIVE.lancVer++; onModel(); }, e=>{ LIVE.err=e.code; onLive(); });
+  db.collection("saipos").onSnapshot(s=>{ LIVE.saipos=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); LIVE.lancVer++; onModel(); });
+  db.collection("importacoes").onSnapshot(s=>{ LIVE.imps=docs(s); onModel(); });
+  db.collection("mapeamentos").onSnapshot(s=>{ LIVE.maps=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); });
+  db.collection("planos").onSnapshot(s=>{ LIVE.planos=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.planVer++; anosDisponiveis().forEach(subPlanContas); onModel(); });
+  db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
+  db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
+  db.collection("relatorios").onSnapshot(s=>{ LIVE.rels=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); if(curRoute()==="relatorio"&&!document.querySelector("#relGerar:disabled")) rerenderKeep(); });
+  if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
+  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); });
+})();
+function onConfig(){
+  const c=LIVE.cfgDocs||{}; const first=!LIVE.cfgLoaded; LIVE.cfgLoaded=true;
+  CFG = {empresa:c.empresa||null, estrutura:c.estrutura||null, regras:c.regras||{}, mapCA:c.mapCA||{}, fichas:c.fichas||{}};
+  if (CFG.empresa && CFG.estrutura){ applyConfig(); LIVE.cfgVer++; Object.assign(P, P_DEF, CFG.empresa.params||{}, store.get("params",{})||{});
+    if (first && !store.get("ano",null)) ANO = Math.min(new Date().getFullYear(), Math.max(ANO_HIST, ...Object.keys(LIVE.hist).map(Number).filter(Boolean), ANO_HIST));
+    anosDisponiveis().forEach(subPlanContas); }
+  navVis();
+  if (first || Date.now()-lastLocalWrite<3000 || !["config","orcamento","realizacao"].includes(curRoute())) { refreshModelSafe(); rerenderKeep(); }
+  else { refreshModelSafe(); onModel(); }
+}
+function navVis(){
+  const ok=!!(CFG&&CFG.empresa&&CFG.estrutura);
+  const be=document.getElementById("brandEmp"); if(be) be.textContent = ok ? CFG.empresa.nome : "Gestão de Negócios";
+  const bs=document.getElementById("brandSub"); if(bs) bs.textContent = ok ? "Gestão de Negócios" : (LIVE.cfgLoaded?"Cadastre a empresa":"Carregando…");
+  const nc=document.getElementById("navCanais"); if(nc) nc.hidden = ok && !CANAIS.length;
+  const ns=document.getElementById("navSnap"); if(ns) ns.hidden = !LIVE.snap;
+  const na=document.getElementById("navAdmin"); if(na) na.hidden = LIVE.isAdmin===false;
+  document.querySelectorAll(".nav a").forEach(a=>{ const r=(a.getAttribute("href")||"").slice(1); if (r && r!=="config" && !permitido(r)) a.hidden=true; });
+  document.querySelectorAll(".navgrp").forEach(g=>{ const vis=[...g.querySelectorAll("a")].some(a=>!a.hidden); if(g.id!=="navSnap") g.hidden=!vis; });
+  const uf=document.getElementById("userBox"); if(uf && window.GNS && GNS.user){ uf.hidden=false; uf.innerHTML=`<b>${esc(GNS.user.email)}</b><span>${esc(GNS.adminPlataforma?"Administrador da plataforma":(GNS.PAPEIS[GNS.papel]||""))}</span><div class="actions"><a class="linkbtn" href="${location.pathname}">Trocar empresa</a>${GNS.adminPlataforma?`<a class="linkbtn" href="admin.html">Console</a>`:""}<button class="linkbtn" id="btnSair">Sair</button></div>`; const bs=document.getElementById("btnSair"); if(bs) bs.onclick=()=>GNS.sair(); }
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("off", !ok));
+}
+function subPlanContas(ano){
+  if (!LIVE.db || LIVE._pcSub[ano]) return; LIVE._pcSub[ano]=true;
+  LIVE.db.collection(`planos/${ano}/contas`).onSnapshot(s=>{ LIVE.planContas[ano]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); LIVE.planVer++; onModel(); });
+}
+let _mt=null, lastLocalWrite=0;
+function onModel(){ clearTimeout(_mt); _mt=setTimeout(()=>{ if(!(CFG&&CFG.empresa&&CFG.estrutura)) return; refreshModel(); const r=curRoute();
+  if (["painel","dre","canais","acompanhamento","orcamento","realizacao","arquitetura","acoes","config","relatorio"].includes(r)){
+    const ae=document.activeElement; const typing = Date.now()-lastLocalWrite>1500 && ae && ae.closest && ae.closest("#main") && /INPUT|TEXTAREA/.test(ae.tagName);
+    if (editingCell || typing || (r==="realizacao" && (IMP.lines.length||IMP.files.length)) ) { if (r==="realizacao"){ const h=document.getElementById("impHist"); if(h) {} } return; }
+    rerenderKeep();
+  } }, 250); }
+async function loadMembers(){
+  if(!LIVE.user||LIVE.members.length) return;
+  try{ LIVE.members=(await LIVE.user.search(""))||[]; }catch(e){}
+  document.querySelectorAll("select[data-resp]").forEach(s=>{ s.innerHTML=respOptions(s.value); });
+}
+function onLive(){
+  updateCounts();
+  if (LIVE.err && !LIVE.cfgLoaded){ LIVE.cfgLoaded=true; render(); return; }
+  if (LIVE.err && ["orcamento","realizacao","acompanhamento"].includes(curRoute())) rerenderKeep();
+  const r=location.hash.slice(1);
+  if(r==="pendencias") renderPendList();
+  if(r==="acoes") renderAcoesList();
+  if(r==="painel"||r===""){ const el=document.getElementById("livePainel"); if(el){ el.innerHTML=painelLive(); fillNames(el);} }
+}
+const readOnly = () => LIVE.canWrite===false;
+
+/* ---------- Pendências ---------- */
+function pendForm(p){
+  p=p||{};
+  return `<form id="pendForm" class="panel" autocomplete="off"><h2>${p.id?"Editar pendência":"Nova pendência"}</h2><div class="form">
+    <label class="full">Título<input id="pfTitulo" required maxlength="160" value="${esc(p.titulo)}"></label>
+    <label class="full">Detalhe<textarea id="pfDetalhe" maxlength="2000">${esc(p.detalhe)}</textarea></label>
+    <label class="full">Onde tratar<input id="pfOnde" maxlength="400" value="${esc(p.onde)}"></label>
+    <label>Valor conhecido (R$)<input id="pfValor" type="number" step="0.01" value="${p.valor??""}"></label>
+    <label>Prazo<input id="pfPrazo" type="date" value="${esc(p.prazo)}"></label>
+    <label>Responsável<select id="pfResp" data-resp>${respOptions(p.resp)}</select></label>
+    <label>Status<select id="pfStatus">${Object.entries(ST).map(([k,[t]])=>`<option value="${k}" ${(p.status||"aberta")===k?"selected":""}>${t}</option>`).join("")}</select></label>
+  </div><div class="actions"><button class="btn pri" type="submit">${p.id?"Salvar alterações":"Adicionar pendência"}</button><button class="btn" type="button" id="pfCancel">Cancelar</button></div></form>`;
+}
+V.pendencias = () => head("Pendências", "Inconsistências e ajustes que precisam ser resolvidos antes de confiar no acumulado do ano. Compartilhado com a equipe: o que você muda aqui todos veem.",
+  `<div class="ctl"><button class="btn pri" id="novaPend" ${readOnly()?"hidden":""}>Nova pendência</button></div>`) +
+  `<div id="pendFormBox"></div>
+   <div class="actions" style="justify-content:space-between"><div class="chips" role="group" aria-label="Filtro">${[["ativas","Em aberto"],["resolvida","Resolvidas"],["todas","Todas"]].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${ui.pendFiltro===k}">${t}</button>`).join("")}</div><span id="liveStatus" class="status" role="status"></span></div>
+   <section class="pend" id="pendList"><div class="empty">Carregando pendências compartilhadas…</div></section>`;
+function renderPendList(){
+  const box=document.getElementById("pendList"); if(!box) return;
+  if(LIVE.pend==null){ box.innerHTML = LIVE.err? `<div class="empty">${liveBanner()}</div>` : `<div class="empty">Carregando pendências compartilhadas…</div>`; return; }
+  let list=LIVE.pend.slice().sort((a,b)=>(a.status==="resolvida")-(b.status==="resolvida") || (a.n||999)-(b.n||999) || (a.criadoEm||0)-(b.criadoEm||0));
+  if(ui.pendFiltro==="ativas") list=list.filter(p=>p.status!=="resolvida");
+  if(ui.pendFiltro==="resolvida") list=list.filter(p=>p.status==="resolvida");
+  if(!list.length){ box.innerHTML=`<div class="empty">${LIVE.pend.length?"Nenhuma pendência neste filtro.":"Nenhuma pendência registrada. Use “Nova pendência” para adicionar a primeira."}</div>`; return; }
+  const ro=readOnly();
+  box.innerHTML=list.map(p=>{ const [st,k]=ST[p.status]||ST.aberta; return `<article class="${p.status==="resolvida"?"done":""}"><span class="n">#${esc(p.n||"·")}</span><h4>${esc(p.titulo)}</h4>
+    ${p.detalhe?`<p>${esc(p.detalhe)}</p>`:""}
+    <div class="meta">${p.onde?`<span class="chip">Onde tratar: ${esc(p.onde)}</span>`:""}${p.valor!=null&&p.valor!==""?`<span class="chip">Valor: R$ ${nf2.format(+p.valor)}</span>`:""}${p.prazo?`<span class="chip ${isLate(p)?"late":""}">Prazo: ${fmtDate(p.prazo)}${isLate(p)?" · atrasada":""}</span>`:p.prazoNota?`<span class="chip">Prazo: ${esc(p.prazoNota)}</span>`:""}<span class="chip">Responsável: ${respSpan(p.resp)}</span>${p.origem==="planilha"?`<span class="chip">Origem: aba Pendências</span>`:""}</div>
+    <div class="ctrls">${ro?`<span class="pill p-${k}">${st}</span>`:`<label class="status">Status <select class="inl" data-st="${esc(p.id)}">${Object.entries(ST).map(([kk,[t]])=>`<option value="${kk}" ${p.status===kk?"selected":""}>${t}</option>`).join("")}</select></label>
+      <button class="btn sm" data-edp="${esc(p.id)}">Editar</button>
+      <button class="btn sm dan" data-delp="${esc(p.id)}">${ui.confirm===p.id?"Confirmar exclusão":"Excluir"}</button>`}</div></article>`; }).join("");
+  fillNames(box);
+  box.querySelectorAll("[data-st]").forEach(s=>s.onchange=()=>write(()=>LIVE.db.doc("pendencias/"+s.dataset.st).update({status:s.value, atualizadoEm:Date.now(), atualizadoPor:LIVE.me}), "Status atualizado."));
+  box.querySelectorAll("[data-edp]").forEach(b=>b.onclick=()=>openPendForm(LIVE.pend.find(p=>p.id===b.dataset.edp)));
+  box.querySelectorAll("[data-delp]").forEach(b=>b.onclick=()=>{ const id=b.dataset.delp;
+    if(ui.confirm!==id){ ui.confirm=id; renderPendList(); setTimeout(()=>{ if(ui.confirm===id){ ui.confirm=null; renderPendList(); } },4000); return; }
+    ui.confirm=null; write(()=>LIVE.db.doc("pendencias/"+id).delete(),"Pendência excluída."); });
+}
+function openPendForm(p){
+  const box=document.getElementById("pendFormBox"); box.innerHTML=pendForm(p); loadMembers();
+  box.scrollIntoView({block:"nearest"}); document.getElementById("pfTitulo").focus();
+  document.getElementById("pfCancel").onclick=()=>{ box.innerHTML=""; };
+  document.getElementById("pendForm").onsubmit=e=>{ e.preventDefault();
+    const v=id=>document.getElementById(id).value.trim(); const val=v("pfValor");
+    const data={titulo:v("pfTitulo"), detalhe:v("pfDetalhe"), onde:v("pfOnde"), valor: val===""?null:+val, prazo:v("pfPrazo"), resp:v("pfResp")||null, status:v("pfStatus"), atualizadoEm:Date.now(), atualizadoPor:LIVE.me};
+    if(!data.titulo) return;
+    box.innerHTML="";
+    if(p&&p.id) write(()=>LIVE.db.doc("pendencias/"+p.id).update(data),"Pendência salva.");
+    else { const n=Math.max(0,...(LIVE.pend||[]).map(x=>+x.n||0))+1; write(()=>LIVE.db.collection("pendencias").add({...data,n,origem:"plataforma",criadoEm:Date.now(),criadoPor:LIVE.me}),"Pendência adicionada."); }
+  };
+}
+
+/* ---------- Plano de ação ---------- */
+function acaoForm(a){
+  a=a||{};
+  return `<form id="acaoForm" class="panel" autocomplete="off"><h2>${a.id?"Editar ação":"Nova ação"}</h2><div class="form">
+    <label class="full">Linha do DRE<select id="afCat">${CATS.map(c=>`<option ${a.categoria===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+    <label class="full">O que será feito<textarea id="afAcao" required maxlength="1000">${esc(a.acao)}</textarea></label>
+    <label>Responsável<select id="afResp" data-resp>${respOptions(a.resp)}</select></label>
+    <label>Prazo<input id="afPrazo" type="date" value="${esc(a.prazo)}"></label>
+    <label>Ganho mensal estimado (R$)<input id="afImp" type="number" step="100" value="${a.impacto??""}"></label>
+    <label>Status<select id="afStatus">${Object.entries(ST).map(([k,[t]])=>`<option value="${k}" ${(a.status||"aberta")===k?"selected":""}>${k==="resolvida"?"Concluída":t}</option>`).join("")}</select></label>
+  </div><div class="actions"><button class="btn pri" type="submit">${a.id?"Salvar alterações":"Adicionar ação"}</button><button class="btn" type="button" id="afCancel">Cancelar</button></div></form>`;
+}
+V.acoes = () => head("Plano de ação", `Ações por linha do DRE, ao lado do desvio de ${MF[mes]}. Use o link “+ ação” no DRE para criar uma ação a partir de um desvio.`, `<div class="ctl">${mesSel()}<button class="btn pri" id="novaAcao" ${readOnly()?"hidden":""}>Nova ação</button></div>`) +
+  `<div id="acaoFormBox"></div><div class="actions" style="justify-content:flex-end"><span id="liveStatus" class="status" role="status"></span></div>
+   <section class="panel" id="acoesList"><div class="empty">Carregando plano de ação…</div></section>`;
+function renderAcoesList(){
+  const box=document.getElementById("acoesList"); if(!box) return;
+  if(LIVE.acoes==null){ box.innerHTML=`<div class="empty">${LIVE.err?liveBanner():"Carregando plano de ação…"}</div>`; return; }
+  const ro=readOnly();
+  const ganho=sum(LIVE.acoes.filter(a=>a.status!=="resolvida").map(a=>+a.impacto||0));
+  const rows=CATS.map(c=>{
+    const r=line(D.real,c), p=line(D.plan,c); const f=r&&p?farol(c,r.v[mes],p.v[mes]):null;
+    const items=LIVE.acoes.filter(a=>a.categoria===c).sort((a,b)=>(a.status==="resolvida")-(b.status==="resolvida")||String(a.prazo||"9").localeCompare(String(b.prazo||"9")));
+    if(!items.length && !(f&&(f.k==="ate"||f.k==="cri"))) return "";
+    return `<div class="cat"><header><h3>${esc(c)}</h3><div class="actions">${f?`<span class="src">${MF[mes]}: real ${brl(r.v[mes])} · plano ${brl(p.v[mes])}</span>${pill(f)}`:""}${ro?"":`<button class="btn sm" data-newcat="${esc(c)}">+ ação</button>`}</div></header>
+      ${items.length?`<div class="tw"><table><thead><tr><th>Ação</th><th style="text-align:left">Responsável</th><th>Prazo</th><th>Ganho/mês</th><th style="text-align:left">Status</th><th></th></tr></thead><tbody>${items.map(a=>{const [st,k]=ST[a.status]||ST.aberta;return `<tr><td class="wrap" style="font-size:13px">${esc(a.acao)}</td><td style="text-align:left;font-family:var(--f-body)">${respSpan(a.resp)}</td><td class="${isLate(a)?"late":""}">${a.prazo?fmtDate(a.prazo):"—"}</td><td>${a.impacto?brl(+a.impacto):"—"}</td><td style="text-align:left">${ro?`<span class="pill p-${k}">${a.status==="resolvida"?"Concluída":st}</span>`:`<select class="inl" data-ast="${esc(a.id)}">${Object.entries(ST).map(([kk,[t]])=>`<option value="${kk}" ${a.status===kk?"selected":""}>${kk==="resolvida"?"Concluída":t}</option>`).join("")}</select>`}</td><td>${ro?"":`<button class="btn sm" data-eda="${esc(a.id)}">Editar</button> <button class="btn sm dan" data-dela="${esc(a.id)}">${ui.confirm===a.id?"Confirmar":"Excluir"}</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Desvio desfavorável sem ação registrada.</p>`}</div>`;
+  }).join("");
+  box.innerHTML = `<h2>Ações em andamento <small>${LIVE.acoes.filter(a=>a.status!=="resolvida").length} abertas · ganho estimado ${brl(ganho)}/mês</small></h2>` +
+    (rows || `<div class="empty">Nenhuma ação registrada e nenhum desvio desfavorável em ${MF[mes]}. Use “Nova ação” para registrar a primeira.</div>`);
+  fillNames(box);
+  box.querySelectorAll("[data-newcat]").forEach(b=>b.onclick=()=>openAcaoForm({categoria:b.dataset.newcat}));
+  box.querySelectorAll("[data-ast]").forEach(s=>s.onchange=()=>write(()=>LIVE.db.doc("acoes/"+s.dataset.ast).update({status:s.value,atualizadoEm:Date.now(),atualizadoPor:LIVE.me}),"Status atualizado."));
+  box.querySelectorAll("[data-eda]").forEach(b=>b.onclick=()=>openAcaoForm(LIVE.acoes.find(a=>a.id===b.dataset.eda)));
+  box.querySelectorAll("[data-dela]").forEach(b=>b.onclick=()=>{ const id=b.dataset.dela;
+    if(ui.confirm!==id){ ui.confirm=id; renderAcoesList(); setTimeout(()=>{ if(ui.confirm===id){ ui.confirm=null; renderAcoesList(); } },4000); return; }
+    ui.confirm=null; write(()=>LIVE.db.doc("acoes/"+id).delete(),"Ação excluída."); });
+}
+function openAcaoForm(a){
+  const box=document.getElementById("acaoFormBox"); box.innerHTML=acaoForm(a); loadMembers();
+  box.scrollIntoView({block:"nearest"}); document.getElementById("afAcao").focus();
+  document.getElementById("afCancel").onclick=()=>{ box.innerHTML=""; };
+  document.getElementById("acaoForm").onsubmit=e=>{ e.preventDefault();
+    const v=id=>document.getElementById(id).value.trim(); const imp=v("afImp");
+    const data={categoria:v("afCat"), acao:v("afAcao"), resp:v("afResp")||null, prazo:v("afPrazo"), impacto: imp===""?null:+imp, status:v("afStatus"), atualizadoEm:Date.now(), atualizadoPor:LIVE.me};
+    if(!data.acao) return;
+    box.innerHTML="";
+    if(a&&a.id) write(()=>LIVE.db.doc("acoes/"+a.id).update(data),"Ação salva.");
+    else write(()=>LIVE.db.collection("acoes").add({...data, mesRef:M[mes], criadoEm:Date.now(), criadoPor:LIVE.me}),"Ação adicionada.");
+  };
+}
+function painelLive(){
+  if(LIVE.pend==null && LIVE.acoes==null) return `<p class="note">${LIVE.err?"Dados compartilhados indisponíveis.":"Carregando pendências e ações…"}</p>`;
+  const pa=(LIVE.pend||[]).filter(p=>p.status!=="resolvida"), aa=(LIVE.acoes||[]).filter(a=>a.status!=="resolvida");
+  const late=[...pa,...aa].filter(isLate).length;
+  return `<div class="actions" style="gap:14px"><a href="#pendencias" class="chip">${pa.length} pendências abertas</a><a href="#acoes" class="chip">${aa.length} ações em andamento</a>${late?`<span class="pill p-cri">${late} com prazo vencido</span>`:""}</div>`;
+}
+
+V.arquitetura = () => {
+  const {R, imp, closed:cl} = realYear(ANO);
+  const nl=M.map((_,i)=>(LIVE.lanc||[]).filter(l=>+l.ano===ANO&&+l.mes===i+1).length);
+  const H=LIVE.hist[ANO]&&LIVE.hist[ANO].real;
+  const chk=(CFG.estrutura.checklist||[]);
+  const tiposMes=M.map((_,i)=>new Set((LIVE.imps||[]).filter(x=>+x.ano===ANO&&+x.mes===i+1).flatMap(x=>(x.arquivos||[]).map(a=>a.tipo))));
+  const rows=[
+    ["Histórico importado", M.map((_,i)=>!!H&&B.contas.some(c=>H[c.id]&&H[c.id][i]))],
+    ...chk.map(c=>[c.nome, M.map((_,i)=>c.tipos.some(t=>tiposMes[i].has(t)) || (c.tipos.includes("Itens vendidos Saipos")&&!!LIVE.saipos[ymKey(ANO,i+1)]))]),
+    ["Mês com realizado", cl]
+  ];
+  const node=(c,b,s)=>`<div class="node ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
+  const E=CFG.estrutura;
+  return head(`Arquitetura & fechamento — ${ANO}`, "Como os dados desta empresa fluem: fontes do mês, motor de cálculo e leituras para decisão.", `<div class="ctl">${anoSel()}</div>`) +
+  `<section class="panel"><h2>Fluxo de dados</h2><div class="flow">
+    <div class="stage"><h3>1 · Entradas do mês</h3>
+      ${CANAIS.map(c=>node("in",c.nome,"Relatório de faturamento → "+contaNome(c.receita))).join("")}
+      ${E.conectores&&E.conectores.contaAzul?node("in","Conta Azul","CSV do fluxo de caixa → contas pelo código / categoria"):""}
+      ${E.conectores&&E.conectores.saipos?node("in","Saipos","Itens vendidos → CMV por ficha técnica"):""}
+      ${node("in","Comprovantes","Pix, boletos, guias e NFs lidos pela IA")}
+    </div>
+    <div class="stage"><h3>2 · Motor de cálculo</h3>
+      ${node("core","Estrutura",`${E.grupos.length} centros de custo, ${B.contas.length} contas`)}
+      ${node("core","Orçamento","Projeção pelo histórico + calibração manual")}
+      ${node("core","Realizado","Histórico + lançamentos conferidos")}
+      ${node("core","DRE gerencial","Pelo papel de cada centro de custo")}
+    </div>
+    <div class="stage"><h3>3 · Leituras para decisão</h3>
+      ${node("out","Orçado × realizado","Centro de custo e conta, mês e acumulado")}
+      ${node("out","Farol de desvios","DRE & desvios, limites editáveis")}
+      ${node("out","Plano de ação","Ações por linha do DRE")}
+      ${node("out","Governança","Pendências e conferências")}
+    </div></div></section>
+  <section class="panel"><h2>Status do fechamento <small>${ANO}</small></h2>
+    <div class="tw"><table class="matrix"><thead><tr><th>Fonte</th>${M.map(m=>`<th style="text-align:center">${m}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(([n,v])=>`<tr><td>${esc(n)}</td>${v.map((ok,i)=>`<td style="text-align:center"><span class="dot ${ok?"ok":(cl[i]?"part":"no")}"></span></td>`).join("")}</tr>`).join("")}
+    <tr><td>Lançamentos gravados</td>${nl.map(n=>`<td style="text-align:center" class="dim">${n||""}</td>`).join("")}</tr>
+    </tbody></table></div>
+    <div class="legend"><span><span class="dot ok"></span> com dados</span><span><span class="dot part"></span> mês com realizado sem esta fonte</span><span><span class="dot no"></span> sem dados</span></div>
+  </section>`;
+};
+
+/* ================= Estrutura da empresa (vem da base de cada empresa) e motor de cálculo ================= */
+const PAPEIS = [["receita","Receita"],["imposto","Impostos sobre vendas"],["cmv","Custo da mercadoria / serviço"],["fixa","Despesa operacional"],["financeira","Despesa financeira"]];
+const PAPEL_DRE = {receita:"RECEITA BRUTA", imposto:"(-) Impostos", cmv:"(-) Custo da Mercadoria Vendida (CMV)", financeira:"(-) Despesas Financeiras"};
+const CORES = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)"];
+let CFG = null;                 // {empresa, estrutura, regras, mapCA, fichas}
+let B = {contas:[], ca:{}, cost:{}};
+let GRUPOS = [], GN = {}, G2DRE = {}, CONTA = {}, DERIVED = new Set(), LANC_CONTAS = [], ROW2CONTA = {}, CANAIS = [], ANO_HIST = new Date().getFullYear(), FICHA = null;
+let COMPRAS = {id:"compras", g:"", n:"Compras de mercadoria (insumos, bebidas, embalagens)"};
+let CATS = [];
+function applyConfig(){
+  const E = CFG.estrutura || {grupos:[],contas:[]};
+  GRUPOS = E.grupos.map(g=>[g.id, g.nome]); GN = Object.fromEntries(GRUPOS);
+  G2DRE = Object.fromEntries(E.grupos.map(g=>[g.id, PAPEL_DRE[g.papel] || g.dre || g.nome]));
+  B = {contas: E.contas.filter(c=>!c.inativa), ca: (CFG.mapCA && CFG.mapCA.map) || {}, cost: (CFG.fichas && CFG.fichas.custos) || {}};
+  CONTA = Object.fromEntries(B.contas.map(c=>[c.id,c]));
+  CANAIS = (E.canais||[]).filter(c=>CONTA[c.receita]).map((c,i)=>({...c, cor: CORES[i%CORES.length]}));
+  FICHA = E.cmvFicha && E.cmvFicha.ativo ? E.cmvFicha : null;
+  DERIVED = new Set(FICHA ? [...CANAIS.map(c=>c.cmv).filter(Boolean), FICHA.estoque].filter(Boolean) : []);
+  const cmvG = E.grupos.find(g=>g.papel==="cmv");
+  COMPRAS = {id:"compras", g: cmvG ? cmvG.id : "", n:"Compras de mercadoria (insumos, bebidas, embalagens)"};
+  LANC_CONTAS = [...B.contas.filter(c=>!DERIVED.has(c.id)), ...(FICHA ? [COMPRAS] : [])];
+  ROW2CONTA = Object.fromEntries(B.contas.filter(c=>c.row).map(c=>[c.row, FICHA && c.id===FICHA.estoque ? "compras" : c.id]));
+  ANO_HIST = +(CFG.empresa && CFG.empresa.anoInicial) || new Date().getFullYear();
+  const fixas = E.grupos.filter(g=>g.papel==="fixa").map(g=>G2DRE[g.id]);
+  CATS = [...fixas, PAPEL_DRE.cmv, PAPEL_DRE.financeira, PAPEL_DRE.receita, PAPEL_DRE.imposto];
+  Object.keys(_realCache).forEach(k=>delete _realCache[k]); Object.keys(_planCache).forEach(k=>delete _planCache[k]);
+}
+const contaNome = id => id==="compras" ? COMPRAS.n : (CONTA[id] ? CONTA[id].n : "");
+const pad2 = n => String(n).padStart(2,"0");
+const ymKey = (ano,m) => ano+"-"+pad2(m);
+const r2 = v => Math.round((+v||0)*100)/100;
+const zeros = () => Array(12).fill(0);
+const METODOS = [["media","Média da janela"],["sazonal","Mesmo mês do ano anterior"],["ultimo","Último mês realizado"],["pct","% da receita"],["fixo","Valor fixo mensal"],["zero","Zerado"]];
+const grupoPapel = g => ((CFG.estrutura.grupos.find(x=>x.id===g))||{}).papel;
+const recOperacionais = () => { const ids = CANAIS.map(c=>c.receita); return ids.length ? ids : B.contas.filter(c=>grupoPapel(c.g)==="receita" && !c.naoOperacional).map(c=>c.id); };
+const PCT_REF = id => { const c=CONTA[id]; if (c && c.ref && c.ref.length) return c.ref; const ch=CANAIS.find(k=>k.cmv===id||(k.deducoes||[]).includes(id)); return ch ? [ch.receita] : recOperacionais(); };
+const defMetodo = id => { const c=CONTA[id]; if (c && c.met) return c.met; const p=grupoPapel(c && c.g); if (p==="receita") return "media"; if (p==="imposto") return "pct"; if (CANAIS.some(k=>k.cmv===id||(k.deducoes||[]).includes(id))) return "pct"; return "media"; };
+
+/* Realizado: histórico importado da planilha (por ano) sobreposto, conta a conta e mês a mês, pelos lançamentos */
+const _realCache = {};
+function realYear(ano){
+  const key = ano+"|"+(LIVE.lancVer||0)+"|"+(LIVE.cfgVer||0);
+  if (_realCache[key]) return _realCache[key];
+  const H = (LIVE.hist[ano] && LIVE.hist[ano].real) || {};
+  const R={}, imp={};
+  for (const c of B.contas){ R[c.id] = H[c.id] ? H[c.id].slice() : zeros(); imp[c.id]=Array(12).fill(false); }
+  const acc={};
+  for (const l of (LIVE.lanc||[])){ if (+l.ano!==ano) continue; const i=(+l.mes)-1; if(i<0||i>11) continue; (acc[l.conta] ||= Array(12).fill(null)); acc[l.conta][i]=(acc[l.conta][i]||0)+(+l.valor||0); }
+  for (const [id,arr] of Object.entries(acc)){ if (!R[id]) continue; arr.forEach((v,i)=>{ if(v!=null){ R[id][i]=r2(v); imp[id][i]=true; } }); }
+  if (FICHA){
+    const chs = CANAIS.filter(c=>c.cmv && R[c.cmv]);
+    for (let i=0;i<12;i++){
+      const s = LIVE.saipos && LIVE.saipos[ymKey(ano,i+1)], comp = acc.compras ? acc.compras[i] : null;
+      if (s && chs.length){ const T=+s.teorico||0, tot=chs.reduce((t,c)=>t+R[c.receita][i],0);
+        chs.forEach(c=>{ R[c.cmv][i]=r2(tot?T*R[c.receita][i]/tot:T/chs.length); imp[c.cmv][i]=true; }); }
+      if (comp!=null && FICHA.estoque && R[FICHA.estoque]){ R[FICHA.estoque][i]=r2(comp-chs.reduce((t,c)=>t+R[c.cmv][i],0)); imp[FICHA.estoque][i]=true; }
+    }
+  }
+  const ops = recOperacionais();
+  const closed = zeros().map((_,i)=>ops.reduce((t,id)=>t+(R[id]?R[id][i]:0),0)>0);
+  return (_realCache[key] = {R, imp, closed, compras: acc.compras||Array(12).fill(null)});
+}
+
+/* Orçado: orçamento importado da planilha (se houver) ou projeção pelo histórico; depois método por conta, ajuste % e valores manuais */
+function planCfg(ano){ return (LIVE.planos && LIVE.planos[ano]) || {}; }
+function contaCfg(ano,id){ return (LIVE.planContas[ano] && LIVE.planContas[ano][id]) || {}; }
+function baseWindow(ano, n){
+  const pts=[];
+  for (let y=ano-1; y>=ANO_HIST-1 && pts.length<n; y--){ const {R,closed}=realYear(y); for (let i=11;i>=0 && pts.length<n;i--) if (closed[i]) pts.push({y,i,R}); }
+  return pts.reverse();
+}
+const _planCache = {};
+function planYear(ano){
+  const key = ano+"|"+(LIVE.planVer||0)+"|"+(LIVE.lancVer||0)+"|"+(LIVE.cfgVer||0);
+  if (_planCache[key]) return _planCache[key];
+  const P=planCfg(ano), n=+P.janela||6, W=baseWindow(ano,n);
+  const orcBase = LIVE.hist[ano] && LIVE.hist[ano].orc;
+  const g = Object.fromEntries(CANAIS.map(c=>[c.receita, (+((P.cresc||{})[c.id] ?? (c.id==="ifood"?P.cresc_ifood:c.id==="anota"?P.cresc_anota:0))||0)/100]));
+  const gGeral = (+P.cresc_geral||0)/100;
+  const out={}, meta={};
+  const avg = id => W.length ? W.reduce((s,p)=>s+p.R[id][p.i],0)/W.length : 0;
+  const last = id => W.length ? W[W.length-1].R[id][W[W.length-1].i] : 0;
+  const prevYear = realYear(ano-1);
+  const methodOf = id => contaCfg(ano,id).metodo || (orcBase ? "planilha" : defMetodo(id));
+  const lastIdx = W.length ? (W[W.length-1].y-(ano-1))*12 + W[W.length-1].i : 11;
+  const steps = i => (i+12) - lastIdx;
+  const order = [...B.contas.filter(c=>grupoPapel(c.g)==="receita"), ...B.contas.filter(c=>grupoPapel(c.g)!=="receita")];
+  for (const c of order){
+    const id=c.id, cfg=contaCfg(ano,id), met=methodOf(id); let v;
+    const gr = grupoPapel(c.g)==="receita" ? (g[id] ?? gGeral) : 0;
+    if (met==="planilha") v = (orcBase && orcBase[id]) ? orcBase[id].slice() : zeros();
+    else if (met==="media"){ const a=avg(id); v = zeros().map((_,i)=>a*Math.pow(1+gr,steps(i))); }
+    else if (met==="sazonal"){ const a=avg(id); v = zeros().map((_,i)=>{ const s=prevYear.closed[i]?prevYear.R[id][i]:null; return (s==null?a:s)*Math.pow(1+gr,12); }); }
+    else if (met==="ultimo"){ const a=last(id); v = zeros().map(()=>a); }
+    else if (met==="pct"){
+      const refs=PCT_REF(id).filter(r=>CONTA[r]); const num=W.reduce((s,p)=>s+p.R[id][p.i],0), den=W.reduce((s,p)=>s+refs.reduce((t,r)=>t+p.R[r][p.i],0),0);
+      const pct = cfg.pct!=null && cfg.pct!=="" ? (+cfg.pct)/100 : (den?num/den:0); meta[id]={pct};
+      v = zeros().map((_,i)=>pct*refs.reduce((t,r)=>t+(out[r]?out[r][i]:0),0));
+    }
+    else if (met==="fixo") v = zeros().map(()=>+cfg.fixo||0);
+    else v = zeros();
+    const aj=(+cfg.ajuste||0)/100; if (aj) v=v.map(x=>x*(1+aj));
+    const ov=cfg.ov||{}; v=v.map((x,i)=>ov[i]!=null&&ov[i]!=="" ? +ov[i] : x);
+    out[id]=v.map(r2); meta[id]=Object.assign(meta[id]||{}, {met, man:Object.keys(ov).length, aj:cfg.ajuste||0});
+  }
+  return (_planCache[key] = {P:out, meta, W, orcBase:!!orcBase});
+}
+const grpSum = (M_,g) => zeros().map((_,i)=>B.contas.filter(c=>c.g===g).reduce((s,c)=>s+(M_[c.id]?M_[c.id][i]:0),0));
+const papelSum = (M_,p) => { const gs=CFG.estrutura.grupos.filter(g=>g.papel===p).map(g=>g.id); return zeros().map((_,i)=>B.contas.filter(c=>gs.includes(c.g)).reduce((s,c)=>s+(M_[c.id]?M_[c.id][i]:0),0)); };
+
+/* DRE gerencial a partir das contas, pelo papel de cada centro de custo */
+function dreFrom(M_){
+  const add=(...a)=>zeros().map((_,i)=>a.reduce((s,x)=>s+x[i],0)), neg=a=>a.map(x=>-x), div=(a,b)=>a.map((x,i)=>b[i]?x/b[i]:0);
+  const rb=papelSum(M_,"receita"), imp=papelSum(M_,"imposto"), rl=add(rb,neg(imp)), cmv=papelSum(M_,"cmv"), lb=add(rl,neg(cmv));
+  const fixG=CFG.estrutura.grupos.filter(g=>g.papel==="fixa"); const fx=fixG.map(g=>grpSum(M_,g.id)); const df=fx.length?add(...fx):zeros(); const lo=add(lb,neg(df)); const fin=papelSum(M_,"financeira"); const ll=add(lo,neg(fin));
+  const L=(l,v,rev,extra={})=>({l,v:v.map(r2),rev,...extra});
+  return [L("RECEITA BRUTA",rb,true),L("(-) Impostos",imp,false),L("RECEITA LÍQUIDA",rl,true),L("(-) Custo da Mercadoria Vendida (CMV)",cmv,false),L("LUCRO BRUTO",lb,true),{l:"Margem de Contribuição %",v:div(lb,rb),rev:true},L("(-) DESPESAS FIXAS",df,false),
+    ...fixG.map((g,i)=>L(G2DRE[g.id],fx[i],false,{g:g.id})),
+    L("(=) LUCRO OPERACIONAL",lo,true),{l:"Margem Operacional %",v:div(lo,rb),rev:true},L("(-) Despesas Financeiras",fin,false),L("(=) LUCRO ANTES DO IMPOSTO DE RENDA",ll,true),L("(=) LUCRO LÍQUIDO",ll,true)];
+}
+function canalFrom(M_){
+  const L=(l,v,rev)=>({l,v:v.map(r2),rev}), z=zeros();
+  return CANAIS.map(ch=>{
+    const r=M_[ch.receita]||z, ded=(ch.deducoes||[]).filter(id=>M_[id]), cmv=ch.cmv&&M_[ch.cmv]?M_[ch.cmv]:z;
+    const rl=r.map((x,i)=>x-ded.reduce((t,id)=>t+M_[id][i],0)), lb=rl.map((x,i)=>x-cmv[i]);
+    return {ch, linhas:[L("RECEITA BRUTA",r,true),...ded.map(id=>L("(-) "+contaNome(id),M_[id],false)),L("RECEITA LIQUIDA",rl,true),L("(-) Custo da Mercadoria Vendida (CMV)",cmv,false),L("LUCRO BRUTO",lb,true),{l:"Margem de Contribuição %",v:lb.map((x,i)=>r[i]?x/r[i]:0),rev:true}]};
+  });
+}
+
+/* ================= Planejamento orçamentário ================= */
+const parseBR = s => { s=String(s??"").trim().replace(/[R$\s]/g,""); if(!s) return null; if(/,\d{1,2}$/.test(s)||/\.\d{3}(,|$)/.test(s)) s=s.replace(/\./g,"").replace(",","."); const v=parseFloat(s); return isFinite(v)?v:null; };
+const anosDisponiveis = () => { const y=new Date().getFullYear(); const a=[]; for (let k=ANO_HIST; k<=Math.max(y+1, ANO_HIST+1); k++) a.push(k); return [...new Set([...a, ...Object.keys(LIVE.planos||{}).map(Number), ...Object.keys(LIVE.hist||{}).map(Number)])].filter(Boolean).sort(); };
+const ui2 = { grpOpen: store.get("grpOpen", {}), acGrp: store.get("acGrp", {}) };
+function anoSel(id="anoSel"){ return `<label for="${id}">Ano</label><select id="${id}">${anosDisponiveis().map(a=>`<option ${a===ANO?"selected":""}>${a}</option>`).join("")}</select>`; }
+const planLocked = () => planCfg(ANO).status==="aprovado";
+const canEditPlan = () => !readOnly() && !!LIVE.db;
+
+async function savePlanDoc(patch){
+  lastLocalWrite=Date.now(); const cur = planCfg(ANO);
+  await write(()=>LIVE.db.doc("planos/"+ANO).set({...cur, ...patch, atualizadoEm:Date.now(), atualizadoPor:LIVE.me}), "Premissas salvas.");
+}
+async function saveContaCfg(id, patch){
+  lastLocalWrite=Date.now();
+  if (!LIVE.planos[ANO]) await LIVE.db.doc("planos/"+ANO).set({janela:6, cresc:{}, status:"rascunho", criadoEm:Date.now(), criadoPor:LIVE.me});
+  const cur = contaCfg(ANO,id), nxt = {...cur, ...patch, atualizadoEm:Date.now(), atualizadoPor:LIVE.me};
+  if (nxt.ov){ for (const k of Object.keys(nxt.ov)) if (nxt.ov[k]==null) delete nxt.ov[k]; }
+  await write(()=>LIVE.db.doc(`planos/${ANO}/contas/${id}`).set(nxt), "Orçamento salvo.");
+}
+
+V.orcamento = () => {
+  const {P, meta, W, orcBase} = planYear(ANO), cfg = planCfg(ANO), prev0 = realYear(ANO-1), prev = prev0.closed.some(Boolean) ? prev0 : null;
+  const hist = orcBase;
+  const st = cfg.status==="aprovado" ? `<span class="pill p-fav">Aprovado${cfg.aprovadoEm?" em "+new Date(cfg.aprovadoEm).toLocaleDateString("pt-BR"):""}</span>` : `<span class="pill p-ate">Rascunho</span>`;
+  const sumY = a => a.reduce((s,x)=>s+x,0);
+  const D_ = dreFrom(P), get = l => line(D_,l).v;
+  const prevD = prev ? dreFrom(prev.R) : null;
+  const nPrev = prev ? prev.closed.filter(Boolean).length : 0;
+  const kp = (lab, v, pv) => `<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${brlK(v)}</span><span class="sub">${pv!=null?`${ANO-1} realizado (${nPrev} meses) ${brlK(pv)}${pv?` · ${v>=pv?"+":""}${pc((v-pv)/Math.abs(pv))}`:""}`:hist?"orçamento importado da planilha":`sem realizado em ${ANO-1}`}</span></div>`;
+  const pvY = l => prevD ? sumY(line(prevD,l).v) : null;
+  const winTxt = W.length ? `${M[W[0].i]}/${W[0].y} a ${M[W[W.length-1].i]}/${W[W.length-1].y}` : "—";
+  const lock = planLocked() || !canEditPlan();
+  let rows="";
+  for (const [g,gn] of GRUPOS){
+    const cs=B.contas.filter(c=>c.g===g), tot=grpSum(P,g), open=ui2.grpOpen[g]!==false;
+    const ptot = prev ? sumY(grpSum(prev.R,g)) : null, ty=sumY(tot);
+    rows+=`<tr class="tot grp" data-grp="${g}"><td><button class="tg" data-tg="${g}" aria-expanded="${open}">${open?"▾":"▸"}</button> ${esc(gn)}</td><td></td><td></td>${tot.map(v=>`<td>${brlK(v)}</td>`).join("")}<td>${brlK(ty)}</td><td class="dim">${ptot?pc((ty-ptot)/Math.abs(ptot)):"—"}</td></tr>`;
+    if (!open) continue;
+    for (const c of cs){
+      const m=meta[c.id]||{}, cc=contaCfg(ANO,c.id), ov=cc.ov||{}, der=DERIVED.has(c.id)&&false;
+      const mets = hist ? [["planilha","Orçamento importado da planilha"],...METODOS] : METODOS;
+      const pctTxt = m.met==="pct" && m.pct!=null ? ` <span class="dim" title="% da receita usado">${pc(m.pct)}</span>` : "";
+      const ty2=sumY(P[c.id]), pty = prev ? sumY(prev.R[c.id]) : null;
+      rows+=`<tr class="sub" data-conta="${c.id}"><td title="${c.cod?"Código Conta Azul "+c.cod:""}">${esc(c.n)}${cc.nota?` <span class="dim" title="${esc(cc.nota)}">✎</span>`:""}</td>
+        <td style="text-align:left">${lock?`<span class="dim">${esc((mets.find(x=>x[0]===m.met)||[])[1]||m.met)}</span>`:`<select class="inl" data-met="${c.id}">${mets.map(([k,t])=>`<option value="${k}" ${m.met===k?"selected":""}>${t}</option>`).join("")}</select>`}${pctTxt}${m.met==="fixo"&&!lock?` <input class="inl num" data-fixo="${c.id}" value="${cc.fixo??""}" placeholder="R$/mês" inputmode="decimal">`:""}${m.met==="pct"&&!lock?` <input class="inl num" data-pct="${c.id}" value="${cc.pct??""}" placeholder="% auto" inputmode="decimal" style="width:62px">`:""}</td>
+        <td>${lock?(cc.ajuste?pc(cc.ajuste/100):""):`<input class="inl num" data-aj="${c.id}" value="${cc.ajuste??""}" placeholder="0" inputmode="decimal" style="width:52px" aria-label="Ajuste % ${esc(c.n)}">`}</td>
+        ${P[c.id].map((v,i)=>`<td class="cell${ov[i]!=null?" man":""}${lock?"":" ed"}" data-c="${c.id}" data-m="${i}" ${lock?"":`tabindex="0"`} title="${ov[i]!=null?"Valor manual — apague para voltar ao calculado":"Clique para ajustar"}">${brlK(v)}</td>`).join("")}
+        <td>${brlK(ty2)}</td><td class="dim">${pty?pc((ty2-pty)/Math.abs(pty)):"—"}</td></tr>`;
+    }
+  }
+  const res = get("(=) LUCRO LÍQUIDO");
+  rows+=`<tr class="tot"><td>Resultado (lucro líquido)</td><td></td><td></td>${res.map(v=>`<td class="${v<0?"neg":""}">${brlK(v)}</td>`).join("")}<td class="${sumY(res)<0?"neg":""}">${brlK(sumY(res))}</td><td class="dim">${prevD?pc((sumY(res)-pvY("(=) LUCRO LÍQUIDO"))/Math.abs(pvY("(=) LUCRO LÍQUIDO")||1)):"—"}</td></tr>`;
+  return head(`Planejamento orçamentário ${ANO}`, hist ? `Orçamento ${ANO} importado da planilha da empresa. Você pode calibrar conta a conta; o original fica preservado.` : "Projeção por centro de custo e conta a partir do realizado. Escolha o método de cada conta, aplique ajustes em % e corrija qualquer mês clicando na célula.",
+    `<div class="ctl">${anoSel()} ${st} ${canEditPlan()?(planLocked()?`<button class="btn" id="btnReabrir">Reabrir para edição</button>`:`<button class="btn pri" id="btnAprovar">Aprovar orçamento</button>`):""}</div>`) +
+  `${liveBanner()}<section class="grid g4">${kp("Receita orçada", sumY(get("RECEITA BRUTA")), pvY("RECEITA BRUTA"))}${kp("CMV orçado", sumY(get("(-) Custo da Mercadoria Vendida (CMV)")), pvY("(-) Custo da Mercadoria Vendida (CMV)"))}${kp("Despesas fixas orçadas", sumY(get("(-) DESPESAS FIXAS")), pvY("(-) DESPESAS FIXAS"))}${kp("Lucro líquido orçado", sumY(res), pvY("(=) LUCRO LÍQUIDO"))}</section>
+  ${hist?"":`<section class="panel"><h2>Premissas da projeção</h2><div class="ctl" style="gap:16px">
+     <label>Janela histórica <select id="pJan" ${lock?"disabled":""}>${[3,6,9,12].map(n=>`<option value="${n}" ${(+cfg.janela||6)===n?"selected":""}>${n} meses</option>`).join("")}</select></label>
+     ${CANAIS.length?CANAIS.map(c=>`<label>Crescimento ${esc(c.nome)} <input type="number" data-gch="${c.id}" step="0.1" value="${(cfg.cresc||{})[c.id] ?? (c.id==="ifood"?cfg.cresc_ifood:c.id==="anota"?cfg.cresc_anota:0) ?? 0}" ${lock?"disabled":""}> % ao mês</label>`).join(""):`<label>Crescimento da receita <input type="number" id="pGg" step="0.1" value="${cfg.cresc_geral??0}" ${lock?"disabled":""}> % ao mês</label>`}</div>
+     <p class="note">Base usada: ${winTxt} (${W.length} meses realizados). Receitas = média da janela × (1 + crescimento) por mês. CMV, deduções dos canais e impostos = % médio da receita na janela. Demais contas = média da janela. Valores manuais têm prioridade sobre o cálculo.</p></section>`}
+  <div class="actions" style="justify-content:space-between"><span class="src">${lock&&canEditPlan()?"Orçamento aprovado: reabra para editar.":canEditPlan()?"Clique numa célula para digitar um valor do mês. Enter salva, Esc cancela, vazio volta ao calculado.":"Somente leitura."}</span><span id="liveStatus" class="status" role="status"></span></div>
+  <section class="panel"><div class="tw"><table class="plan"><thead><tr><th>Centro de custo / conta</th><th style="text-align:left">Método</th><th>Ajuste %</th>${M.map(m=>`<th>${m}</th>`).join("")}<th>Total ${ANO}</th><th>vs ${ANO-1}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="src">Centros de custo e contas definidos em <a href="#config">Administração</a>. Realizado de base: histórico importado e arquivos conferidos em Realização.</p></section>`;
+};
+function bindOrcamento(){
+  const main=document.getElementById("main");
+  const as=document.getElementById("anoSel"); if(as) as.onchange=e=>{ setAno(+e.target.value); };
+  main.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.tg; ui2.grpOpen[g]=ui2.grpOpen[g]===false; store.set("grpOpen",ui2.grpOpen); rerenderKeep(); });
+  if (!canEditPlan() || planLocked()){ const rb=document.getElementById("btnReabrir"); if(rb) rb.onclick=()=>savePlanDoc({status:"rascunho"}); return; }
+  const ab=document.getElementById("btnAprovar"); if(ab) ab.onclick=()=>{ if(ab.dataset.c!=="1"){ ab.dataset.c="1"; ab.textContent="Confirmar aprovação"; setTimeout(()=>{ab.dataset.c="";ab.textContent="Aprovar orçamento";},4000); return; } savePlanDoc({status:"aprovado", aprovadoEm:Date.now(), aprovadoPor:LIVE.me}); };
+  const pj=document.getElementById("pJan"); if(pj) pj.onchange=()=>savePlanDoc({janela:+pj.value});
+  main.querySelectorAll("[data-gch]").forEach(i=>i.onchange=()=>savePlanDoc({cresc:{...(planCfg(ANO).cresc||{}), [i.dataset.gch]:parseFloat(i.value)||0}}));
+  const gg=document.getElementById("pGg"); if(gg) gg.onchange=()=>savePlanDoc({cresc_geral:parseFloat(gg.value)||0});
+  main.querySelectorAll("[data-met]").forEach(s=>s.onchange=()=>saveContaCfg(s.dataset.met,{metodo:s.value}));
+  main.querySelectorAll("[data-aj]").forEach(i=>i.onchange=()=>saveContaCfg(i.dataset.aj,{ajuste:parseBR(i.value)}));
+  main.querySelectorAll("[data-fixo]").forEach(i=>i.onchange=()=>saveContaCfg(i.dataset.fixo,{fixo:parseBR(i.value)}));
+  main.querySelectorAll("[data-pct]").forEach(i=>i.onchange=()=>saveContaCfg(i.dataset.pct,{pct:parseBR(i.value)}));
+  const edit = td => {
+    if (td.querySelector("input")) return;
+    const id=td.dataset.c, m=+td.dataset.m, cur=planYear(ANO).P[id][m], ov=(contaCfg(ANO,id).ov||{});
+    td.innerHTML=`<input class="inl num cellin" value="${ov[m]!=null?String(ov[m]).replace(".",","):""}" placeholder="${nf0.format(cur)}" inputmode="decimal" aria-label="Valor de ${esc(contaNome(id))} em ${M[m]}">`;
+    const inp=td.querySelector("input"); inp.focus();
+    let done=false;
+    const fin = save => { if(done) return; done=true;
+      if (!save){ rerenderKeep(); return; }
+      const v=parseBR(inp.value); const nov={...ov}; if (v==null) delete nov[m]; else nov[m]=v;
+      editingCell=null; saveContaCfg(id,{ov:nov}); };
+    inp.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();fin(true);} else if(e.key==="Escape"){fin(false);} else if(e.key==="Tab"){ fin(true); } };
+    inp.onblur=()=>fin(true);
+    editingCell={id,m};
+  };
+  main.querySelectorAll("td.ed").forEach(td=>{ td.onclick=()=>edit(td); td.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();edit(td);} }; });
+}
+let editingCell=null;
+
+/* ================= Acompanhamento (orçado × realizado por centro de custo e conta) ================= */
+V.acompanhamento = () => {
+  const {R, closed: cl, imp} = realYear(ANO), {P} = planYear(ANO);
+  if (!cl.some(Boolean)) return head(`Orçado × realizado ${ANO}`, "Acompanhamento do orçamento por centro de custo e conta.", `<div class="ctl">${anoSel()}</div>`) +
+    `<div class="empty">Ainda não há mês realizado em ${ANO}. Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>.</div>`;
+  const ytd = (a,i) => a.slice(0,i+1).reduce((s,x,k)=>s+(cl[k]?x:0),0);
+  let rows="", alertas=[];
+  for (const [g,gn] of GRUPOS){
+    const rev=grupoPapel(g)==="receita", open=ui2.acGrp[g]===true;
+    const gr=grpSum(R,g), gp=grpSum(P,g); const f=farol(rev?"RECEITA":"(-) x",gr[mes],gp[mes],rev), fa=farol(rev?"RECEITA":"(-) x",ytd(gr,mes),ytd(gp,mes),rev);
+    const anoP=gp.reduce((s,x)=>s+x,0), uso=anoP?ytd(gr,mes)/anoP:0;
+    rows+=`<tr class="tot grp"><td><button class="tg" data-atg="${g}" aria-expanded="${open}">${open?"▾":"▸"}</button> ${esc(gn)}</td><td>${brl(gp[mes])}</td><td>${brl(gr[mes])}</td><td class="${f.k==="cri"||f.k==="ate"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pill(f)}</td><td>${brl(ytd(gp,mes))}</td><td>${brl(ytd(gr,mes))}</td><td>${pill(fa)}</td><td style="text-align:left"><div class="bar" title="${pc(uso)} do orçamento anual"><span style="width:${Math.min(100,uso*100).toFixed(1)}%;${uso>1&&!rev?"background:var(--bad)":""}"></span></div></td><td>${G2DRE[g]&&CATS.includes(G2DRE[g])&&(f.k==="cri"||f.k==="ate")?`<a class="addlink" href="#acoes" data-prefill="${esc(G2DRE[g])}">+ ação</a>`:""}</td></tr>`;
+    for (const c of B.contas.filter(c=>c.g===g)){
+      const r=R[c.id], p=P[c.id]; const fc=farol(rev?"RECEITA":"(-) x",r[mes],p[mes],rev);
+      if ((fc.k==="cri") && Math.abs(fc.dv)>=Math.max(P_MIN(),1000)) alertas.push({c, f:fc, g});
+      if (!open) continue;
+      const fca=farol(rev?"RECEITA":"(-) x",ytd(r,mes),ytd(p,mes),rev);
+      rows+=`<tr class="sub"><td>${esc(c.n)}${imp[c.id][mes]?` <span class="chip" title="Valor vindo de arquivo importado">importado</span>`:""}</td><td class="dim">${brl(p[mes])}</td><td>${brl(r[mes])}</td><td class="${fc.k==="cri"||fc.k==="ate"?"neg":fc.k==="fav"?"pos":""}">${brl(fc.dv)}</td><td>${pill(fc)}</td><td class="dim">${brl(ytd(p,mes))}</td><td>${brl(ytd(r,mes))}</td><td>${pill(fca)}</td><td></td><td></td></tr>`;
+    }
+  }
+  alertas.sort((a,b)=>a.f.eff-b.f.eff);
+  return head(`Orçado × realizado — ${MF[mes]} ${ANO}`, "Cada centro de custo e conta contra o orçamento do mês e do acumulado do ano. Abra um centro de custo para ver as contas.", mesSel()) +
+  `${alertas.length?`<section class="panel"><h2>Contas com desvio crítico <small>${MF[mes]}</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th style="text-align:left">Centro de custo</th><th>Orçado</th><th>Realizado</th><th>Efeito no resultado</th></tr></thead><tbody>${alertas.slice(0,8).map(a=>`<tr><td>${esc(a.c.n)}</td><td style="text-align:left;font-family:var(--f-body)">${esc(GN[a.g])}</td><td class="dim">${brl(a.f.dv>0&&a.g!=="rec"?P_(a.c.id):P_(a.c.id))}</td><td>${brl(R[a.c.id][mes])}</td><td class="neg">${brl(a.f.eff)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+  <section class="panel"><div class="tw"><table><thead><tr><th>Centro de custo / conta</th><th>Orçado ${M[mes]}</th><th>Realizado ${M[mes]}</th><th>Desvio</th><th>Farol</th><th>Orçado acum.</th><th>Realizado acum.</th><th>Farol acum.</th><th style="text-align:left">Uso do orçamento anual</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="src">Orçado: módulo Planejamento (${planCfg(ANO).status==="aprovado"?"aprovado":"rascunho"}). Realizado: histórico importado e arquivos conferidos. Farol com os limites definidos em DRE &amp; desvios.</p></section>`;
+};
+const P_MIN = () => P.min;
+const P_ = id => planYear(ANO).P[id][mes];
+function bindAcomp(){
+  const main=document.getElementById("main");
+  const as=document.getElementById("anoSel"); if(as) as.onchange=e=>setAno(+e.target.value);
+  main.querySelectorAll("[data-atg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.atg; ui2.acGrp[g]=!ui2.acGrp[g]; store.set("acGrp",ui2.acGrp); rerenderKeep(); });
+}
+
+/* ================= Empresa: modelos, cadastro inicial e configurações ================= */
+const slugId = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,28) || "x";
+const BASE_GRUPOS = {
+  imp:["Impostos","imposto",["Simples Nacional / impostos sobre vendas"]],
+  pes:["Pessoal e encargos","fixa",["Salários","INSS","FGTS","Vale-alimentação","Vale-transporte","Férias e 13º salário","Rescisões","Plano de saúde","Diaristas / mão de obra eventual"]],
+  mkt:["Marketing e vendas","fixa",["Marketing e publicidade","Comissões de vendas"]],
+  con:["Ocupação e estrutura","fixa",["Aluguel","Energia elétrica","Água e saneamento","Telefonia e internet","Limpeza e manutenção","IPTU e taxas"]],
+  ser:["Serviços de terceiros e sistemas","fixa",["Contabilidade","Assessoria e consultoria","Jurídico","Sistemas e softwares"]],
+  fin:["Despesas financeiras","financeira",["Juros e empréstimos","Tarifas bancárias","Tarifas de cartão"]],
+  inv:["Investimentos e imobilizados","fixa",["Máquinas e equipamentos","Móveis e utensílios","Obras e reformas"]],
+  dir:["Despesas com diretoria","fixa",["Pró-labore"]],
+  out:["Outras despesas","fixa",["Despesas diversas","Despesas a identificar"]]
+};
+const MODELOS = {
+  alimentacao:{nome:"Alimentação e delivery", cmv:["Custo das mercadorias vendidas",["Insumos e ingredientes","Bebidas para revenda","Embalagens"]], extra:{tra:["Transporte e logística","fixa",["Entregadores","Fretes","Transporte urbano (táxi, aplicativo)"]]}, ficha:true},
+  comercio:{nome:"Comércio e varejo", cmv:["Custo das mercadorias vendidas",["Mercadorias para revenda","Fretes sobre compras","Embalagens"]], extra:{tra:["Logística","fixa",["Fretes de entrega","Combustível"]]}},
+  servicos:{nome:"Serviços", cmv:["Custo dos serviços prestados",["Prestadores terceirizados","Materiais aplicados"]], extra:{}},
+  industria:{nome:"Indústria", cmv:["Custo de produção",["Matéria-prima","Mão de obra direta","Energia de produção","Manutenção industrial"]], extra:{tra:["Logística","fixa",["Fretes de entrega"]]}}
+};
+function montarEstrutura(modelo, canais, comFicha){
+  const M_=MODELOS[modelo]||MODELOS.servicos, grupos=[], contas=[];
+  const addG=(id,nome,papel,lista)=>{ grupos.push({id,nome,papel}); lista.forEach(n=>contas.push({id:id+"_"+slugId(n),g:id,n})); };
+  grupos.push({id:"rec",nome:"Receitas",papel:"receita"});
+  const chs = canais.length ? canais : ["Vendas"];
+  const CH = chs.map(nome=>{ const s=slugId(nome); contas.push({id:"rec_"+s,g:"rec",n:"Receita "+nome}); return {id:s,nome,receita:"rec_"+s,deducoes:[]}; });
+  contas.push({id:"rec_outras",g:"rec",n:"Outras receitas",naoOperacional:true});
+  addG("cmv",M_.cmv[0],"cmv",M_.cmv[1]);
+  let ficha=null;
+  if (comFicha){ CH.forEach(ch=>{ const id="cmv_"+ch.id; contas.push({id,g:"cmv",n:"CMV por ficha técnica — "+ch.nome}); ch.cmv=id; }); contas.push({id:"cmv_estoque",g:"cmv",n:"Diferença de estoque (compras − ficha)"}); ficha={ativo:true, estoque:"cmv_estoque"}; }
+  addG("imp",...BASE_GRUPOS.imp);
+  for (const [k,v] of Object.entries(M_.extra)) addG(k,...v);
+  for (const k of ["pes","mkt","con","ser","fin","inv","dir","out"]) addG(k,...BASE_GRUPOS[k]);
+  return {grupos, contas, canais:CH, cmvFicha:ficha, conectores:{contaAzul:true, saipos:!!comFicha}, checklist:[
+    {nome:"Receitas do mês", desc:"Relatórios de faturamento de cada canal (PDF, imagem ou planilha)", tipos:["Receita"]},
+    ...(comFicha?[{nome:"Itens vendidos", desc:"XLSX do Saipos → CMV por ficha técnica", tipos:["Itens vendidos Saipos"]}]:[]),
+    {nome:"Despesas", desc:"CSV do Conta Azul ou comprovantes (Pix, boletos, guias, NFs)", tipos:["Fluxo de caixa Conta Azul","Comprovante de despesa","Planilha de auditoria de despesas"]}]};
+}
+const REGRAS_PADRAO = `Despesas: classifique pelo que foi pago. Compras de mercadoria/insumos/embalagens -> conta de CMV correspondente. Impostos sobre vendas (Simples/DAS) -> Impostos. Folha, encargos e benefícios -> Pessoal e encargos. Aluguel, energia, água, internet, limpeza -> Ocupação e estrutura. Contabilidade, consultoria, jurídico, softwares -> Serviços de terceiros e sistemas. Juros, parcelas de empréstimo e tarifas -> Despesas financeiras. Pró-labore -> Despesas com diretoria. Sem certeza: "Despesas a identificar" com confiança baixa.
+Receitas: relatório de faturamento de um canal vira um lançamento na conta "Receita <canal>" com o valor bruto das vendas do mês; taxas e comissões do canal vão para a conta de dedução do canal, se existir.`;
+
+/* ---------- cadastro inicial ---------- */
+V.inicio = () => head("Cadastrar empresa", "Este espaço ainda não tem empresa. Preencha o básico: dá para ajustar centros de custo, contas, canais e regras depois, em Administração.") +
+  `${liveBanner()}<form class="panel" id="setupForm" autocomplete="off"><div class="form">
+    <label class="full">Nome da empresa<input id="sfNome" required maxlength="80" placeholder="Ex.: Pizzaria Bella"></label>
+    <label>Segmento<input id="sfSeg" maxlength="80" placeholder="Ex.: pizzaria delivery"></label>
+    <label>Primeiro ano acompanhado<input id="sfAno" type="number" min="2015" max="2100" value="${new Date().getFullYear()}"></label>
+    <label class="full">Modelo de estrutura (centros de custo e contas)<select id="sfMod">${Object.entries(MODELOS).map(([k,m])=>`<option value="${k}">${esc(m.nome)}</option>`).join("")}</select></label>
+    <label class="full">Canais de venda (um por linha)<textarea id="sfCan" placeholder="Balcão\niFood\nSite próprio"></textarea></label>
+    <label class="full">Código de estrutura do console do administrador (opcional)<textarea id="sfCod" placeholder="Cole aqui o código gerado no console. Se preenchido, substitui o modelo e os canais acima."></textarea></label>
+    <label class="full chk"><input type="checkbox" id="sfFicha"><span>CMV por ficha técnica (itens vendidos no Saipos × custo de cada produto)</span></label>
+  </div><div class="actions"><button class="btn pri" type="submit" ${readOnly()||!LIVE.db?"disabled":""}>Criar empresa</button><span id="liveStatus" class="status" role="status"></span></div></form>
+  <section class="panel"><h2>Prévia da estrutura</h2><div id="sfPrev"></div></section>`;
+function bindInicio(){
+  const prev=()=>{ const e=montarEstrutura(document.getElementById("sfMod").value, canaisDoForm(), document.getElementById("sfFicha").checked);
+    document.getElementById("sfPrev").innerHTML=`<div class="tw"><table><thead><tr><th>Centro de custo</th><th style="text-align:left">Papel no DRE</th><th style="text-align:left">Contas</th></tr></thead><tbody>${e.grupos.map(g=>`<tr><td>${esc(g.nome)}</td><td style="text-align:left" class="dim">${esc((PAPEIS.find(p=>p[0]===g.papel)||[])[1])}</td><td class="wrap">${e.contas.filter(c=>c.g===g.id).map(c=>esc(c.n)).join(" · ")}</td></tr>`).join("")}</tbody></table></div>`; };
+  ["sfMod","sfCan","sfFicha"].forEach(id=>document.getElementById(id).oninput=prev);
+  document.getElementById("sfCod").oninput=()=>{ const c=lerCodigo(document.getElementById("sfCod").value); if (c&&c.empresa){ if(c.empresa.nome&&!document.getElementById("sfNome").value) document.getElementById("sfNome").value=c.empresa.nome; if(c.empresa.segmento&&!document.getElementById("sfSeg").value) document.getElementById("sfSeg").value=c.empresa.segmento; } if (c){ const e=c.estrutura; document.getElementById("sfPrev").innerHTML=`<p class="note">Estrutura do código: ${e.grupos.length} centros de custo, ${e.contas.length} contas, ${(e.canais||[]).length} canais.</p>`; } else prev(); }; document.getElementById("sfFicha").onchange=prev; prev();
+  document.getElementById("setupForm").onsubmit=async e=>{ e.preventDefault();
+    const nome=document.getElementById("sfNome").value.trim(); if(!nome) return;
+    let est=montarEstrutura(document.getElementById("sfMod").value, canaisDoForm(), document.getElementById("sfFicha").checked);
+    const cod=lerCodigo(document.getElementById("sfCod").value); if (cod===false){ setStatus("O código de estrutura não é válido. Copie de novo no console.", true); return; } if (cod) est=cod.estrutura;
+    lastLocalWrite=Date.now();
+    await write(async()=>{ await LIVE.db.doc("config/estrutura").set(est); await LIVE.db.doc("config/regras").set({texto:REGRAS_PADRAO}); await LIVE.db.doc("config/mapCA").set({map:{}}); await LIVE.db.doc("config/fichas").set({custos:{}});
+      await LIVE.db.doc("config/empresa").set({nome, segmento:document.getElementById("sfSeg").value.trim(), anoInicial:+document.getElementById("sfAno").value||new Date().getFullYear(), modelo:document.getElementById("sfMod").value, criadoEm:Date.now(), criadoPor:LIVE.me}); }, "Empresa criada.");
+    location.hash="#orcamento";
+  };
+}
+function lerCodigo(txt){ txt=String(txt||"").trim(); if(!txt) return null; try{ const j=JSON.parse(txt.startsWith("GN1:")?decodeURIComponent(escape(atob(txt.slice(4)))):txt); if(!j.estrutura||!Array.isArray(j.estrutura.grupos)||!Array.isArray(j.estrutura.contas)) return false; return j; }catch(e){ return false; } }
+function gerarCodigo(obj){ return "GN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+const canaisDoForm = () => document.getElementById("sfCan").value.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,8);
+
+/* ---------- configurações ---------- */
+async function saveEstrutura(mut, msg){ const est=JSON.parse(JSON.stringify(CFG.estrutura)); mut(est); lastLocalWrite=Date.now(); await write(()=>LIVE.db.doc("config/estrutura").set(est), msg||"Estrutura salva."); }
+const emUso = id => (LIVE.lanc||[]).some(l=>l.conta===id) || Object.values(LIVE.hist||{}).some(h=>h.real&&h.real[id]&&h.real[id].some(Boolean));
+V.config = () => {
+  const E=CFG.estrutura, ro=readOnly()||!LIVE.db||LIVE.isAdmin===false, emp=CFG.empresa||{}, pr=Object.assign({}, P_DEF, emp.params||{});
+  const sel=(cls,ref,val,opts)=>`<select class="inl" ${ro?"disabled":""} data-${cls}="${ref}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  const contaOpts=[["","— nenhuma —"],...B.contas.map(c=>[c.id,c.n])];
+  return head("Administração", `Estrutura, metas e regras de ${esc(emp.nome||"empresa")}. Só administradores da empresa alteram esta área; mudanças valem na hora para orçamento, realização, DRE e relatório.`) +
+  `${liveBanner()}${LIVE.isAdmin===false?`<p class="status err">Você pode consultar, mas só administradores alteram esta área.</p>`:""}<div class="actions" style="justify-content:flex-end"><span id="liveStatus" class="status" role="status"></span></div>
+  ${acessosHTML(ro)}
+  <section class="panel"><h2>Metas e limites do farol <small>padrão da empresa para todos os usuários</small></h2><div class="ctl" style="gap:16px">
+    <label>Meta de margem de contribuição <input type="number" step="0.1" id="amMc" value="${(pr.mc*100).toFixed(1)}" ${ro?"disabled":""}> %</label>
+    <label>Meta de margem operacional <input type="number" step="0.1" id="amMo" value="${(pr.mo*100).toFixed(1)}" ${ro?"disabled":""}> %</label>
+    <label>Atenção acima de <input type="number" step="1" id="amAm" value="${Math.round(pr.amar*100)}" ${ro?"disabled":""}> %</label>
+    <label>Crítico acima de <input type="number" step="1" id="amVe" value="${Math.round(pr.verm*100)}" ${ro?"disabled":""}> %</label>
+    <label>Desvio mínimo R$ <input type="number" step="100" id="amMi" value="${pr.min}" ${ro?"disabled":""}></label></div></section>
+  <section class="panel"><h2>Empresa</h2><div class="form">
+    <label>Nome<input id="cfNome" value="${esc(emp.nome)}" ${ro?"disabled":""}></label>
+    <label>Segmento<input id="cfSeg" value="${esc(emp.segmento)}" ${ro?"disabled":""}></label>
+    <label>Primeiro ano acompanhado<input id="cfAno" type="number" value="${esc(emp.anoInicial)}" ${ro?"disabled":""}></label>
+  </div></section>
+  <section class="panel"><h2>Centros de custo e contas <small>${B.contas.length} contas · código = plano de contas do sistema financeiro</small></h2>
+    ${E.grupos.map(g=>`<div class="cat"><header><h3>${ro?esc(g.nome):`<input class="inl" data-gnome="${g.id}" value="${esc(g.nome)}" style="width:260px">`}</h3><div class="actions"><span class="src">Papel:</span>${sel("gpapel",g.id,g.papel,PAPEIS)}</div></header>
+      <div class="tw"><table><tbody>${E.contas.filter(c=>c.g===g.id).map(c=>`<tr class="${c.inativa?"off":""}"><td>${ro?esc(c.n):`<input class="inl" data-cnome="${c.id}" value="${esc(c.n)}" style="width:min(340px,60vw)">`}</td><td style="text-align:left">${ro?esc(c.cod||""):`<input class="inl num" data-ccod="${c.id}" value="${esc(c.cod??"")}" placeholder="código" style="width:80px">`}</td><td style="text-align:left">${ro?"":c.inativa?`<button class="btn sm" data-cativ="${c.id}">Reativar</button>`:`<button class="btn sm dan" data-cdel="${c.id}">${emUso(c.id)?"Desativar":"Remover"}</button>`}</td></tr>`).join("")}</tbody></table></div>
+      ${ro?"":`<div class="actions"><input class="inl" data-cnova="${g.id}" placeholder="Nova conta em ${esc(g.nome)}" style="width:260px"><button class="btn sm" data-cadd="${g.id}">Adicionar conta</button></div>`}</div>`).join("")}
+    ${ro?"":`<div class="actions" style="border-top:1px solid var(--line);padding-top:12px"><input class="inl" id="gNovo" placeholder="Novo centro de custo" style="width:240px">${sel("gpnovo","x","fixa",PAPEIS)}<button class="btn sm" id="gAdd">Adicionar centro de custo</button></div>`}
+  </section>
+  <section class="panel"><h2>Canais de venda <small>cada canal tem sua conta de receita, deduções (taxas, comissões) e CMV</small></h2>
+    <div class="tw"><table><thead><tr><th>Canal</th><th style="text-align:left">Conta de receita</th><th style="text-align:left">Deduções do canal</th><th style="text-align:left">CMV do canal</th></tr></thead><tbody>
+    ${(E.canais||[]).map((ch,i)=>`<tr><td>${ro?esc(ch.nome):`<input class="inl" data-chnome="${i}" value="${esc(ch.nome)}" style="width:150px">`}</td><td style="text-align:left">${esc(contaNome(ch.receita))}</td><td style="text-align:left">${ro?(ch.deducoes||[]).map(contaNome).map(esc).join(", "):`<select multiple size="3" class="inl" data-chded="${i}" style="min-width:220px">${B.contas.filter(c=>grupoPapel(c.g)!=="receita").map(c=>`<option value="${c.id}" ${(ch.deducoes||[]).includes(c.id)?"selected":""}>${esc(c.n)}</option>`).join("")}</select>`}</td><td style="text-align:left">${sel("chcmv",i,ch.cmv||"",contaOpts)}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${ro?"":`<div class="actions"><input class="inl" id="chNovo" placeholder="Novo canal (ex.: Site próprio)" style="width:240px"><button class="btn sm" id="chAdd">Adicionar canal</button></div>`}
+  </section>
+  <section class="panel"><h2>Código da estrutura <small>para copiar a estrutura desta empresa para outra, ou para o console do administrador</small></h2>
+    <div class="actions"><button class="btn" id="cfCopiar">Copiar código da estrutura</button>${ro?"":`<button class="btn" id="cfColarAbrir">Substituir estrutura por um código…</button>`}</div>
+    <div id="cfColar" hidden><textarea id="cfCod" class="regras" style="min-height:90px" placeholder="Cole o código GN1:..."></textarea><div class="actions"><button class="btn dan" id="cfAplicar">Substituir estrutura</button><span class="src">Contas com lançamentos que não existirem no código ficam desativadas, não apagadas.</span></div></div></section>
+  <section class="panel"><h2>Regras de classificação da IA <small>usadas na leitura de PDFs e imagens em Realização</small></h2>
+    <textarea id="cfRegras" class="regras" ${ro?"disabled":""}>${esc((CFG.regras||{}).texto||"")}</textarea>
+    ${ro?"":`<div class="actions"><button class="btn pri" id="cfRegrasSave">Salvar regras</button></div>`}</section>
+  <section class="panel"><h2>Conta Azul: categoria → conta <small>${Object.keys(B.ca).length+Object.keys(LIVE.maps||{}).length} categorias mapeadas</small></h2>
+    <div class="tw" style="max-height:340px"><table><tbody>${[...Object.entries(B.ca).map(([k,v])=>[k,v,"cfg"]),...Object.values(LIVE.maps||{}).map(m=>[m.categoria,m.conta,"aprendido"])].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v,src])=>`<tr><td>${esc(k)}</td><td style="text-align:left">${v==="ignorar"?`<span class="dim">ignorar (subtotal ou fora do resultado)</span>`:v==="compras"?esc(COMPRAS.n):esc(contaNome(v)||v)}</td><td class="dim" style="text-align:left">${src==="aprendido"?"aprendido na conferência":""}</td></tr>`).join("")||`<tr><td class="dim">Nenhuma categoria ainda. Ao importar o CSV do Conta Azul, as categorias novas pedem a conta uma vez e ficam guardadas.</td></tr>`}</tbody></table></div></section>
+  ${FICHA?`<section class="panel"><h2>Fichas técnicas <small>custo unitário por produto, usado no CMV por ficha</small></h2>
+    <div class="tw" style="max-height:340px"><table><tbody>${Object.entries(B.cost).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${ro?nf2.format(v):`<input class="inl num" data-ficha="${esc(k)}" value="${nf2.format(v)}">`}</td></tr>`).join("")}</tbody></table></div>
+    ${ro?"":`<div class="actions"><input class="inl" id="fNovo" placeholder="Produto (nome igual ao do conversor)" style="width:260px"><input class="inl num" id="fCusto" placeholder="Custo R$"><button class="btn sm" id="fAdd">Adicionar</button></div>`}</section>`:""}`;
+};
+function bindConfig(){
+  const $=id=>document.getElementById(id), main=document.getElementById("main");
+  bindAcessos();
+  if ($("cfCopiar")) $("cfCopiar").onclick=async()=>{ const c=gerarCodigo({v:1, empresa:{nome:CFG.empresa.nome, segmento:CFG.empresa.segmento}, estrutura:{...CFG.estrutura}}); try{ await navigator.clipboard.writeText(c); setStatus("Código copiado."); }catch(e){ $("cfColar").hidden=false; $("cfCod").value=c; $("cfCod").select(); setStatus("Selecione e copie o código abaixo."); } };
+  if (readOnly()||!LIVE.db||LIVE.isAdmin===false) return;
+  const saveP=()=>{ const n=id=>parseFloat($(id).value); const params={mc:n("amMc")/100, mo:n("amMo")/100, amar:n("amAm")/100, verm:n("amVe")/100, min:n("amMi")}; if(Object.values(params).some(v=>!isFinite(v))) return; lastLocalWrite=Date.now(); store.set("params",null); write(()=>LIVE.db.doc("config/empresa").set({...CFG.empresa, params}),"Metas salvas."); };
+  ["amMc","amMo","amAm","amVe","amMi"].forEach(id=>$(id).onchange=saveP);
+  if ($("cfColarAbrir")) $("cfColarAbrir").onclick=()=>{ $("cfColar").hidden=false; $("cfCod").value=""; $("cfCod").focus(); };
+  if ($("cfAplicar")) $("cfAplicar").onclick=()=>{ const c=lerCodigo($("cfCod").value); if(!c){ setStatus("Código inválido.", true); return; }
+    if ($("cfAplicar").dataset.c!=="1"){ $("cfAplicar").dataset.c="1"; $("cfAplicar").textContent="Confirmar substituição"; return; }
+    saveEstrutura(e=>{ const novo=c.estrutura; const ids=new Set(novo.contas.map(x=>x.id)); const manter=e.contas.filter(x=>!ids.has(x.id)&&emUso(x.id)).map(x=>({...x,inativa:true})); Object.assign(e, novo, {contas:[...novo.contas, ...manter]}); }, "Estrutura substituída."); };
+  const saveEmp=()=>{ lastLocalWrite=Date.now(); write(()=>LIVE.db.doc("config/empresa").set({...CFG.empresa, nome:$("cfNome").value.trim()||CFG.empresa.nome, segmento:$("cfSeg").value.trim(), anoInicial:+$("cfAno").value||CFG.empresa.anoInicial}),"Empresa salva."); };
+  ["cfNome","cfSeg","cfAno"].forEach(id=>$(id).onchange=saveEmp);
+  main.querySelectorAll("[data-gnome]").forEach(i=>i.onchange=()=>saveEstrutura(e=>{ e.grupos.find(g=>g.id===i.dataset.gnome).nome=i.value.trim()||"Sem nome"; }));
+  main.querySelectorAll("[data-gpapel]").forEach(s=>s.onchange=()=>saveEstrutura(e=>{ e.grupos.find(g=>g.id===s.dataset.gpapel).papel=s.value; }));
+  main.querySelectorAll("[data-cnome]").forEach(i=>i.onchange=()=>saveEstrutura(e=>{ e.contas.find(c=>c.id===i.dataset.cnome).n=i.value.trim()||"Sem nome"; }));
+  main.querySelectorAll("[data-ccod]").forEach(i=>i.onchange=()=>saveEstrutura(e=>{ const v=i.value.trim(); e.contas.find(c=>c.id===i.dataset.ccod).cod=v===""?null:(+v||v); }));
+  main.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.cdel; if(ui.confirm!==id){ ui.confirm=id; b.textContent="Confirmar"; setTimeout(()=>{ if(ui.confirm===id){ui.confirm=null; rerenderKeep();} },4000); return; } ui.confirm=null;
+    saveEstrutura(e=>{ const c=e.contas.find(x=>x.id===id); if (emUso(id)) c.inativa=true; else e.contas=e.contas.filter(x=>x.id!==id); }, "Conta atualizada."); });
+  main.querySelectorAll("[data-cativ]").forEach(b=>b.onclick=()=>saveEstrutura(e=>{ delete e.contas.find(c=>c.id===b.dataset.cativ).inativa; }));
+  main.querySelectorAll("[data-cadd]").forEach(b=>b.onclick=()=>{ const g=b.dataset.cadd, inp=main.querySelector(`[data-cnova="${g}"]`), n=inp.value.trim(); if(!n) return;
+    saveEstrutura(e=>{ let id=g+"_"+slugId(n), k=2; while(e.contas.some(c=>c.id===id)) id=g+"_"+slugId(n)+"_"+(k++); const last=e.contas.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0).pop(); e.contas.splice((last??e.contas.length-1)+1,0,{id,g,n}); }, "Conta adicionada."); });
+  if ($("gAdd")) $("gAdd").onclick=()=>{ const n=$("gNovo").value.trim(); if(!n) return; const papel=main.querySelector('[data-gpnovo]').value; saveEstrutura(e=>{ let id=slugId(n).slice(0,10), k=2; while(e.grupos.some(g=>g.id===id)) id=slugId(n).slice(0,8)+(k++); e.grupos.push({id,nome:n,papel}); }, "Centro de custo adicionado."); };
+  main.querySelectorAll("[data-chnome]").forEach(i=>i.onchange=()=>saveEstrutura(e=>{ e.canais[+i.dataset.chnome].nome=i.value.trim()||"Canal"; }));
+  main.querySelectorAll("[data-chded]").forEach(s=>s.onchange=()=>saveEstrutura(e=>{ e.canais[+s.dataset.chded].deducoes=[...s.selectedOptions].map(o=>o.value); }));
+  main.querySelectorAll("[data-chcmv]").forEach(s=>s.onchange=()=>saveEstrutura(e=>{ e.canais[+s.dataset.chcmv].cmv=s.value||null; }));
+  if ($("chAdd")) $("chAdd").onclick=()=>{ const n=$("chNovo").value.trim(); if(!n) return; saveEstrutura(e=>{ const s=slugId(n); const rg=(e.grupos.find(g=>g.papel==="receita")||{}).id||"rec"; if(!e.contas.some(c=>c.id==="rec_"+s)) e.contas.unshift({id:"rec_"+s,g:rg,n:"Receita "+n}); (e.canais||(e.canais=[])).push({id:s,nome:n,receita:"rec_"+s,deducoes:[]}); }, "Canal adicionado."); };
+  if ($("cfRegrasSave")) $("cfRegrasSave").onclick=()=>{ lastLocalWrite=Date.now(); write(()=>LIVE.db.doc("config/regras").set({texto:$("cfRegras").value}),"Regras salvas."); };
+  main.querySelectorAll("[data-ficha]").forEach(i=>i.onchange=()=>{ const v=parseBR(i.value); if(v==null) return; lastLocalWrite=Date.now(); write(()=>LIVE.db.doc("config/fichas").set({custos:{...B.cost,[i.dataset.ficha]:v}}),"Ficha salva."); });
+  if ($("fAdd")) $("fAdd").onclick=()=>{ const n=$("fNovo").value.trim(), v=parseBR($("fCusto").value); if(!n||v==null) return; lastLocalWrite=Date.now(); write(()=>LIVE.db.doc("config/fichas").set({custos:{...B.cost,[n]:v}}),"Ficha adicionada."); };
+}
+
+/* ---------- usuários e acessos (Supabase) ---------- */
+const MODULOS_NOMES = [["relatorio","Relatório estratégico"],["painel","Visão geral"],["dre","DRE & desvios"],["canais","Canais de venda"],["orcamento","Planejamento"],["realizacao","Realização"],["acompanhamento","Orçado × realizado"],["produtos","Cardápio & preços"],["cmv","Insumos & CMV"],["caixa","Fluxo de caixa"],["pendencias","Pendências"],["acoes","Plano de ação"],["arquitetura","Arquitetura & fechamento"]];
+const ACESSO = {membros:null, convites:null};
+function acessosHTML(ro){
+  if (!window.GNS) return "";
+  const P=GNS.PAPEIS, papelSel=(id,val,dis)=>`<select class="inl" ${dis?"disabled":""} ${id}>${Object.entries(P).map(([k,t])=>`<option value="${k}" ${k===val?"selected":""}>${t}</option>`).join("")}</select>`;
+  const ms=ACESSO.membros, cs=ACESSO.convites;
+  return `<section class="panel" id="acessos"><h2>Usuários e acessos <small>quem entra nesta empresa e o que pode fazer</small></h2>
+    ${ms==null?`<p class="note">Carregando usuários…</p>`:`<div class="tw"><table><thead><tr><th>Pessoa</th><th style="text-align:left">Papel</th><th style="text-align:left">Módulos</th><th></th></tr></thead><tbody>
+    ${ms.map(m=>`<tr class="${m.ativo?"":"off"}"><td>${esc(m.nome||"")}<div class="dim" style="font-size:12px">${esc(m.email||"")}</div></td>
+      <td style="text-align:left">${papelSel(`data-mpapel="${m.user_id}"`,m.papel,ro||m.user_id===GNS.user.id)}</td>
+      <td style="text-align:left" class="wrap">${m.modulos&&m.modulos.length?`<span class="chip">${m.modulos.length} selecionados</span>`:`<span class="dim">padrão do papel</span>`} ${ro?"":`<button class="linkbtn" data-mmod="${m.user_id}">ajustar</button>`}</td>
+      <td>${ro||m.user_id===GNS.user.id?"":`<button class="btn sm ${m.ativo?"dan":""}" data-mativo="${m.user_id}">${m.ativo?"Bloquear":"Reativar"}</button>`}</td></tr>
+      <tr id="mod-${m.user_id}" hidden><td colspan="4"><div class="chips">${MODULOS_NOMES.map(([k,t])=>`<label class="chk"><input type="checkbox" data-mk="${m.user_id}" value="${k}" ${(m.modulos&&m.modulos.length?m.modulos:(GNS.MODULOS_PADRAO[m.papel]||MODULOS_NOMES.map(x=>x[0]))).includes(k)?"checked":""}> ${t}</label>`).join("")}</div><div class="actions"><button class="btn sm pri" data-msalvar="${m.user_id}">Salvar módulos</button><button class="btn sm" data-mpadrao="${m.user_id}">Voltar ao padrão do papel</button></div></td></tr>`).join("")}
+    ${(cs||[]).map(c=>`<tr><td>${esc(c.email)} <span class="chip">convite pendente</span></td><td style="text-align:left">${esc(P[c.papel])}</td><td></td><td>${ro?"":`<button class="btn sm" data-ccanc="${c.id}">Cancelar convite</button>`}</td></tr>`).join("")}
+    </tbody></table></div>`}
+    ${ro?"":`<form class="actions" id="convForm" autocomplete="off"><input class="inl" type="email" id="convMail" required placeholder="e-mail da pessoa" style="width:240px">${papelSel('id="convPapel"',"gestor",false)}<button class="btn pri" type="submit">Convidar</button></form>
+    <p class="note">A pessoa entra com Google ou com link por e-mail usando este endereço; o acesso é liberado no primeiro login. Papéis: Administrador (tudo), Gestor (orçamento, ações, relatório), Financeiro (realização, pendências), Leitor (consulta).</p>`}
+  </section>`;
+}
+async function carregarAcessos(){
+  if (!window.GNS) return;
+  const [{data:ms},{data:cs}] = await Promise.all([GNS.sb.rpc("membros_da_empresa",{emp:GNS.empresa.id}), GNS.sb.from("convites").select("*").eq("empresa_id",GNS.empresa.id)]);
+  ACESSO.membros=ms||[]; ACESSO.convites=cs||[];
+  if (curRoute()==="config") rerenderKeep();
+}
+function bindAcessos(){
+  if (!window.GNS) return;
+  if (ACESSO.membros==null) { carregarAcessos(); return; }
+  const m=document.getElementById("main"), $=id=>document.getElementById(id);
+  const upd=async(uid,patch,msg)=>{ const {error}=await GNS.sb.from("membros").update(patch).eq("empresa_id",GNS.empresa.id).eq("user_id",uid); setStatus(error?"Não foi possível salvar ("+error.message+").":msg, !!error); carregarAcessos(); };
+  m.querySelectorAll("[data-mpapel]").forEach(s=>s.onchange=()=>upd(s.dataset.mpapel,{papel:s.value},"Papel alterado."));
+  m.querySelectorAll("[data-mativo]").forEach(b=>b.onclick=()=>{ const x=ACESSO.membros.find(y=>y.user_id===b.dataset.mativo); upd(x.user_id,{ativo:!x.ativo}, x.ativo?"Acesso bloqueado.":"Acesso reativado."); });
+  m.querySelectorAll("[data-mmod]").forEach(b=>b.onclick=()=>{ const r=$("mod-"+b.dataset.mmod); r.hidden=!r.hidden; });
+  m.querySelectorAll("[data-msalvar]").forEach(b=>b.onclick=()=>{ const uid=b.dataset.msalvar; const sel=[...m.querySelectorAll(`[data-mk="${uid}"]:checked`)].map(i=>i.value); upd(uid,{modulos:sel},"Módulos salvos."); });
+  m.querySelectorAll("[data-mpadrao]").forEach(b=>b.onclick=()=>upd(b.dataset.mpadrao,{modulos:null},"Módulos voltaram ao padrão do papel."));
+  m.querySelectorAll("[data-ccanc]").forEach(b=>b.onclick=async()=>{ await GNS.sb.from("convites").delete().eq("id",b.dataset.ccanc); setStatus("Convite cancelado."); carregarAcessos(); });
+  if ($("convForm")) $("convForm").onsubmit=async e=>{ e.preventDefault(); const email=$("convMail").value.trim().toLowerCase(); if(!email) return;
+    const {error}=await GNS.sb.from("convites").upsert({empresa_id:GNS.empresa.id, email, papel:$("convPapel").value},{onConflict:"empresa_id,email"});
+    setStatus(error?"Não foi possível convidar ("+error.message+").":`Convite registrado para ${email}. Envie o link da plataforma para a pessoa entrar.`, !!error); carregarAcessos(); };
+}
+
+/* ================= Realização: arquivos do mês -> lançamentos ================= */
+const LIBS = { xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", pdfw:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" };
+const _libs={};
+const loadScript = src => _libs[src] ||= new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>{ delete _libs[src]; ko(new Error("Não foi possível carregar "+src.split("/").pop())); }; document.head.appendChild(s); });
+const maskDoc = s => String(s??"").replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g,"[CPF]").replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g,"[CNPJ]");
+const IMP = { files:[], lines:[], saipos:null, busy:false, ym:null, caTodos:false };
+const MESES_UP = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+const slugKey = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,120) || "x";
+function impYM(){ if (!IMP.ym){ const d=new Date(); let y=d.getFullYear(), m=d.getMonth(); if (d.getDate()<=10){ m-=1; if(m<0){m=11;y--;} } IMP.ym={ano:y, mes:m+1}; } return IMP.ym; }
+const lastDay = (a,m) => `${pad2(new Date(a,m,0).getDate())}/${pad2(m)}/${a}`;
+const dateYM = s => { const m=String(s||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) return null; let y=m[3]?+m[3]:impYM().ano; if(y<100) y+=2000; return {d:+m[1], mes:+m[2], ano:y}; };
+
+/* --- leitores determinísticos --- */
+function sugerirConta(cat){
+  const n=slugKey(cat); if (!n) return "";
+  const cs=LANC_CONTAS.map(c=>[c.id, slugKey(c.n)]);
+  let hit=cs.find(([,x])=>x===n) || cs.find(([,x])=>x.length>3 && (n.includes(x)||x.includes(n)));
+  if (!hit){ const w=n.split("_").filter(t=>t.length>3); let best=null,bs=0; for (const [id,x] of cs){ const sc=w.filter(t=>x.includes(t)).length; if (sc>bs){bs=sc;best=id;} } if (bs>0) return best; }
+  return hit?hit[0]:"";
+}
+function decodeText(buf){ let t=new TextDecoder("utf-8").decode(buf); if (t.includes(String.fromCharCode(0xFFFD))) t=new TextDecoder("windows-1252").decode(buf); return t; }
+function parseContaAzul(text, fname){
+  const rows=text.split(/\r?\n/).map(l=>l.split(";")); const {ano,mes}=impYM();
+  const hdr=rows.findIndex(r=>String(r[0]).trim().toUpperCase()==="CATEGORIAS"); if (hdr<0) return null;
+  const H=rows[hdr].map(c=>String(c).trim().toUpperCase());
+  const meses=[]; H.forEach((c,i)=>{ const m=c.match(/^([A-Z]{3})\/(\d{4})$/); if(m && H.indexOf(c)!==i){ meses.push({mes:MESES_UP.indexOf(m[1])+1, ano:+m[2], col:i}); } });
+  const alvo = IMP.caTodos ? meses : meses.filter(x=>x.ano===ano&&x.mes===mes);
+  if (!alvo.length) throw new Error(`O arquivo não tem a coluna ${MESES_UP[mes-1]}/${ano}. Confira o mês de competência.`);
+  const out=[]; let sec="";
+  for (const r of rows.slice(hdr+1)){
+    const cat=String(r[0]||"").trim(); if(!cat) continue;
+    if (/^Total de Recebimentos/i.test(cat)){ sec="rec"; continue; } if (/^Total de Pagamentos/i.test(cat)){ sec="pag"; continue; } if (/^Total de Transfer/i.test(cat)||/^Saldo/i.test(cat)){ sec="x"; continue; }
+    if (sec!=="pag") continue;
+    let conta = (LIVE.maps[slugKey(cat)]||{}).conta || B.ca[cat];
+    const cod = String(r[1]||"").trim(); if (!conta && /^\d+$/.test(cod)) { const c=B.contas.find(x=>String(x.cod)===cod); if (c) conta=c.id; }
+    if (!conta && /^\d+\.\d+/.test(cat)) continue;
+    if (conta==="ignorar") continue;
+    let sug=false; if (!conta){ conta=sugerirConta(cat); sug=!!conta; }
+    for (const m of alvo){ const v=Math.abs(parseBR(r[m.col])||0); if (!v) continue;
+      out.push({data:lastDay(m.ano,m.mes), desc:"Conta Azul · "+cat, valor:r2(v), conta:conta||"", forma:"conta_azul", origem:fname, cat, conf:conta&&!sug?"alta":"baixa", ano:m.ano, mes:m.mes}); }
+  }
+  return {tipo:"Fluxo de caixa Conta Azul", lines:out, resumo: IMP.caTodos ? `${alvo.length} meses do arquivo` : ""};
+}
+async function readXlsx(file){
+  await loadScript(LIBS.xlsx);
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  const sheets=wb.SheetNames.map(n=>({n, rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null})}));
+  const first=sheets[0];
+  if (CFG.estrutura.conectores && CFG.estrutura.conectores.saipos && SAIPOS.isSaipos(first.rows)){
+    const {out,unk}=SAIPOS.convert(SAIPOS.parse(first.rows));
+    let teo=0, semCusto=[]; for (const [k,q] of Object.entries(out)){ const c=B.cost[k]; if (c==null){ if(q) semCusto.push(k); continue; } teo+=q*c; }
+    return {tipo:"Itens vendidos Saipos", lines:[], saipos:{qtd:Object.fromEntries(Object.entries(out).map(([k,v])=>[k,r2(v)])), teorico:r2(teo), itens:r2(Object.values(out).reduce((s,x)=>s+x,0)), unk:Object.keys(unk).slice(0,20), semCusto}};
+  }
+  const lanc=sheets.find(s=>/lan[cç]amentos/i.test(s.n));
+  if (lanc && Object.keys(ROW2CONTA).length && String(lanc.rows[0]?.[0]||"").match(/linha/i)){
+    const lines=[]; for (const r of lanc.rows.slice(1)){ if(!r||r[4]==null) continue; const conta=ROW2CONTA[+r[0]]||""; const d=r[2] instanceof Date? `${pad2(r[2].getDate())}/${pad2(r[2].getMonth()+1)}/${r[2].getFullYear()}` : String(r[2]||""); lines.push({data:d, desc:maskDoc(r[3]||r[1]||""), valor:r2(+r[4]), conta, forma:String(r[5]||"auditoria"), origem:file.name, conf:conta?"alta":"baixa"}); }
+    return {tipo:"Planilha de auditoria de despesas", lines};
+  }
+  for (const s of sheets){
+    const h=s.rows.findIndex(r=>r&&r.some(c=>/status/i.test(String(c)))&&r.some(c=>/valor total/i.test(String(c))));
+    if (h>=0){ const H=s.rows[h].map(c=>String(c||"").toLowerCase()); const iS=H.findIndex(c=>c.includes("status")), iV=H.findIndex(c=>c.includes("valor total"));
+      let tot=0,n=0; for (const r of s.rows.slice(h+1)){ if(r&&/finaliz/i.test(String(r[iS]))){ tot+=(typeof r[iV]==="number"?r[iV]:parseBR(r[iV])||0); n++; } }
+      const {ano,mes}=impYM(); const cx=(CFG.estrutura.conectores||{}).pedidosXls||""; return {tipo:"Receita", lines:[{data:lastDay(ano,mes), desc:`Pedidos finalizados (${n})`, valor:r2(tot), conta:CONTA[cx]?cx:"", forma:"relatorio", origem:file.name, conf:CONTA[cx]?"alta":"baixa"}]}; }
+  }
+  throw new Error("Planilha não reconhecida. Formatos aceitos: itens vendidos do Saipos (se ativado), relatório de pedidos com coluna Status e Valor total, ou planilha de auditoria de despesas.");
+}
+/* --- leitura por IA (PDF, PNG, JPG) --- */
+async function pdfToImages(file){
+  await loadScript(LIBS.pdfw); await loadScript(LIBS.pdf);
+  const lib=window.pdfjsLib; const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
+  const out=[]; for (let p=1;p<=Math.min(doc.numPages,4);p++){ const pg=await doc.getPage(p); const vp=pg.getViewport({scale:1}); const sc=Math.min(2,1600/vp.width); const v=pg.getViewport({scale:sc});
+    const cv=document.createElement("canvas"); cv.width=v.width; cv.height=v.height; await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise; out.push(await new Promise(r=>cv.toBlob(r,"image/jpeg",0.85))); }
+  return out;
+}
+async function shrink(blob, lim){
+  const maxB = lim && lim.maxBytes || 3.5e6;
+  if (blob.size<=maxB && /png|jpe?g|webp|gif/.test(blob.type)) return blob;
+  const bmp=await createImageBitmap(blob); const sc=Math.min(1,1800/Math.max(bmp.width,bmp.height)); const cv=document.createElement("canvas"); cv.width=bmp.width*sc; cv.height=bmp.height*sc; cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  return await new Promise(r=>cv.toBlob(r,"image/jpeg",0.82));
+}
+function aiPrompt(fname){
+  const {ano,mes}=impYM(), emp=CFG.empresa||{};
+  const lista=LANC_CONTAS.map(c=>`${c.id} — ${c.n} (${GN[c.g]||""})`).join("\n");
+  const docs=[...new Set([...(CFG.estrutura.checklist||[]).flatMap(c=>c.tipos), "Receita", "Comprovante de despesa"])].filter(t=>!/Conta Azul|Saipos|auditoria/i.test(t));
+  return `Você faz o fechamento financeiro mensal da empresa ${emp.nome||""}${emp.segmento?` (${emp.segmento})`:""}. Competência: ${MF[mes-1]} de ${ano} (regime de caixa para despesas).
+Arquivo: "${fname}". Leia a(s) imagem(ns) do documento e responda SOMENTE com um JSON:
+{"documento":"um destes: ${docs.join(" | ")} | Outro","resumo":"uma frase","lancamentos":[{"data":"dd/mm/aaaa","descricao":"texto curto","valor":0.0,"conta":"id da conta","forma":"pix|boleto|guia|folha|tabela|nf|fatura|relatorio|outro","confianca":"alta|media|baixa"}],"alertas":["texto curto"]}
+Regras gerais:
+- Valores sempre POSITIVOS. Receitas e deduções de canal com data do último dia do mês (${lastDay(ano,mes)}).
+- Despesa: um lançamento por pagamento ou linha. Pix: data e valor do comprovante. Boleto sem comprovante: data de vencimento. NF com duplicatas: cada parcela é um lançamento. Tabela de pagamentos: uma linha por pagamento, conferindo a soma com o total. Vale o valor efetivamente pago e o que está no documento, não no nome do arquivo.
+- Documento de outro mês: mantenha a data real e inclua um alerta.
+- Privacidade: NUNCA escreva CPF, CNPJ ou nome de pessoa física; use "colaborador (nome não gravado)", "entregador (nome não gravado)".
+Regras desta empresa:
+${(CFG.regras&&CFG.regras.texto)||REGRAS_PADRAO}
+Contas válidas (use exatamente o id):
+${lista}`;
+}
+async function readWithAI(file){
+  const sample = await claude.use("sample");
+  if (!sample) throw new Error("A leitura por IA não está disponível agora.");
+  const lim = await sample.limits().catch(()=>null);
+  if (!lim || !lim.images) throw new Error("Esta visualização não permite enviar imagens para leitura.");
+  let imgs = /pdf$/i.test(file.name)||file.type==="application/pdf" ? await pdfToImages(file) : [file];
+  imgs = await Promise.all(imgs.slice(0, lim.images.maxCount||4).map(b=>shrink(b, lim.images)));
+  let j;
+  try { j = await sample.json(aiPrompt(file.name), {images:imgs, modelTier:"default"}); }
+  catch(e){ throw new Error(e.code==="not_granted"?"Leitura por IA não autorizada para o seu usuário.":e.code==="rate_limited"?"Muitas leituras ao mesmo tempo. Aguarde um minuto e envie de novo.":e.code==="limite_mensal"?"A empresa atingiu o limite mensal de leituras por IA. Fale com o administrador.":"A IA não conseguiu ler o arquivo ("+(e.code||"erro")+")."); }
+  const {ano,mes}=impYM(), dl=lastDay(ano,mes), lines=[]; const f=x=>Math.abs(+x||0);
+  for (const l of (j.lancamentos||[])){ if(!f(l.valor)) continue; const ok=LANC_CONTAS.some(c=>c.id===l.conta); lines.push({data:String(l.data||dl), desc:maskDoc(l.descricao||file.name), valor:r2(f(l.valor)), conta:ok?l.conta:"", forma:l.forma||"outro", origem:file.name, conf:ok?(l.confianca||"media"):"baixa", src:"ai"}); }
+  return {tipo:String(j.documento||"Documento").slice(0,60), lines, resumo:maskDoc(j.resumo||""), alertas:(j.alertas||[]).map(maskDoc)};
+}
+async function processFile(entry){
+  const file=entry.file; entry.st="lendo"; renderImport();
+  try{
+    let r;
+    if (/\.csv$/i.test(file.name)){ r=parseContaAzul(decodeText(await file.arrayBuffer()), file.name); if(!r) throw new Error("CSV não reconhecido. Use o relatório de fluxo de caixa do Conta Azul."); }
+    else if (/\.(xlsx|xls)$/i.test(file.name)) r=await readXlsx(file);
+    else if (/\.(pdf|png|jpe?g|webp)$/i.test(file.name)) { entry.st="ia"; renderImport(); r=await readWithAI(file); }
+    else throw new Error("Tipo de arquivo não aceito.");
+    entry.st="ok"; entry.tipo=r.tipo; entry.resumo=r.resumo||""; entry.alertas=r.alertas||[];
+    if (r.saipos){ IMP.saipos={...r.saipos, arquivo:file.name}; entry.resumo=`${nf0.format(r.saipos.itens)} itens · CMV teórico ${brl(r.saipos.teorico)}`; if(r.saipos.unk.length) entry.alertas.push("Itens sem linha no cardápio: "+r.saipos.unk.slice(0,5).join(", ")); }
+    entry.n=r.lines.length; entry.total=r2(r.lines.reduce((s,l)=>s+l.valor,0));
+    r.lines.forEach(l=>IMP.lines.push({...l, key:Math.random().toString(36).slice(2), inc:true}));
+  }catch(e){ entry.st="erro"; entry.err=e.message||String(e); }
+  flagLines(); renderImport();
+}
+function flagLines(){
+  const {ano,mes}=impYM(); const seen={};
+  for (const l of IMP.lines){
+    l.alert=[]; const d=dateYM(l.data); const la=l.ano||ano, lm=l.mes||mes;
+    const ex=(LIVE.lanc||[]).filter(x=>+x.ano===la&&+x.mes===lm);
+    if (d && (d.mes!==lm || d.ano!==la)) l.alert.push("fora do mês");
+    const k=`${l.conta}|${l.valor.toFixed(2)}|${l.data}`;
+    if (ex.some(x=>x.conta===l.conta && Math.abs(x.valor-l.valor)<0.01 && x.data===l.data)) l.alert.push("já lançado");
+    if (seen[k] && seen[k]!==l.origem) l.alert.push("repetido em outro arquivo"); else if (seen[k]) l.alert.push("valor repetido no arquivo");
+    seen[k]=seen[k]||l.origem;
+    if (!l.conta) l.alert.push("escolha a conta");
+    if (l.touched!==true) l.inc = !l.alert.some(a=>a==="já lançado"||a==="repetido em outro arquivo"||(a==="fora do mês"&&l.src==="ai"));
+  }
+}
+const fileInput = () => `<input type="file" id="impInput" multiple accept=".csv,.xlsx,.xls,.pdf,.png,.jpg,.jpeg,.webp" hidden>`;
+V.realizacao = () => {
+  const {ano,mes}=impYM(); const ym=ymKey(ano,mes);
+  const imps=(LIVE.imps||[]).filter(i=>(+i.ano===ano&&+i.mes===mes)||(i.meses||[]).includes(ano+"-"+mes)).sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0));
+  const nL=(LIVE.lanc||[]).filter(l=>+l.ano===ano&&+l.mes===mes).length;
+  const have = tipos => tipos.some(t => imps.some(i=>(i.arquivos||[]).some(a=>a.tipo===t)) || IMP.files.some(f=>f.tipo===t&&f.st==="ok") || (t==="Itens vendidos Saipos" && (!!LIVE.saipos[ym]||!!IMP.saipos)));
+  const years=anosDisponiveis();
+  const CA=(CFG.estrutura.conectores||{}).contaAzul!==false;
+  return head("Realização", "Envie os arquivos do mês como a empresa já recebe: relatórios de faturamento, extratos do sistema financeiro e comprovantes. A plataforma lê, classifica por conta e, depois da sua conferência, atualiza orçado × realizado, DRE e farol.",
+    `<div class="ctl"><label for="impMes">Competência</label><select id="impMes">${years.flatMap(y=>M.map((m,i)=>`<option value="${y}-${i+1}" ${y===ano&&i+1===mes?"selected":""}>${MF[i]} ${y}</option>`)).join("")}</select></div>`) +
+  `${liveBanner()}<section class="grid gmain">
+    <div class="panel"><h2>1 · Arquivos de ${MF[mes-1]} ${ano}</h2>
+      <label class="drop" id="drop" for="impInput" tabindex="0"><b>Arraste os arquivos aqui</b><span>ou clique para escolher · CSV, XLSX, PDF, PNG, JPG</span></label>${fileInput()}
+      ${CA?`<label class="chk"><input type="checkbox" id="caTodos" ${IMP.caTodos?"checked":""}> CSV do Conta Azul: importar todos os meses do arquivo (carga de histórico)</label>`:""}
+      <div id="impFiles"></div>
+    </div>
+    <div class="panel"><h2>Checklist do mês</h2><ul class="check">
+      ${(CFG.estrutura.checklist||[]).map(c=>`<li><span class="dot ${have(c.tipos)?"ok":"no"}"></span> <b>${esc(c.nome)}</b> <span class="dim">${esc(c.desc||"")}</span></li>`).join("")}
+    </ul><p class="note">${nL?`${nL} lançamentos já gravados neste mês.`:"Nenhum lançamento gravado neste mês."} PDFs e imagens são lidos pela IA da plataforma; planilhas e CSV são lidos direto no navegador.</p></div>
+  </section>
+  <section class="panel" id="impReview"></section>
+  <section class="panel"><h2>Importações gravadas <small>${MF[mes-1]} ${ano}</small></h2><div id="impHist">${imps.length?`<div class="tw"><table><thead><tr><th>Quando</th><th style="text-align:left">Arquivos</th><th>Lançamentos</th><th>Total</th><th></th></tr></thead><tbody>${imps.map(i=>`<tr><td>${new Date(i.criadoEm||0).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</td><td class="wrap">${(i.arquivos||[]).map(a=>esc(a.nome)).join(", ")}${(i.meses||[]).length>1?` <span class="chip">${i.meses.length} meses</span>`:""}</td><td>${nf0.format(i.n||0)}</td><td>${brl(i.total||0)}</td><td>${readOnly()?"":`<button class="btn sm dan" data-undo="${esc(i.id)}">${ui.confirm===i.id?"Confirmar: apagar lançamentos":"Desfazer"}</button>`}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nenhuma importação neste mês.</p>`}</div></section>
+  <section class="panel"><h2>Status do realizado por mês <small>${ano}</small></h2>${statusTable(ano)}</section>`;
+};
+function statusTable(ano){
+  const {R,closed,imp}=realYear(ano); const D_=dreFrom(R); const g=l=>line(D_,l).v;
+  const nl=M.map((_,i)=>(LIVE.lanc||[]).filter(l=>+l.ano===ano&&+l.mes===i+1).length);
+  const H=(LIVE.hist[ano]&&LIVE.hist[ano].real)||{}; const temH=i=>B.contas.some(c=>H[c.id]&&H[c.id][i]);
+  const fonte=i=> nl[i]||LIVE.saipos[ymKey(ano,i+1)] ? (temH(i)?"histórico + arquivos":"arquivos") : (temH(i)?"histórico":"—");
+  return `<div class="tw"><table><thead><tr><th>Mês</th><th>Receita</th><th>CMV</th><th>Despesas fixas</th><th>Lucro líquido</th><th>Lançamentos</th><th style="text-align:left">Fonte</th></tr></thead><tbody>${M.map((m,i)=>`<tr><td>${MF[i]}</td><td>${closed[i]?brl(g("RECEITA BRUTA")[i]):"—"}</td><td>${closed[i]||nl[i]?brl(g("(-) Custo da Mercadoria Vendida (CMV)")[i]):"—"}</td><td>${closed[i]||nl[i]?brl(g("(-) DESPESAS FIXAS")[i]):"—"}</td><td class="${g("(=) LUCRO LÍQUIDO")[i]<0?"neg":""}">${closed[i]?brl(g("(=) LUCRO LÍQUIDO")[i]):"—"}</td><td>${nl[i]||""}</td><td style="text-align:left" class="dim">${fonte(i)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderImport(){
+  const fl=document.getElementById("impFiles"); if(!fl) return;
+  const lab={fila:"Na fila",lendo:"Lendo…",ia:"Lendo com IA…",ok:"Lido",erro:"Erro"};
+  fl.innerHTML = IMP.files.length ? `<ul class="files">${IMP.files.map((f,i)=>`<li class="st-${f.st}"><div><b>${esc(f.file.name)}</b> <span class="dim">${esc(f.tipo||"")}</span>${f.resumo?`<div class="dim">${esc(f.resumo)}</div>`:""}${(f.alertas||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}${f.err?`<div class="warn">${esc(f.err)}</div>`:""}</div><div class="actions"><span class="pill p-${f.st==="ok"?"fav":f.st==="erro"?"cri":"med"}">${lab[f.st]}</span>${f.st==="ok"?`<span class="dim">${f.n} lanç. · ${brl(f.total)}</span>`:""}${f.st!=="lendo"&&f.st!=="ia"?`<button class="btn sm" data-rmf="${i}">Remover</button>`:""}</div></li>`).join("")}</ul>` : "";
+  fl.querySelectorAll("[data-rmf]").forEach(b=>b.onclick=()=>{ const f=IMP.files[+b.dataset.rmf]; IMP.lines=IMP.lines.filter(l=>l.origem!==f.file.name); if (IMP.saipos&&IMP.saipos.arquivo===f.file.name) IMP.saipos=null; IMP.files.splice(+b.dataset.rmf,1); renderImport(); });
+  renderReview();
+}
+function visiveis(){
+  if (!IMP.caTodos) return IMP.lines;
+  const seen=new Set(), out=[];
+  for (const l of IMP.lines){ if (!l.cat){ out.push(l); continue; } if (seen.has(l.cat)) continue; seen.add(l.cat);
+    const all=IMP.lines.filter(x=>x.cat===l.cat); out.push({...l, desc:l.desc+` · ${all.length} meses`, valor:r2(all.reduce((t,x)=>t+x.valor,0)), _grp:true}); }
+  return out;
+}
+function renderReview(){
+  const box=document.getElementById("impReview"); if(!box) return;
+  if (!IMP.lines.length && !IMP.saipos){ box.innerHTML=`<h2>2 · Conferência</h2><p class="note">Os lançamentos lidos aparecem aqui para você conferir a conta, o valor e a data antes de gravar.</p>`; return; }
+  const {ano,mes}=impYM(); const inc=IMP.lines.filter(l=>l.inc), tot=r2(inc.reduce((s,l)=>s+l.valor,0)), pend=inc.filter(l=>!l.conta).length;
+  const byG={}; for (const l of inc){ const g=l.conta==="compras"?"cmv":(CONTA[l.conta]||{}).g||"?"; byG[g]=(byG[g]||0)+l.valor; }
+  const busy=IMP.files.some(f=>f.st==="lendo"||f.st==="ia");
+  const opts = sel => `<option value="">— escolha —</option>`+GRUPOS.map(([g,gn])=>`<optgroup label="${esc(gn)}">${LANC_CONTAS.filter(c=>c.g===g).map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.n)}</option>`).join("")}</optgroup>`).join("");
+  box.innerHTML = `<h2>2 · Conferência <small>${inc.length} de ${IMP.lines.length} lançamentos selecionados · ${brl(tot)}</small></h2>
+   ${IMP.saipos?`<p class="note">Saipos: ${nf0.format(IMP.saipos.itens)} itens vendidos → CMV por ficha técnica de ${brl(IMP.saipos.teorico)}, rateado entre iFood e Anota Aí pela receita do mês. Estoque de insumo adicional = compras pagas − CMV de ficha.</p>`:""}
+   <div class="chips" style="margin-bottom:4px">${Object.entries(byG).map(([g,v])=>`<span class="chip">${esc(GN[g]||"Sem conta")}: ${brl(v)}</span>`).join("")}</div>
+   <div class="tw"><table class="rev"><thead><tr><th><input type="checkbox" id="revAll" ${inc.length===IMP.lines.length?"checked":""} aria-label="Selecionar todos"></th><th style="text-align:left">Data</th><th style="text-align:left">Descrição</th><th style="text-align:left">Conta</th><th>Valor</th><th style="text-align:left">Alertas</th></tr></thead><tbody>
+   ${visiveis().map(l=>`<tr class="${l.inc?"":"off"}"><td><input type="checkbox" data-inc="${l.key}" ${l.inc?"checked":""} aria-label="Incluir"></td><td style="text-align:left">${l._grp?`<span class="dim">vários</span>`:`<input class="inl" data-dt="${l.key}" value="${esc(l.data)}" style="width:92px">`}</td><td class="wrap" title="Origem: ${esc(l.origem)}">${esc(l.desc)}${l.conf==="baixa"?` <span class="pill p-ate">conferir</span>`:""}</td><td style="text-align:left">${l.conta&&l.conf!=="baixa"&&!l.editConta?`<button class="linkbtn" data-chg="${l.key}" title="Trocar conta">${esc(contaNome(l.conta))}</button>`:`<select class="inl" data-ct="${l.key}" style="max-width:240px">${opts(l.conta)}</select>`}</td><td>${l._grp?nf2.format(l.valor):`<input class="inl num" data-vl="${l.key}" value="${nf2.format(l.valor)}" style="width:96px">`}</td><td style="text-align:left">${l.alert.map(a=>`<span class="pill p-${a==="escolha a conta"?"cri":a==="valor repetido no arquivo"?"med":"ate"}">${a}</span>`).join(" ")}</td></tr>`).join("")}
+   </tbody></table></div>
+   <div class="actions"><button class="btn pri" id="impGo" ${busy||pend||(!inc.length&&!IMP.saipos)||readOnly()?"disabled":""}>Gravar no realizado de ${MF[mes-1]} ${ano}</button><button class="btn" id="impClear">Limpar lote</button><span class="status" id="liveStatus" role="status">${busy?"Aguardando a leitura de todos os arquivos.":pend?`${pend} lançamento(s) sem conta.`:""}</span></div>`;
+  const find=k=>IMP.lines.find(l=>l.key===k);
+  box.querySelectorAll("[data-inc]").forEach(c=>c.onchange=()=>{ const l=find(c.dataset.inc); (IMP.caTodos&&l.cat?IMP.lines.filter(x=>x.cat===l.cat):[l]).forEach(x=>{ x.inc=c.checked; x.touched=true; }); renderReview(); });
+  const all=document.getElementById("revAll"); if(all) all.onchange=()=>{ IMP.lines.forEach(l=>{l.inc=all.checked;l.touched=true;}); renderReview(); };
+  box.querySelectorAll("[data-chg]").forEach(b=>b.onclick=()=>{ const l=find(b.dataset.chg); (l.cat?IMP.lines.filter(x=>x.cat===l.cat):[l]).forEach(x=>x.editConta=true); renderReview(); const s=box.querySelector(`[data-ct="${l.key}"]`); if(s) s.focus(); });
+  box.querySelectorAll("[data-ct]").forEach(s=>s.onchange=()=>{ const l=find(s.dataset.ct); const alvo = l.cat ? IMP.lines.filter(x=>x.cat===l.cat) : [l]; alvo.forEach(x=>{ x.conta=s.value; x.learn=!!x.cat; x.conf="alta"; x.editConta=false; }); flagLines(); renderReview(); });
+  box.querySelectorAll("[data-vl]").forEach(i=>i.onchange=()=>{ const l=find(i.dataset.vl); const v=parseBR(i.value); if(v!=null) l.valor=r2(v); flagLines(); renderReview(); });
+  box.querySelectorAll("[data-dt]").forEach(i=>i.onchange=()=>{ const l=find(i.dataset.dt); l.data=i.value.trim(); flagLines(); renderReview(); });
+  document.getElementById("impClear").onclick=()=>{ IMP.files=[]; IMP.lines=[]; IMP.saipos=null; renderImport(); };
+  document.getElementById("impGo").onclick=commitImport;
+}
+async function commitImport(){
+  const btn=document.getElementById("impGo"); btn.disabled=true;
+  const {ano,mes}=impYM(); const inc=IMP.lines.filter(l=>l.inc&&l.conta);
+  const arquivos=IMP.files.filter(f=>f.st==="ok").map(f=>({nome:f.file.name, tipo:f.tipo, n:f.n||0, total:f.total||0}));
+  try{
+    setStatus("Gravando importação…");
+    lastLocalWrite=Date.now();
+    const meses=[...new Set(inc.map(l=>(l.ano||ano)+"-"+(l.mes||mes)))];
+    const ref=await LIVE.db.collection("importacoes").add({ano, mes, meses, arquivos, n:inc.length, total:r2(inc.reduce((s,l)=>s+l.valor,0)), saipos:!!IMP.saipos, criadoEm:Date.now(), criadoPor:LIVE.me});
+    let k=0; for (const l of inc){ k++; if(k%10===0) setStatus(`Gravando lançamentos ${k}/${inc.length}…`);
+      await LIVE.db.collection("lancamentos").add({ano:l.ano||ano, mes:l.mes||mes, conta:l.conta, valor:l.valor, data:l.data, desc:maskDoc(l.desc).slice(0,300), forma:l.forma||"", origem:l.origem, importacao:ref.id, criadoEm:Date.now(), criadoPor:LIVE.me}); }
+    if (IMP.saipos) await LIVE.db.doc("saipos/"+ymKey(ano,mes)).set({...IMP.saipos, importacao:ref.id, criadoEm:Date.now()});
+    for (const l of IMP.lines.filter(l=>l.learn&&l.cat&&l.conta)) await LIVE.db.doc("mapeamentos/"+slugKey(l.cat)).set({categoria:l.cat, conta:l.conta});
+    IMP.files=[]; IMP.lines=[]; IMP.saipos=null;
+    setStatus(`Importação gravada: ${inc.length} lançamentos. Orçado × realizado, DRE e farol já foram atualizados.`);
+    rerenderKeep();
+  }catch(e){ setStatus(e&&e.code==="not_granted"?"Você tem acesso só de leitura.":"Falha ao gravar ("+(e&&e.code||e.message)+"). Parte dos lançamentos pode ter sido gravada: confira em Importações gravadas.", true); btn.disabled=false; }
+}
+async function undoImport(id){
+  try{ const ls=(LIVE.lanc||[]).filter(l=>l.importacao===id); let k=0;
+    for (const l of ls){ k++; if(k%10===0) setStatus(`Apagando ${k}/${ls.length}…`); await LIVE.db.doc("lancamentos/"+l.id).delete(); }
+    for (const [ym,s] of Object.entries(LIVE.saipos)) if (s.importacao===id) await LIVE.db.doc("saipos/"+ym).delete();
+    await LIVE.db.doc("importacoes/"+id).delete(); setStatus("Importação desfeita."); }
+  catch(e){ setStatus("Não foi possível desfazer ("+(e&&e.code||"erro")+").", true); }
+}
+function bindRealizacao(){
+  const ct=document.getElementById("caTodos"); if(ct) ct.onchange=()=>{ IMP.caTodos=ct.checked; };
+  const sel=document.getElementById("impMes"); if(sel) sel.onchange=()=>{ const [a,m]=sel.value.split("-").map(Number); if (IMP.lines.length||IMP.files.length){ IMP.files=[]; IMP.lines=[]; IMP.saipos=null; } IMP.ym={ano:a,mes:m}; rerenderKeep(); };
+  const inp=document.getElementById("impInput"), drop=document.getElementById("drop");
+  const add = files => { if (readOnly()) { setStatus("Você tem acesso só de leitura.", true); return; } for (const f of files){ if (IMP.files.some(x=>x.file.name===f.name&&x.file.size===f.size)) continue; const e={file:f, st:"fila"}; IMP.files.push(e); queue.push(e); } renderImport(); pump(); };
+  if (inp) inp.onchange=()=>{ add([...inp.files]); inp.value=""; };
+  if (drop){ drop.ondragover=e=>{e.preventDefault(); drop.classList.add("over");}; drop.ondragleave=()=>drop.classList.remove("over"); drop.ondrop=e=>{ e.preventDefault(); drop.classList.remove("over"); add([...e.dataTransfer.files]); }; drop.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); inp.click(); } }; }
+  document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>{ const id=b.dataset.undo; if(ui.confirm!==id){ ui.confirm=id; rerenderKeep(); setTimeout(()=>{ if(ui.confirm===id){ ui.confirm=null; rerenderKeep(); } },4000); return; } ui.confirm=null; undoImport(id); });
+  renderImport();
+}
+const queue=[]; let running=0;
+function pump(){ while (running<2 && queue.length){ const e=queue.shift(); running++; processFile(e).finally(()=>{ running--; pump(); }); } }
+
+/* ================= Relatório estratégico (diagnóstico conclusivo do mês) ================= */
+function diagnostico(){
+  const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
+  const dR=dreFrom(R), dP=dreFrom(Pl), g=(d,l)=>line(d,l).v;
+  const i=mes, ytd=a=>a.slice(0,i+1).reduce((s,x,k)=>s+(cl[k]?x:0),0);
+  const rb=g(dR,"RECEITA BRUTA")[i], rbP=g(dP,"RECEITA BRUTA")[i];
+  const lb=g(dR,"LUCRO BRUTO")[i], cmv=g(dR,"(-) Custo da Mercadoria Vendida (CMV)")[i], df=g(dR,"(-) DESPESAS FIXAS")[i], dfP=g(dP,"(-) DESPESAS FIXAS")[i];
+  const lo=g(dR,"(=) LUCRO OPERACIONAL")[i], fin=g(dR,"(-) Despesas Financeiras")[i], ll=g(dR,"(=) LUCRO LÍQUIDO")[i], llP=g(dP,"(=) LUCRO LÍQUIDO")[i];
+  const mc=rb?lb/rb:0, cmvp=rb?cmv/rb:0, finp=rb?fin/rb:0, lop=rb?lo/rb:0;
+  const pe = mc>0 ? (df+fin)/mc : null, ms = pe!=null&&rb ? (rb-pe)/rb : null;
+  const prev = []; for (let k=i-1;k>=0&&prev.length<6;k--) if (cl[k]) prev.push(k);
+  const avg=(arr)=>prev.length?prev.reduce((s,k)=>s+arr[k],0)/prev.length:null;
+  const rbs=g(dR,"RECEITA BRUTA"), cmvH=avg(g(dR,"(-) Custo da Mercadoria Vendida (CMV)").map((x,k)=>rbs[k]?x/rbs[k]:0)), mcH=avg(g(dR,"LUCRO BRUTO").map((x,k)=>rbs[k]?x/rbs[k]:0)), rbH=avg(rbs);
+  const ch=D.canais.map(c=>({n:c.ch.nome, cor:c.ch.cor, r:line(c.linhas,"RECEITA BRUTA").v[i], lb:line(c.linhas,"LUCRO BRUTO").v[i]})).filter(c=>c.r>0);
+  const tch=ch.reduce((t,c)=>t+c.r,0), maior=ch.slice().sort((a,b)=>b.r-a.r)[0];
+  const dep = maior&&tch ? maior.r/tch : null;
+  const desv=[]; for (const c of B.contas){ const rev=grupoPapel(c.g)==="receita"; const f=farol(rev?"RECEITA":"(-) x",R[c.id][i],Pl[c.id][i],rev); if (f.k==="cri"||f.k==="ate") desv.push({c,f,g:c.g}); }
+  desv.sort((a,b)=>a.f.eff-b.f.eff);
+  const pend=(LIVE.pend||[]).filter(p=>p.status!=="resolvida"), ac=(LIVE.acoes||[]).filter(a=>a.status!=="resolvida"), late=[...pend,...ac].filter(isLate);
+  const semAcao = desv.filter(d=>d.f.k==="cri" && G2DRE[d.g] && !ac.some(a=>a.categoria===G2DRE[d.g])).slice(0,3);
+  const ytdLL=ytd(g(dR,"(=) LUCRO LÍQUIDO")), ytdLLP=ytd(g(dP,"(=) LUCRO LÍQUIDO")), ytdRB=ytd(rbs), ytdRBP=ytd(g(dP,"RECEITA BRUTA"));
+  // placar
+  const st=(ok,warn)=>ok?"fav":warn?"ate":"cri";
+  const placar=[
+    {n:"Receita", v:brlK(rb), d:rbP?`${rb>=rbP?"+":""}${pc((rb-rbP)/rbP)} vs orçado`:"sem orçamento", k:rbP?st(rb>=rbP*0.97, rb>=rbP*0.9):"med"},
+    {n:"Margem de contribuição", v:pc(mc), d:`meta ${pc(P.mc)}${mcH!=null?` · média ${pc(mcH)}`:""}`, k:st(mc>=P.mc, mc>=P.mc-0.05)},
+    {n:"CMV", v:pc(cmvp), d:cmvH!=null?`${cmvp>cmvH?"+":""}${nf1.format((cmvp-cmvH)*100)} p.p. vs média`:"da receita", k:cmvH!=null?st(cmvp<=cmvH+0.01, cmvp<=cmvH+0.03):"med"},
+    {n:"Despesas fixas", v:brlK(df), d:dfP?`${df<=dfP?"":"+"}${pc((df-dfP)/dfP)} vs orçado`:"", k:dfP?st(df<=dfP*1.03, df<=dfP*1.1):"med"},
+    {n:"Ponto de equilíbrio", v:pe!=null?brlK(pe):"—", d:ms!=null?`margem de segurança ${pc(ms)}`:"margem de contribuição negativa", k:ms!=null?st(ms>=0.15, ms>=0.05):"cri"},
+    {n:"Lucro líquido", v:brlK(ll), d:rb?`${pc(ll/rb)} da receita · orçado ${brlK(llP)}`:"", k:st(ll>=Math.max(0,llP), ll>=0)},
+    {n:"Peso financeiro", v:pc(finp), d:"juros e parcelas sobre a receita", k:st(finp<=0.05, finp<=0.1)},
+    ...(dep!=null&&ch.length>1?[{n:"Dependência de canal", v:pc(dep,0), d:`${maior.n} é o maior canal`, k:st(dep<=0.5, dep<=0.7)}]:[])
+  ];
+  const score=Math.round(placar.reduce((s,x)=>s+(x.k==="fav"?100:x.k==="ate"||x.k==="med"?55:10),0)/placar.length);
+  // conclusões
+  const C=[];
+  if (ll<0) C.push({k:"cri", t:`O mês fechou com prejuízo de ${brl(-ll)}.`, a:`A receita precisa chegar a ${pe!=null?brl(pe):"—"} para cobrir as despesas fixas e financeiras com a margem atual, ou a margem precisa subir.`, cat:PAPEL_DRE.receita});
+  if (mc<P.mc) C.push({k:mc<P.mc-0.05?"cri":"ate", t:`Margem de contribuição de ${pc(mc)}, abaixo da meta de ${pc(P.mc)}.`, a:cmvH!=null&&cmvp>cmvH+0.01?`O CMV subiu ${nf1.format((cmvp-cmvH)*100)} p.p. sobre a média recente: revisar compras, fichas técnicas e desperdício antes de mexer em preço.`:`Revisar preços e o custo dos canais (taxas, comissões, promoções).`, cat:PAPEL_DRE.cmv});
+  if (finp>0.08) C.push({k:finp>0.12?"cri":"ate", t:`Juros e parcelas consomem ${pc(finp)} da receita.`, a:`Renegociar prazo e taxa da dívida libera caixa sem cortar operação.`, cat:PAPEL_DRE.financeira});
+  if (dfP && df>dfP*1.05) C.push({k:"ate", t:`Despesas fixas ${pc((df-dfP)/dfP)} acima do orçado.`, a:`Atacar as contas que mais desviaram: ${desv.filter(d=>grupoPapel(d.g)==="fixa").slice(0,3).map(d=>d.c.n).join(", ")||"ver Orçado × realizado"}.`, cat:(desv.find(d=>grupoPapel(d.g)==="fixa")&&G2DRE[desv.find(d=>grupoPapel(d.g)==="fixa").g])||CATS[0]});
+  if (rbP && rb<rbP*0.95) C.push({k:rb<rbP*0.9?"cri":"ate", t:`Receita ${pc((rbP-rb)/rbP)} abaixo do orçado.`, a:ch.length>1?`Ver qual canal caiu e reforçar o canal de maior margem (${ch.slice().sort((a,b)=>(b.lb/b.r)-(a.lb/a.r))[0].n}).`:`Investigar volume, ticket médio e dias de operação.`, cat:PAPEL_DRE.receita});
+  if (dep!=null && dep>0.6 && ch.length>1) C.push({k:"ate", t:`${pc(dep,0)} da receita depende de ${maior.n}.`, a:`Fortalecer canais próprios reduz risco e custo de marketplace.`, cat:PAPEL_DRE.receita});
+  if (ms!=null && ms<0.1 && ll>=0) C.push({k:"ate", t:`Margem de segurança de só ${pc(ms)}.`, a:`Uma queda pequena de vendas leva ao prejuízo: segurar despesas fixas novas até a margem melhorar.`, cat:CATS[0]});
+  if (semAcao.length) C.push({k:"ate", t:`${semAcao.length} desvio(s) crítico(s) sem plano de ação.`, a:`Criar ação para: ${semAcao.map(d=>d.c.n).join(", ")}.`, cat:G2DRE[semAcao[0].g]});
+  if (late.length) C.push({k:"ate", t:`${late.length} pendência(s) ou ação(ões) com prazo vencido.`, a:`Cobrar responsáveis na próxima reunião de gestão.`});
+  if (!C.length) C.push({k:"fav", t:"Mês dentro do planejado.", a:"Manter a rotina: fechar o próximo mês em até 5 dias e revisar o orçamento no trimestre."});
+  const ordem={cri:0,ate:1,med:2,fav:3}; C.sort((a,b)=>ordem[a.k]-ordem[b.k]);
+  const veredito = ll<0 ? `Prejuízo de ${brl(-ll)} em ${MF[i].toLowerCase()}` : `Lucro de ${brl(ll)} (${pc(rb?ll/rb:0)} da receita) em ${MF[i].toLowerCase()}`;
+  const vsOrc = llP ? (ll>=llP?`acima do orçado em ${brl(ll-llP)}`:`abaixo do orçado em ${brl(llP-ll)}`) : "";
+  return {i, rb, rbP, mc, cmvp, df, ll, llP, pe, ms, finp, dep, ch, tch, placar, score, C, desv, pend, ac, late, veredito, vsOrc, ytdLL, ytdLLP, ytdRB, ytdRBP, prev, rbs, g, dR};
+}
+V.relatorio = () => {
+  if (lastClosed<0) return semRealizado("Relatório estratégico");
+  const X=diagnostico(), emp=CFG.empresa||{};
+  const rel=(LIVE.rels||{})[ymKey(ANO,mes+1)];
+  const sc = X.score>=70?"fav":X.score>=45?"ate":"cri";
+  const meses=M.map((_,k)=>k).filter(k=>closed[k]&&k<=mes).slice(-6);
+  return head(`Relatório estratégico — ${MF[mes]} ${ANO}`, `${esc(emp.nome)}: o que aconteceu, por quê e o que fazer agora.`, `<div class="ctl">${mesSel()}<button class="btn" id="relBaixar">Baixar relatório</button></div>`) +
+  `<section class="panel verdict"><div class="vhead"><div><span class="lab">Conclusão do mês</span><h2 class="vtitle">${esc(X.veredito)}${X.vsOrc?`, ${esc(X.vsOrc)}`:""}.</h2>
+     <p class="note">Acumulado do ano: receita ${brlK(X.ytdRB)} (${X.ytdRBP?pc((X.ytdRB-X.ytdRBP)/X.ytdRBP):"—"} vs orçado) e resultado ${brlK(X.ytdLL)} (orçado ${brlK(X.ytdLLP)}).</p></div>
+     <div class="score p-${sc}" title="Índice de saúde: média do placar"><b>${X.score}</b><span>saúde</span></div></div></section>
+  <section class="grid g4">${X.placar.map(p=>`<div class="panel kpi"><span class="lab">${esc(p.n)}</span><span class="val">${p.v}</span><span class="sub"><span class="pill p-${p.k}">${p.k==="fav"?"ok":p.k==="cri"?"crítico":"atenção"}</span> ${esc(p.d)}</span></div>`).join("")}</section>
+  <section class="grid gmain">
+    <div class="panel"><h2>Prioridades <small>em ordem de impacto</small></h2>
+      <ol class="prio">${X.C.slice(0,5).map(c=>`<li class="pr-${c.k}"><b>${esc(c.t)}</b><span>${esc(c.a)}</span>${c.cat&&CATS.includes(c.cat)&&c.k!=="fav"?`<a class="addlink" href="#acoes" data-prefill="${esc(c.cat)}">+ criar ação</a>`:""}</li>`).join("")}</ol>
+    </div>
+    <div class="panel"><h2>Tendência <small>últimos ${meses.length} meses</small></h2>
+      <div class="chart">${chart({labels:meses.map(k=>M[k]),h:190,bars:[{n:"Receita",c:"var(--accent)",v:meses.map(k=>X.rbs[k])}],lines:[{n:"Lucro líquido",c:"var(--warn)",v:meses.map(k=>line(X.dR,"(=) LUCRO LÍQUIDO").v[k])}]})}</div>
+      ${legend([["Receita","var(--accent)"],["Lucro líquido","var(--warn)"]])}
+      ${X.ch.length>1?`<h2 style="margin-top:8px">Canais</h2><div class="tw"><table><tbody>${X.ch.map(c=>`<tr><td><span class="dot" style="background:${c.cor}"></span> ${esc(c.n)}</td><td>${pc(X.tch?c.r/X.tch:0,0)} da receita</td><td>MC ${pc(c.r?c.lb/c.r:null)}</td></tr>`).join("")}</tbody></table></div>`:""}
+    </div>
+  </section>
+  <section class="grid g2">
+    <div class="panel"><h2>Onde o resultado escapou <small>maiores desvios do mês</small></h2>
+      ${X.desv.length?`<div class="tw"><table><tbody>${X.desv.slice(0,6).map(d=>`<tr><td>${esc(d.c.n)}</td><td style="text-align:left" class="dim">${esc(GN[d.g])}</td><td class="neg">${brl(d.f.eff)}</td><td>${pill(d.f)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nenhuma conta com desvio relevante.</p>`}
+    </div>
+    <div class="panel"><h2>Governança</h2>
+      <div class="tw"><table><tbody>
+        <tr><td>Pendências abertas</td><td>${X.pend.length}</td></tr>
+        <tr><td>Ações em andamento</td><td>${X.ac.length} · ganho estimado ${brl(sum(X.ac.map(a=>+a.impacto||0)))}/mês</td></tr>
+        <tr><td>Itens com prazo vencido</td><td class="${X.late.length?"neg":""}">${X.late.length}</td></tr>
+        <tr><td>Meses fechados no ano</td><td>${closed.filter(Boolean).length} de ${mes+1}</td></tr>
+        <tr><td>Orçamento ${ANO}</td><td>${planCfg(ANO).status==="aprovado"?"aprovado":"em rascunho"}</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+  <section class="panel"><h2>Análise do conselheiro <small>texto executivo gerado pelo Claude a partir dos números acima</small></h2>
+    <div id="relTexto" class="reltexto">${rel?formatRel(rel.texto):`<p class="note">Gere uma leitura executiva do mês: diagnóstico, causas prováveis e as três decisões da semana. Fica salva para a equipe.</p>`}</div>
+    <div class="actions">${readOnly()?"":`<button class="btn pri" id="relGerar">${rel?"Gerar de novo":"Gerar análise"}</button>`}${rel?`<span class="src">Gerada em ${new Date(rel.geradoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span>`:""}<span id="liveStatus" class="status" role="status"></span></div>
+  </section>
+  <p class="src">Método: margem de contribuição = (receita − impostos − CMV) ÷ receita; ponto de equilíbrio = (despesas fixas + financeiras) ÷ margem de contribuição; margem de segurança = (receita − ponto de equilíbrio) ÷ receita; índice de saúde = média do placar (ok 100, atenção 55, crítico 10).</p>`;
+};
+const formatRel = t => esc(t||"").split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</p>`).join("");
+function relPrompt(X){
+  const emp=CFG.empresa||{};
+  return `Você é um conselheiro executivo de pequenos negócios. Escreva em português, tom direto de quem já dirigiu empresas, para o dono da ${emp.nome||"empresa"} (${emp.segmento||""}).
+Mês: ${MF[X.i]} de ${ANO}. Use SOMENTE os números abaixo; não invente dados.
+Resultado: ${X.veredito}${X.vsOrc?", "+X.vsOrc:""}. Acumulado do ano: receita ${brl(X.ytdRB)} (orçado ${brl(X.ytdRBP)}), resultado ${brl(X.ytdLL)} (orçado ${brl(X.ytdLLP)}).
+Placar: ${X.placar.map(p=>`${p.n}: ${p.v} (${p.d})`).join("; ")}.
+Canais: ${X.ch.map(c=>`${c.n} ${pc(X.tch?c.r/X.tch:0,0)} da receita, MC ${pc(c.r?c.lb/c.r:null)}`).join("; ")||"um canal"}.
+Maiores desvios do mês: ${X.desv.slice(0,6).map(d=>`${d.c.n} ${brl(d.f.eff)}`).join("; ")||"nenhum relevante"}.
+Prioridades calculadas: ${X.C.map(c=>c.t+" "+c.a).join(" | ")}.
+Governança: ${X.pend.length} pendências abertas, ${X.ac.length} ações em andamento, ${X.late.length} vencidas.
+Formato: 4 parágrafos curtos, sem títulos e sem listas longas. 1) Diagnóstico em uma frase forte e o que ela significa. 2) Causas prováveis, ligando os números. 3) As três decisões da semana, numeradas na mesma linha, cada uma com dono sugerido e efeito esperado. 4) O que acompanhar no próximo fechamento. Máximo de 220 palavras.`;
+}
+function bindRelatorio(){
+  const g=document.getElementById("relGerar");
+  if (g) g.onclick=async()=>{
+    const sample=await claude.use("sample"); const box=document.getElementById("relTexto");
+    if (!sample){ setStatus("A IA não está disponível nesta visualização.", true); return; }
+    g.disabled=true; box.innerHTML=`<p class="note">Escrevendo a análise…</p>`;
+    try{ const X=diagnostico(); const {text}=await sample(relPrompt(X), {modelTier:"default", cache:false, onText:({text})=>{ box.innerHTML=formatRel(text); }});
+      lastLocalWrite=Date.now(); await write(()=>LIVE.db.doc("relatorios/"+ymKey(ANO,mes+1)).set({texto:text, geradoEm:Date.now(), geradoPor:LIVE.me}), "Análise salva.");
+    }catch(e){ setStatus(e.code==="not_granted"?"Seu usuário não pode gerar a análise.":e.code==="limite_mensal"?"Limite mensal de IA atingido.":"Não foi possível gerar a análise ("+(e.code||"erro")+").", true); }
+    finally{ g.disabled=false; }
+  };
+  const bx=document.getElementById("relBaixar");
+  if (bx) bx.onclick=async()=>{
+    const dl=await claude.use("downloads"); if(!dl){ setStatus("Download indisponível nesta visualização.", true); return; }
+    const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n");
+    const body=document.querySelector("#main .view").innerHTML.replace(/<button[^>]*>.*?<\/button>/g,"").replace(/<select[\s\S]*?<\/select>/g,"");
+    const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${esc(CFG.empresa.nome)} ${M[mes]} ${ANO}</title><style>${css} body{padding:24px} .relrail{display:none}</style></head><body><main style="display:flex;flex-direction:column;gap:18px;max-width:1100px;margin:auto">${body}</main></body></html>`;
+    try{ await dl.save({filename:`relatorio-${slugId(CFG.empresa.nome)}-${ANO}-${pad2(mes+1)}.html`, data:html}); }catch(e){ if(e.code!=="declined") setStatus("Não foi possível baixar ("+e.code+").", true); }
+  };
+}
+
+/* Conversor Saipos "Itens vendidos" -> quantidade por produto (porta de saipos.py, validado em out/nov 2026) */
+const SAIPOS = (() => {
+  const norm = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/^diversos\s*-\s*/,"").replace(/\s+/g," ").replace(/^[\s-]+|[\s-]+$/g,"");
+  const FLAV = [[/calabresa (bbq|barbecue)/,"Calabresa BBQ"],[/calabresa especial/,"Pizza calabresa especial"],[/calabresa/,"Pizza calabresa"],[/frango (c\/ ?|com )?catupiry|frango catupiry/,"Pizza frango catupiry"],[/frango supreme/,"Frango supreme"],[/frango caipira/,"Frango caipira"],[/^frango$/,"Pizza frango"],[/quatro queijos|4 queijos/,"Pizza 4 queijos"],[/pepperoni|peperoni/,"Pizza peperonni"],[/carne de sol/,"Pizza carne de sol especial"],[/camarao (c\/ |com )?cream cheese/,"Pizza camarão cream cheese"],[/camarao cheese/,"Pizza camarão cream cheese"],[/^camarao$/,"Pizza camarão"],[/raduno imperial|raduno imperal/,"Pizza raduno imperal"],[/bacon,? (e |& )?milho,? (e )?catupiry/,"Bacon milho e Catupiry"],[/bacon (e|&) milho|bacon milho/,"Pizza bacon e milho"],[/portuguesa/,"Pizza portuguesa"],[/marguerita/,"Pizza marguerita"],[/mussarela/,"Pizza mussarela"],[/lombo canadense/,"Pizza lombo canadense"]];
+  const DRINK = [[/(coca.*zero|zero.*coca).*2 ?l/,"COCA ZERO 2L"],[/(coca.*zero|zero.*coca).*1 ?l/,"COCA ZERO 1L"],[/coca.*zero/,"COCA ZERO 1L"],[/coca.*2 ?l/,"COCA 2L"],[/coca/,"COCA 1L"],[/kuat/,"KUAT 1L"],[/(guarana|antarctica|antartica).*zero.*2 ?l/,"GUARANÁ ZERO 2L"],[/(guarana|antarctica|antartica).*zero/,"GUARANÁ ZERO 1L"],[/(guarana|antarctica|antartica).*2 ?l/,"GUARANÁ 2L"],[/(guarana|antarctica|antartica)/,"GUARANÁ 1L"],[/fanta/,"FANTA 1L"],[/agua/,"ÁGUA SEM GÁS 500ML"],[/sprite/,"SPRITE 1L"],[/refri.*zero.*2 ?l|refrigerante.*zero.*2 ?l/,"COCA ZERO 2L"]];
+  const BORDA = [[/cream cheese/,"Borda de Cream Cheese Catupiry"],[/chocolate/,"Borda de Chocolate"],[/catupiry/,"Borda de Catupiry Original"]];
+  const BREAD = [[/calabresa/,"Calabresa"],[/4 queijos|quatro queijos/,"4 Queijos"],[/churros/,"Churros"],[/chocolate/,"Chocolate"]];
+  const IGNORE = /^(hoje a borda|sem borda|kit kids|borda de requeijao|borda requeijao|borda de doce|borda doce|requeijao|maionese|molho|catchup|chipotle|doce de leite|napolitana|\.)/;
+  const first = (rules,s) => { for (const [rx,k] of rules) if (rx.test(s)) return k; return null; };
+  const sweet = n => { for (const [rx,k] of [[/romeu/,"Romeu"],[/brigadeiro/,"Brigadeiro"],[/\bmm\b|m&m|mm original|chocolate com mm/,"MMs"],[/pacoca/,"Paçoca"]]) if (rx.test(n)) return k + (/(^|\W)p(\W|$)|pequen/.test(n) ? " P" : ""); return null; };
+  function classifyChild(n){
+    if (n==="catupiry"||n==="catupiry original") return ["borda","Borda de Catupiry Original"];
+    if (n==="cream cheese"||n==="cream cheese catupiry") return ["borda","Borda de Cream Cheese Catupiry"];
+    if (n==="chocolate") return ["borda","Borda de Chocolate"];
+    const sw=sweet(n); if (sw && !n.startsWith("borda")) return ["flav",sw];
+    if (IGNORE.test(n)) return ["ignore",n];
+    if (n.startsWith("borda")){ const k=first(BORDA,n); return k?["borda",k]:["ignore",n]; }
+    let k=first(DRINK,n); if (k && !first(FLAV,n)) return ["drink",k];
+    k=first(FLAV,n); if (k) return ["flav",k];
+    return ["unk",n];
+  }
+  function parse(rows){
+    const blocks=[]; let cur=null, started=false;
+    for (const r of rows){
+      if (!started){ if (r && String(r[0]||"").trim().startsWith("Itens e Op")) started=true; continue; }
+      if (!r || r[0]==null || String(r[0]).trim()==="") continue;
+      const name=String(r[0]).trim(), qty=parseFloat(String(r[1]??0).replace(",","."))||0;
+      if (name.startsWith("-")){ if (cur) cur.children.push([name.replace(/^[-\s]+/,"").trim(),qty]); }
+      else { cur={name,qty,children:[]}; blocks.push(cur); }
+    }
+    return blocks;
+  }
+  function convert(blocks){
+    const out={}, unk={}; const add=(o,k,v)=>{o[k]=(o[k]||0)+v;};
+    for (const b of blocks){
+      const pn=norm(b.name), qty=b.qty, ch=b.children;
+      const m=pn.match(/oferta - (\d) pizzas de (\w+)/);
+      if (m){ add(out,"Pizza calabresa",qty*+m[1]); for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="drink"||k==="borda") add(out,key,cq);} continue; }
+      if (/pizza de calabresa \+ \$?9/.test(pn)){ add(out,"Pizza calabresa",qty); add(out,"Paçoca P",qty); for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="drink"||k==="borda") add(out,key,cq);} continue; }
+      const swk=sweet(pn);
+      if (swk && !/combo|meio a meio|oferta|pizza de calabresa/.test(pn)){ add(out,swk,qty); for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="drink"||k==="borda") add(out,key,cq);} continue; }
+      const isCombo=/combo|2 pizzas \+/.test(pn) && !/meio a meio/.test(pn);
+      const isHalf=/meio a meio|2 sabores|dois sabores/.test(pn);
+      const [k0,key0]=classifyChild(pn);
+      const halves=ch.filter(([cn])=>norm(cn).startsWith("1/2"));
+      if (isHalf || halves.length){
+        const frac=halves.some(([,cq])=>Math.abs(cq-Math.round(cq))>1e-9); const f=frac?1:0.5;
+        for (const [cn,cq] of ch){ const n=norm(cn);
+          if (n.startsWith("1/2")){ const [k,key]=classifyChild(n.slice(3).trim()); if(k==="flav") add(out,key,cq*f); else add(unk,cn,cq); }
+          else { const [k,key]=classifyChild(n); if(k==="drink"||k==="borda") add(out,key,cq); } }
+        continue;
+      }
+      if (isCombo){ for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="drink"||k==="borda"||k==="flav") add(out,key,cq); else if(k==="unk") add(unk,cn,cq);} continue; }
+      if (k0==="flav" && /^(pizza (grande )?(de )?)?(calabresa|mussarela|marguerita|portuguesa|frango|pepperoni|quatro queijos|raduno imperial|calabresa bbq|calabresa especial|carne de sol|camarao cheese|bacon|frango com catupiry|frango catupiry|frango supreme)/.test(pn) && !/pizza grande \(|pizza inteira|um sabor|8 fatias - 35cm\)$/.test(pn)){
+        add(out,key0,qty); for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="drink"||k==="borda") add(out,key,cq);} continue; }
+      if (k0==="drink" && !ch.length){ add(out,key0,qty); continue; }
+      if (/bread/.test(pn)){ const k=first(BREAD,pn); if (k){ add(out,k,qty); continue; } if (ch.length) continue; }
+      if (pn.startsWith("pizza doce")){ const small=pn.includes("pequena"); for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="flav"){ const base=key.endsWith(" P")?key.slice(0,-2):key; add(out,base+(small?" P":""),cq);} } continue; }
+      if (ch.length){ let handled=false; for (const [cn,cq] of ch){ const [k,key]=classifyChild(norm(cn)); if(k==="flav"||k==="drink"||k==="borda"){ add(out,key,cq); handled=true;} else if(k==="unk") add(unk,cn,cq);} if (handled) continue; }
+      add(unk,"PARENT:"+b.name,qty);
+    }
+    return {out,unk};
+  }
+  const isSaipos = rows => rows.some(r => r && String(r[0]||"").trim().startsWith("Itens e Op"));
+  return {parse, convert, isSaipos};
+})();
+
+
+/* ---------- Router ---------- */
+const ROUTES = Object.keys(V);
+const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="config" || r==="inicio";
+const curRoute = () => { const h=location.hash.slice(1); if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
+function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
+function refreshModel(){
+  const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
+  D.real = dreFrom(R); D.plan = dreFrom(Pl);
+  D.canais = canalFrom(R);
+  RB = line(D.real,"RECEITA BRUTA").v; closed = cl.slice(); lastClosed = closed.lastIndexOf(true);
+  if (!mesEscolhido || !closed[mes]) mes = lastClosed>=0 ? lastClosed : 0;
+}
+let mesEscolhido = false;
+function setAno(a){ ANO=a; store.set("ano",a); subPlanContas(a); mesEscolhido=false; refreshModel(); rerenderKeep(); }
+function rerenderKeep(){ const y=scrollY; render(); scrollTo(0,y); }
+function render(){
+  const main0=document.getElementById("main");
+  if (!LIVE.cfgLoaded){ main0.innerHTML = `<div class="view">${head("Gestão de Negócios","Carregando os dados da empresa…")}${liveBanner()}</div>`; return; }
+  if (!(CFG && CFG.empresa && CFG.estrutura)){
+    if (LIVE.err || !LIVE.db){ main0.innerHTML = `<div class="view">${head("Gestão de Negócios","Plataforma de gestão de resultado, orçamento e fechamento mensal.")}${liveBanner()||`<p class="status err">Os dados não estão disponíveis nesta visualização.</p>`}</div>`; return; }
+    main0.innerHTML = `<div class="view" style="display:flex;flex-direction:column;gap:18px">${V.inicio()}</div>`; bindInicio(); return;
+  }
+  const r = curRoute();
+  document.querySelectorAll(".nav a").forEach(a=>{ if(a.getAttribute("href")==="#"+r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  const main=document.getElementById("main");
+  main.innerHTML = `<div class="view" style="display:flex;flex-direction:column;gap:18px">${V[r]()}</div>`;
+  const ms=document.getElementById("mesSel"); if(ms) ms.onchange=e=>{mes=+e.target.value; mesEscolhido=true; render();};
+  const cs=document.getElementById("catSel"); if(cs) cs.onchange=e=>{store.set("cat",e.target.value); render();};
+  const bm=document.getElementById("mMes"), ba=document.getElementById("mAno");
+  main.querySelectorAll("[data-prefill]").forEach(a=>a.onclick=()=>{ ui.prefill=a.dataset.prefill; });
+  if(r==="pendencias"){
+    main.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{ ui.pendFiltro=b.dataset.pf; store.set("pendFiltro",ui.pendFiltro); main.querySelectorAll("[data-pf]").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderPendList(); });
+    document.getElementById("novaPend").onclick=()=>openPendForm(null);
+    renderPendList();
+  }
+  if(r==="acoes"){
+    document.getElementById("novaAcao").onclick=()=>openAcaoForm(null);
+    renderAcoesList();
+    if(ui.prefill && !readOnly()){ openAcaoForm({categoria:ui.prefill}); ui.prefill=null; }
+  }
+  if(r==="painel") fillNames(main);
+  main.querySelectorAll("#anoSel").forEach(s=>s.onchange=e=>setAno(+e.target.value));
+  if(r==="orcamento") bindOrcamento();
+  if(r==="acompanhamento") bindAcomp();
+  if(r==="realizacao") bindRealizacao();
+  if(r==="config") bindConfig();
+  if(r==="relatorio") bindRelatorio();
+  if(bm){ bm.onclick=()=>{store.set("dreMode","mes");render();}; ba.onclick=()=>{store.set("dreMode","ano");render();}; document.getElementById("mOrc").onclick=()=>{store.set("dreMode","orc");render();}; }
+  [["pAmar","amar",100],["pVerm","verm",100],["pMin","min",1],["pMc","mc",100],["pMo","mo",100]].forEach(([id,k,div])=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.onchange=()=>{ const v=parseFloat(el.value); if(isFinite(v)){ P[k]=v/div; store.set("params",{amar:P.amar,verm:P.verm,min:P.min,mc:P.mc,mo:P.mo}); const y=scrollY; render(); scrollTo(0,y);} };
+  });
+}
+addEventListener("hashchange", ()=>{render(); scrollTo(0,0);});
+navVis();
+render();
+</script>
+
+</body></html>

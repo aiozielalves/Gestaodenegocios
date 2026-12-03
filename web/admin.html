@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestão de Negócios Administração</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: console — fixed left rail of modules (top strip on phones), each module a stack of panels; summary first, detail below */
+:root{
+  /* Tema único claro: fundo branco, verde-floresta como acento, cinzas levemente esverdeados */
+  color-scheme: light;
+  --bg:#ffffff; --surface:#ffffff; --rail:#f7f9f7; --sunk:#f2f5f2; --line:#e3e8e3; --fg:#17211a; --muted:#5f6b62;
+  --accent:#23683a; --accent-soft:#e6f2e9; --plan:#c3ccc5;
+  --good:#1d7a43; --good-bg:#e3f4e9; --warn:#946300; --warn-bg:#fdf1d6; --bad:#b3261e; --bad-bg:#fbe4e1; --neu:#5f6b62; --neu-bg:#eef1ee;
+  --ifood:#d1382d; --anota:#2457a6; --c1:#d1382d; --c2:#2457a6; --c3:#c27d0e; --c4:#6b46c1; --c5:#0f766e;
+  --shadow:0 1px 2px rgba(23,33,26,.05), 0 1px 1px rgba(23,33,26,.03);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--f-body);margin:0}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding-left:max(14px,env(safe-area-inset-left,0px))}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.brand b{font:700 22px/1.1 var(--f-display);letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.navgrp{display:flex;flex-direction:column;gap:2px}
+.navgrp h6{margin:0 0 4px;padding:0 8px;font:500 10.5px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--sunk)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav .cnt{font:500 11px var(--f-mono);background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:0 6px}
+.rail .foot{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 8px;line-height:1.45}
+main{padding-block:28px 56px;padding-left:max(16px,2.4vw);padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.head h1{margin:0;font:700 clamp(22px,2.6vw,30px)/1.1 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl label{font-size:12px;color:var(--muted)}
+select,input[type=number]{font:500 13px var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=number]{width:84px;font-family:var(--f-mono)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gmain{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.gwide{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1400px){.gwide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){.gmain{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font:600 15px/1.3 var(--f-body)}
+.panel h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.src{font-size:11.5px;color:var(--muted)}
+.src code{font-family:var(--f-mono);font-size:11px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font:600 24px/1.1 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .sub{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 11.5px/1 var(--f-body);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-fav{background:var(--good-bg);color:var(--good)} .p-med{background:var(--neu-bg);color:var(--neu)}
+.p-ate{background:var(--warn-bg);color:var(--warn)} .p-cri{background:var(--bad-bg);color:var(--bad)}
+.tw{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 11px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface);position:sticky;top:0}
+td{font-family:var(--f-mono);font-size:12.5px}
+th:first-child,td:first-child{text-align:left;font-family:var(--f-body);font-size:13px;position:sticky;left:0;background:var(--surface)}
+tr.tot td{font-weight:600;background:var(--sunk)} tr.tot td:first-child{background:var(--sunk)}
+tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+td.neg{color:var(--bad)} td.pos{color:var(--good)}
+td.dim{color:var(--muted)}
+td.wrap{white-space:normal;min-width:220px;font-family:var(--f-body);font-size:12.5px;text-align:left}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--f-mono)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;min-width:60px}
+.bar span{display:block;height:100%;background:var(--accent)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.stage{display:flex;flex-direction:column;gap:8px}
+.stage h3{margin:0;font:600 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.node{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.node b{font-weight:600;font-size:13px}
+.node span{font-size:12px;color:var(--muted)}
+.node.in{border-left:3px solid var(--plan)} .node.core{border-left:3px solid var(--accent)} .node.out{border-left:3px solid var(--warn)}
+.matrix td.ok{color:var(--good)} .matrix td.no{color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.dot.ok{background:var(--good)} .dot.no{border:1.5px solid var(--line)} .dot.part{background:var(--warn)}
+.note{font-size:12.5px;color:var(--muted);max-width:75ch}
+.pend{display:flex;flex-direction:column;gap:10px}
+.pend article{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;background:var(--surface)}
+.pend .n{font:600 13px var(--f-mono);color:var(--bad)}
+.pend h4{margin:0;font-size:14px}
+.pend p{margin:0;color:var(--muted);font-size:13px;grid-column:2}
+.pend .meta{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.chip{background:var(--sunk);border-radius:4px;padding:2px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:500 12.5px var(--f-body);background:var(--surface);color:var(--fg);border:0;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dan{color:var(--bad);border-color:var(--bad-bg)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.form input,.form select,.form textarea,.inl{font:400 13.5px var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+.form textarea{min-height:70px;resize:vertical}
+.inl{width:auto;padding:4px 6px;font-size:12.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:12.5px;color:var(--muted)}
+.status.err{color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:500 12px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pend article.done{opacity:.62}
+.pend .ctrls{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.late{color:var(--bad);font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted);text-align:center}
+.cat{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.cat:first-child{border-top:0;padding-top:0}
+.cat header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.cat h3{margin:0;font:600 14px var(--f-body)}
+.addlink{font:500 11.5px var(--f-body);color:var(--accent);text-decoration:none;margin-left:6px;white-space:nowrap}
+.addlink:hover{text-decoration:underline}
+@media (max-width:820px){.form{grid-template-columns:minmax(0,1fr)}}
+.tg{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 4px 0 0;width:16px}
+table.plan td.cell{cursor:default}
+table.plan td.ed{cursor:text}
+table.plan td.ed:hover{background:var(--accent-soft)}
+table.plan td.man{color:var(--accent);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+table.plan tr.grp td{background:var(--sunk)}
+table.plan tr.grp td:first-child{background:var(--sunk)}
+.inl.num{text-align:right;font-family:var(--f-mono);width:84px}
+.cellin{width:88px;padding:2px 4px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--line);border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;color:var(--muted);background:var(--bg)}
+.drop b{color:var(--fg);font-size:14px}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.files li > div:first-child{min-width:0;overflow-wrap:anywhere}
+.warn{color:var(--warn);font-size:12px}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.check .dim{display:block;font-size:12px;margin-left:16px}
+table.rev tr.off td{opacity:.5}
+.verdict .vhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.verdict .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vtitle{margin:4px 0 6px;font:700 clamp(19px,2.2vw,26px)/1.2 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;flex:none}
+.score b{font:700 30px/1 var(--f-mono)} .score span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.prio{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
+.reltexto p{margin:0 0 10px;max-width:75ch;line-height:1.6}
+table.rev td{vertical-align:middle}
+.linkbtn{border:0;background:none;padding:0;color:var(--fg);font:inherit;font-size:12.5px;text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:pointer;text-align:left}
+.linkbtn:hover{color:var(--accent)}
+.nav a.off{opacity:.35;pointer-events:none}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg)}
+.form input[type=checkbox],.chk input[type=checkbox]{width:auto;flex:none;margin:0;accent-color:var(--accent)}
+.form label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:13px}
+textarea.regras{width:100%;min-height:220px;font:12.5px/1.5 var(--f-mono);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px}
+tr.off td{opacity:.5}
+.verdict .vhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.verdict .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vtitle{margin:4px 0 6px;font:700 clamp(19px,2.2vw,26px)/1.2 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;flex:none}
+.score b{font:700 30px/1 var(--f-mono)} .score span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.prio{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
+.reltexto p{margin:0 0 10px;max-width:75ch;line-height:1.6}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}
+  .rail{position:sticky;height:auto;flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-right:0;border-bottom:1px solid var(--line);z-index:5}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .brand span,.navgrp h6,.rail .foot{display:none}
+  .brand b{font-size:17px;white-space:nowrap}
+  .navgrp{flex-direction:row}
+  .nav a{white-space:nowrap}
+  .g2,.g3,.flow{grid-template-columns:minmax(0,1fr)}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+@media (max-width:480px){.g4{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.view{animation:fade .18s ease-out}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+</style>
+
+<style>#gnGate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.gatebox{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.gatebrand b{display:block;font:700 24px/1.1 var(--f-display)} .gatebrand span{color:var(--muted);font-size:13px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;font-size:14px}
+.gor{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--line)}
+.gform{display:flex;flex-direction:column;gap:8px}.gform input{font:400 14px var(--f-body);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+.glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.glist a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500}
+.glist a:hover{background:var(--accent-soft)} .glist span{color:var(--muted);font-size:12px;font-weight:400}
+.userbox{border-top:1px solid var(--line);padding:12px 8px 0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.userbox b{font-weight:600;overflow-wrap:anywhere} .userbox span{color:var(--muted)} .userbox .actions{gap:10px;margin-top:4px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>window.GN_MODO="plataforma";</script>
+<script src="js/supa-shim.js"></script>
+</head><body>
+<div class="app">
+  <nav class="rail" aria-label="Seções">
+    <div class="brand"><b>Administração</b><span>Gestão de Negócios</span></div>
+    <div class="navgrp nav"><h6>Carteira</h6>
+      <a href="#clientes">Clientes</a>
+      <a href="#novo">Novo cliente</a>
+    </div>
+    <div class="navgrp nav"><h6>Padrões</h6>
+      <a href="#modelos">Modelos de estrutura</a>
+      <a href="#metodo">Método e rotina</a>
+    </div>
+    <div class="foot">Só administradores abrem este console. Os dados de cada cliente ficam no espaço dele; aqui ficam o cadastro, o status e as estruturas.</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<script>
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1><p>${p}</p></div>${ctl}</header>`;
+const PAPEIS = [["receita","Receita"],["imposto","Impostos sobre vendas"],["cmv","Custo da mercadoria / serviço"],["fixa","Despesa operacional"],["financeira","Despesa financeira"]];
+/* ================= Empresa: modelos, cadastro inicial e configurações ================= */
+const slugId = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,28) || "x";
+const BASE_GRUPOS = {
+  imp:["Impostos","imposto",["Simples Nacional / impostos sobre vendas"]],
+  pes:["Pessoal e encargos","fixa",["Salários","INSS","FGTS","Vale-alimentação","Vale-transporte","Férias e 13º salário","Rescisões","Plano de saúde","Diaristas / mão de obra eventual"]],
+  mkt:["Marketing e vendas","fixa",["Marketing e publicidade","Comissões de vendas"]],
+  con:["Ocupação e estrutura","fixa",["Aluguel","Energia elétrica","Água e saneamento","Telefonia e internet","Limpeza e manutenção","IPTU e taxas"]],
+  ser:["Serviços de terceiros e sistemas","fixa",["Contabilidade","Assessoria e consultoria","Jurídico","Sistemas e softwares"]],
+  fin:["Despesas financeiras","financeira",["Juros e empréstimos","Tarifas bancárias","Tarifas de cartão"]],
+  inv:["Investimentos e imobilizados","fixa",["Máquinas e equipamentos","Móveis e utensílios","Obras e reformas"]],
+  dir:["Despesas com diretoria","fixa",["Pró-labore"]],
+  out:["Outras despesas","fixa",["Despesas diversas","Despesas a identificar"]]
+};
+const MODELOS = {
+  alimentacao:{nome:"Alimentação e delivery", cmv:["Custo das mercadorias vendidas",["Insumos e ingredientes","Bebidas para revenda","Embalagens"]], extra:{tra:["Transporte e logística","fixa",["Entregadores","Fretes","Transporte urbano (táxi, aplicativo)"]]}, ficha:true},
+  comercio:{nome:"Comércio e varejo", cmv:["Custo das mercadorias vendidas",["Mercadorias para revenda","Fretes sobre compras","Embalagens"]], extra:{tra:["Logística","fixa",["Fretes de entrega","Combustível"]]}},
+  servicos:{nome:"Serviços", cmv:["Custo dos serviços prestados",["Prestadores terceirizados","Materiais aplicados"]], extra:{}},
+  industria:{nome:"Indústria", cmv:["Custo de produção",["Matéria-prima","Mão de obra direta","Energia de produção","Manutenção industrial"]], extra:{tra:["Logística","fixa",["Fretes de entrega"]]}}
+};
+function montarEstrutura(modelo, canais, comFicha){
+  const M_=MODELOS[modelo]||MODELOS.servicos, grupos=[], contas=[];
+  const addG=(id,nome,papel,lista)=>{ grupos.push({id,nome,papel}); lista.forEach(n=>contas.push({id:id+"_"+slugId(n),g:id,n})); };
+  grupos.push({id:"rec",nome:"Receitas",papel:"receita"});
+  const chs = canais.length ? canais : ["Vendas"];
+  const CH = chs.map(nome=>{ const s=slugId(nome); contas.push({id:"rec_"+s,g:"rec",n:"Receita "+nome}); return {id:s,nome,receita:"rec_"+s,deducoes:[]}; });
+  contas.push({id:"rec_outras",g:"rec",n:"Outras receitas",naoOperacional:true});
+  addG("cmv",M_.cmv[0],"cmv",M_.cmv[1]);
+  let ficha=null;
+  if (comFicha){ CH.forEach(ch=>{ const id="cmv_"+ch.id; contas.push({id,g:"cmv",n:"CMV por ficha técnica — "+ch.nome}); ch.cmv=id; }); contas.push({id:"cmv_estoque",g:"cmv",n:"Diferença de estoque (compras − ficha)"}); ficha={ativo:true, estoque:"cmv_estoque"}; }
+  addG("imp",...BASE_GRUPOS.imp);
+  for (const [k,v] of Object.entries(M_.extra)) addG(k,...v);
+  for (const k of ["pes","mkt","con","ser","fin","inv","dir","out"]) addG(k,...BASE_GRUPOS[k]);
+  return {grupos, contas, canais:CH, cmvFicha:ficha, conectores:{contaAzul:true, saipos:!!comFicha}, checklist:[
+    {nome:"Receitas do mês", desc:"Relatórios de faturamento de cada canal (PDF, imagem ou planilha)", tipos:["Receita"]},
+    ...(comFicha?[{nome:"Itens vendidos", desc:"XLSX do Saipos → CMV por ficha técnica", tipos:["Itens vendidos Saipos"]}]:[]),
+    {nome:"Despesas", desc:"CSV do Conta Azul ou comprovantes (Pix, boletos, guias, NFs)", tipos:["Fluxo de caixa Conta Azul","Comprovante de despesa","Planilha de auditoria de despesas"]}]};
+}
+const REGRAS_PADRAO = `Despesas: classifique pelo que foi pago. Compras de mercadoria/insumos/embalagens -> conta de CMV correspondente. Impostos sobre vendas (Simples/DAS) -> Impostos. Folha, encargos e benefícios -> Pessoal e encargos. Aluguel, energia, água, internet, limpeza -> Ocupação e estrutura. Contabilidade, consultoria, jurídico, softwares -> Serviços de terceiros e sistemas. Juros, parcelas de empréstimo e tarifas -> Despesas financeiras. Pró-labore -> Despesas com diretoria. Sem certeza: "Despesas a identificar" com confiança baixa.
+Receitas: relatório de faturamento de um canal vira um lançamento na conta "Receita <canal>" com o valor bruto das vendas do mês; taxas e comissões do canal vão para a conta de dedução do canal, se existir.`;
+
+
+function gerarCodigo(obj){ return "GN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+const ST = {onboarding:["Implantação","ate"], ativo:["Ativo","fav"], pausado:["Pausado","med"], encerrado:["Encerrado","cri"]};
+const L = {db:null, me:null, clientes:null, modelos:{}, err:null, sel:null, edit:null};
+let lastWrite=0;
+function setStatus(m,err){ const e=document.getElementById("liveStatus"); if(e){ e.textContent=m; e.className="status"+(err?" err":""); } }
+async function write(fn,ok){ try{ lastWrite=Date.now(); await fn(); setStatus(ok); }catch(e){ setStatus(e&&e.code==="not_granted"?"Só administradores alteram este console.":"Não foi possível salvar ("+(e&&e.code||"erro")+").", true); } }
+const copiar = async (txt, ok) => { try{ await navigator.clipboard.writeText(txt); setStatus(ok); }catch(e){ const t=document.getElementById("copyBox"); if(t){ t.hidden=false; t.value=txt; t.select(); setStatus("Selecione e copie o texto destacado."); } } };
+const todosModelos = () => [...Object.entries(MODELOS).map(([k,m])=>({id:k, nome:m.nome, base:true})), ...Object.entries(L.modelos).map(([id,m])=>({id, nome:m.nome, est:m.estrutura}))];
+function estruturaDoModelo(id, canais, ficha){ const m=L.modelos[id]; if (m) return JSON.parse(JSON.stringify(m.estrutura)); return montarEstrutura(id, canais, ficha); }
+
+(async function(){ await null; const c=window.claude; if(!c||!c.use){ L.err="nodb"; render(); return; }
+  const t=setTimeout(()=>{ if(L.clientes==null){ L.err="timeout"; render(); } },10000);
+  const [db,user]=await Promise.all([c.use("db"),c.use("user")]); L.db=db; if(!db){ clearTimeout(t); L.err="nodb"; render(); return; }
+  if (user){ try{ L.me=await user.id(); }catch(e){} }
+  db.collection("clientes").onSnapshot(s=>{ clearTimeout(t); L.err=null; L.clientes=s.docs.map(d=>({id:d.id,...d.data()})); soft(); }, e=>{ clearTimeout(t); L.err=e.code; render(); });
+  db.collection("modelos").onSnapshot(s=>{ L.modelos=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); soft(); });
+})();
+function soft(){ const ae=document.activeElement; if (Date.now()-lastWrite>1500 && ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest("#main")) return; const y=scrollY; render(); scrollTo(0,y); }
+const banner = () => L.err==="nodb" ? `<p class="status err">Não foi possível conectar. Verifique o login e recarregue.</p>` : L.err==="timeout" ? `<p class="status err">A base não respondeu. Recarregue a página.</p>` : L.err ? `<p class="status err">Sem acesso ao console (${esc(L.err)}). Só administradores do link abrem esta área.</p>` : "";
+
+/* ---------- editor de estrutura (reutilizado por cliente e modelo) ---------- */
+function editorEstrutura(est, pfx){
+  return `${est.grupos.map((g,gi)=>`<div class="cat"><header><h3><input class="inl" data-${pfx}gn="${gi}" value="${esc(g.nome)}" style="width:250px"></h3><div class="actions"><select class="inl" data-${pfx}gp="${gi}">${PAPEIS.map(([v,t])=>`<option value="${v}" ${v===g.papel?"selected":""}>${t}</option>`).join("")}</select><button class="btn sm dan" data-${pfx}gx="${gi}">Remover grupo</button></div></header>
+    <div class="tw"><table><tbody>${est.contas.map((c,ci)=>c.g!==g.id?"":`<tr><td><input class="inl" data-${pfx}cn="${ci}" value="${esc(c.n)}" style="width:min(320px,55vw)"></td><td style="text-align:left"><input class="inl num" data-${pfx}cc="${ci}" value="${esc(c.cod??"")}" placeholder="código" style="width:76px"></td><td><button class="btn sm dan" data-${pfx}cx="${ci}">Remover</button></td></tr>`).join("")}</tbody></table></div>
+    <div class="actions"><input class="inl" data-${pfx}cnova="${gi}" placeholder="Nova conta" style="width:240px"><button class="btn sm" data-${pfx}cadd="${gi}">Adicionar conta</button></div></div>`).join("")}
+   <div class="actions" style="border-top:1px solid var(--line);padding-top:12px"><input class="inl" id="${pfx}gNovo" placeholder="Novo centro de custo" style="width:220px"><select class="inl" id="${pfx}gPapel">${PAPEIS.map(([v,t])=>`<option value="${v}" ${v==="fixa"?"selected":""}>${t}</option>`).join("")}</select><button class="btn sm" id="${pfx}gAdd">Adicionar centro de custo</button></div>
+   <h3 style="margin:14px 0 4px;font-size:14px">Canais de venda</h3>
+   <div class="tw"><table><tbody>${(est.canais||[]).map((ch,i)=>`<tr><td>${esc(ch.nome)}</td><td style="text-align:left" class="dim">receita: ${esc((est.contas.find(c=>c.id===ch.receita)||{}).n||"—")}${ch.cmv?` · CMV: ${esc((est.contas.find(c=>c.id===ch.cmv)||{}).n||"")}`:""}</td><td><button class="btn sm dan" data-${pfx}chx="${i}">Remover</button></td></tr>`).join("")||`<tr><td class="dim">Sem canais.</td></tr>`}</tbody></table></div>
+   <div class="actions"><input class="inl" id="${pfx}chNovo" placeholder="Novo canal" style="width:200px"><button class="btn sm" id="${pfx}chAdd">Adicionar canal</button><label class="chk"><input type="checkbox" id="${pfx}ficha" ${est.cmvFicha&&est.cmvFicha.ativo?"checked":""}> CMV por ficha técnica (Saipos)</label></div>`;
+}
+function bindEditor(est, pfx, salvar){
+  const m=document.getElementById("main"), q=s=>m.querySelectorAll(s), $=id=>document.getElementById(id);
+  const mut=f=>{ f(est); salvar(est); };
+  q(`[data-${pfx}gn]`).forEach(i=>i.onchange=()=>mut(e=>{ e.grupos[+i.getAttribute(`data-${pfx}gn`)].nome=i.value.trim()||"Sem nome"; }));
+  q(`[data-${pfx}gp]`).forEach(i=>i.onchange=()=>mut(e=>{ e.grupos[+i.getAttribute(`data-${pfx}gp`)].papel=i.value; }));
+  q(`[data-${pfx}gx]`).forEach(b=>b.onclick=()=>mut(e=>{ const g=e.grupos[+b.getAttribute(`data-${pfx}gx`)]; e.grupos=e.grupos.filter(x=>x!==g); e.contas=e.contas.filter(c=>c.g!==g.id); }));
+  q(`[data-${pfx}cn]`).forEach(i=>i.onchange=()=>mut(e=>{ e.contas[+i.getAttribute(`data-${pfx}cn`)].n=i.value.trim()||"Sem nome"; }));
+  q(`[data-${pfx}cc]`).forEach(i=>i.onchange=()=>mut(e=>{ const v=i.value.trim(); e.contas[+i.getAttribute(`data-${pfx}cc`)].cod=v===""?null:(+v||v); }));
+  q(`[data-${pfx}cx]`).forEach(b=>b.onclick=()=>mut(e=>{ const c=e.contas[+b.getAttribute(`data-${pfx}cx`)]; e.contas=e.contas.filter(x=>x!==c); (e.canais||[]).forEach(ch=>{ ch.deducoes=(ch.deducoes||[]).filter(d=>d!==c.id); if(ch.cmv===c.id) ch.cmv=null; }); }));
+  q(`[data-${pfx}cadd]`).forEach(b=>b.onclick=()=>{ const gi=+b.getAttribute(`data-${pfx}cadd`), inp=m.querySelector(`[data-${pfx}cnova="${gi}"]`), n=inp.value.trim(); if(!n) return; mut(e=>{ const g=e.grupos[gi]; let id=g.id+"_"+slugId(n), k=2; while(e.contas.some(c=>c.id===id)) id=g.id+"_"+slugId(n)+"_"+(k++); const last=e.contas.map((c,i)=>c.g===g.id?i:-1).filter(i=>i>=0).pop(); e.contas.splice((last??e.contas.length-1)+1,0,{id,g:g.id,n}); }); });
+  if ($(pfx+"gAdd")) $(pfx+"gAdd").onclick=()=>{ const n=$(pfx+"gNovo").value.trim(); if(!n) return; mut(e=>{ let id=slugId(n).slice(0,10), k=2; while(e.grupos.some(g=>g.id===id)) id=slugId(n).slice(0,8)+(k++); e.grupos.push({id,nome:n,papel:$(pfx+"gPapel").value}); }); };
+  q(`[data-${pfx}chx]`).forEach(b=>b.onclick=()=>mut(e=>{ e.canais.splice(+b.getAttribute(`data-${pfx}chx`),1); }));
+  if ($(pfx+"chAdd")) $(pfx+"chAdd").onclick=()=>{ const n=$(pfx+"chNovo").value.trim(); if(!n) return; mut(e=>{ const s=slugId(n), rg=(e.grupos.find(g=>g.papel==="receita")||{}).id||"rec"; if(!e.contas.some(c=>c.id==="rec_"+s)) e.contas.unshift({id:"rec_"+s,g:rg,n:"Receita "+n}); const ch={id:s,nome:n,receita:"rec_"+s,deducoes:[]}; if(e.cmvFicha&&e.cmvFicha.ativo){ const cg=(e.grupos.find(g=>g.papel==="cmv")||{}).id; if(cg){ e.contas.push({id:"cmv_"+s,g:cg,n:"CMV por ficha técnica — "+n}); ch.cmv="cmv_"+s; } } (e.canais||(e.canais=[])).push(ch); }); };
+  if ($(pfx+"ficha")) $(pfx+"ficha").onchange=()=>mut(e=>{ const on=$(pfx+"ficha").checked; const cg=(e.grupos.find(g=>g.papel==="cmv")||{}).id;
+    if (on){ e.cmvFicha={ativo:true, estoque:"cmv_estoque"}; if(cg&&!e.contas.some(c=>c.id==="cmv_estoque")) e.contas.push({id:"cmv_estoque",g:cg,n:"Diferença de estoque (compras − ficha)"}); (e.canais||[]).forEach(ch=>{ if(!ch.cmv&&cg){ const id="cmv_"+ch.id; if(!e.contas.some(c=>c.id===id)) e.contas.push({id,g:cg,n:"CMV por ficha técnica — "+ch.nome}); ch.cmv=id; } }); e.conectores={...(e.conectores||{}), saipos:true}; }
+    else { e.cmvFicha=null; e.conectores={...(e.conectores||{}), saipos:false}; } });
+}
+
+/* ---------- telas ---------- */
+const V={};
+V.clientes = () => {
+  if (L.clientes==null) return head("Clientes","Carregando…")+banner();
+  const cs=L.clientes.slice().sort((a,b)=>(a.status==="encerrado")-(b.status==="encerrado")||String(a.nome).localeCompare(b.nome));
+  const n=k=>cs.filter(c=>c.status===k).length;
+  const sel=L.clientes.find(c=>c.id===L.sel);
+  return head("Clientes", "Carteira de empresas na plataforma: status, link do espaço de cada uma e próximo passo.", `<div class="ctl"><a class="btn pri" href="#novo">Novo cliente</a></div>`) + banner() +
+  `<section class="grid g4">${[["Ativos",n("ativo"),"fav"],["Em implantação",n("onboarding"),"ate"],["Pausados",n("pausado"),"med"],["Total",cs.length,"med"]].map(([t,v,k])=>`<div class="panel kpi"><span class="lab">${t}</span><span class="val">${v}</span></div>`).join("")}</section>
+  <div class="actions" style="justify-content:flex-end"><span id="liveStatus" class="status" role="status"></span></div><textarea id="copyBox" class="regras" style="min-height:60px" hidden></textarea>
+  <section class="panel"><div class="tw"><table><thead><tr><th>Empresa</th><th style="text-align:left">Status</th><th style="text-align:left">Espaço</th><th style="text-align:left">Próximo passo</th><th></th></tr></thead><tbody>
+  ${cs.map(c=>{ const [t,k]=ST[c.status]||ST.onboarding; return `<tr><td><b>${esc(c.nome)}</b><div class="dim" style="font-size:12px">${esc(c.segmento||"")}${c.responsavel?` · ${esc(c.responsavel)}`:""}</div></td>
+    <td style="text-align:left"><select class="inl" data-st="${c.id}">${Object.entries(ST).map(([v,[tt]])=>`<option value="${v}" ${v===c.status?"selected":""}>${tt}</option>`).join("")}</select> <span class="pill p-${k}" aria-hidden="true">${t}</span></td>
+    <td style="text-align:left">${/^https?:\/\//.test(linkDe(c))?`<a href="${esc(linkDe(c))}" target="_blank" rel="noopener">Abrir espaço ↗</a>`:`<span class="dim">espaço não criado</span>`}</td>
+    <td class="wrap" style="font-size:13px">${esc(c.proximo||"")}</td>
+    <td><button class="btn sm" data-ed="${c.id}">Detalhes</button></td></tr>`; }).join("")||`<tr><td class="dim">Nenhum cliente cadastrado. Use “Novo cliente”.</td></tr>`}
+  </tbody></table></div></section>
+  ${sel?detalheCliente(sel):""}`;
+};
+function detalheCliente(c){
+  const est=c.estrutura||{grupos:[],contas:[],canais:[]};
+  return `<section class="panel" id="det"><h2>${esc(c.nome)} <small>cadastro e estrutura</small></h2><div class="form">
+    <label>Nome<input id="dNome" value="${esc(c.nome)}"></label><label>Segmento<input id="dSeg" value="${esc(c.segmento||"")}"></label>
+    <label>Responsável no cliente<input id="dResp" value="${esc(c.responsavel||"")}" placeholder="papel, sem dados pessoais sensíveis"></label><label>Início<input id="dIni" type="date" value="${esc(c.inicio||"")}"></label>
+    <label class="full">Link do espaço da empresa<input id="dLink" value="${esc(window.GNSS?linkDe(c):(c.link||""))}" placeholder="criado automaticamente pelo botão Criar espaço" ${c.empresa_id?"readonly":""}></label>
+    <label class="full">Próximo passo<input id="dProx" value="${esc(c.proximo||"")}"></label>
+    <label class="full">Notas<textarea id="dNotas">${esc(c.notas||"")}</textarea></label></div>
+    <div class="actions"><button class="btn" id="dCod">Copiar código da estrutura</button><button class="btn" id="dModelo">Salvar estrutura como modelo</button><button class="btn dan" id="dDel">Excluir cadastro</button></div>
+    ${espacoHTML(c)}
+    <h3 style="margin:10px 0 0;font-size:15px">Centros de custo e contas <small class="dim">${est.grupos.length} centros · ${est.contas.length} contas</small></h3>
+    <p class="note">Edite aqui antes de criar o espaço. Depois que o cliente estiver usando, ajuste na Administração do espaço dele (o código continua valendo como cópia de segurança).</p>
+    ${editorEstrutura(est,"d")}</section>`;
+}
+const pedido = c => `Crie o espaço da empresa ${c.nome}${c.segmento?` (${c.segmento})`:""} na plataforma Gestão de Negócios, a partir do modelo em branco, com o título "Gestão de Negócios ${c.nome}".`;
+function bindClientes(){
+  const m=document.getElementById("main"), $=id=>document.getElementById(id);
+  m.querySelectorAll("[data-st]").forEach(s=>s.onchange=()=>write(()=>L.db.doc("clientes/"+s.dataset.st).update({status:s.value, atualizadoEm:Date.now()}),"Status salvo."));
+  m.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ L.sel=L.sel===b.dataset.ed?null:b.dataset.ed; render(); const d=$("det"); if(d) d.scrollIntoView({block:"start"}); });
+  const c=L.clientes&&L.clientes.find(x=>x.id===L.sel); if(!c) return;
+  const up=patch=>write(()=>L.db.doc("clientes/"+c.id).update({...patch, atualizadoEm:Date.now()}),"Cliente salvo.");
+  [["dNome","nome"],["dSeg","segmento"],["dResp","responsavel"],["dIni","inicio"],["dProx","proximo"],["dNotas","notas"]].forEach(([id,k])=>$(id).onchange=()=>up({[k]:$(id).value.trim()}));
+  $("dLink").onchange=()=>{ const v=$("dLink").value.trim(); if(v && !/^https:\/\//.test(v)){ setStatus("Use um link https://.", true); return; } up({link:v, ...(v&&c.status==="onboarding"?{proximo:"Abrir o espaço, colar o código da estrutura no cadastro e compartilhar com a equipe"}:{})}); };
+  $("dCod").onclick=()=>copiar(gerarCodigo({v:1, empresa:{nome:c.nome, segmento:c.segmento}, estrutura:c.estrutura}),"Código da estrutura copiado. Cole no cadastro do espaço da empresa.");
+  $("dModelo").onclick=()=>{ const id="m"+Date.now().toString(36); write(()=>L.db.doc("modelos/"+id).set({nome:`Estrutura de ${c.nome}`, estrutura:c.estrutura, criadoEm:Date.now()}),"Modelo salvo em Modelos de estrutura."); };
+  $("dDel").onclick=()=>{ if($("dDel").dataset.c!=="1"){ $("dDel").dataset.c="1"; $("dDel").textContent="Confirmar exclusão do cadastro"; return; } L.sel=null; write(()=>L.db.doc("clientes/"+c.id).delete(),"Cadastro excluído. O espaço da empresa não é afetado."); };
+  bindEditor(JSON.parse(JSON.stringify(c.estrutura||{grupos:[],contas:[],canais:[]})),"d",est=>up({estrutura:est}));
+  bindEspaco(c, up);
+}
+V.novo = () => head("Novo cliente", "Cadastre a empresa e monte a estrutura de centros de custo e contas a partir de um modelo. Depois é só criar o espaço e colar o código no cadastro dele.") + banner() +
+  `<form class="panel" id="nForm" autocomplete="off"><div class="form">
+    <label>Nome da empresa<input id="nNome" required maxlength="80"></label><label>Segmento<input id="nSeg" maxlength="80"></label>
+    <label class="full">Modelo de estrutura<select id="nMod">${todosModelos().map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}${m.base?"":" (seu modelo)"}</option>`).join("")}</select></label>
+    <label class="full">Canais de venda (um por linha)<textarea id="nCan" placeholder="Balcão\niFood"></textarea></label>
+    <label class="full chk"><input type="checkbox" id="nFicha"><span>CMV por ficha técnica (Saipos)</span></label>
+  </div><div class="actions"><button class="btn pri" type="submit">Cadastrar e montar estrutura</button><span id="liveStatus" class="status" role="status"></span></div></form>
+  <section class="panel"><h2>Depois do cadastro</h2><ol class="prio">
+    <li><b>Ajuste a estrutura</b><span>Em Clientes → Detalhes: renomeie contas, informe os códigos do plano de contas do sistema financeiro e os canais.</span></li>
+    <li><b>Crie o espaço</b><span>Em Clientes → Detalhes, botão “Criar espaço da empresa”: a empresa nasce com a estrutura montada e o link fica registrado.</span></li>
+    <li><b>Convide a equipe</b><span>No mesmo painel: e-mail e papel de cada pessoa (Administrador, Gestor, Financeiro ou Leitor). O acesso é liberado no primeiro login.</span></li>
+    <li><b>Primeiro fechamento</b><span>Em Realização, envie o CSV do Conta Azul com “todos os meses” para carregar o histórico; depois monte o orçamento em Planejamento.</span></li></ol></section>`;
+function bindNovo(){
+  const $=id=>document.getElementById(id);
+  $("nForm").onsubmit=async e=>{ e.preventDefault(); const nome=$("nNome").value.trim(); if(!nome) return;
+    const canais=$("nCan").value.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,8);
+    const est=estruturaDoModelo($("nMod").value, canais, $("nFicha").checked);
+    if (L.modelos[$("nMod").value] && canais.length) canais.forEach(n=>{ const s=slugId(n); if(!(est.canais||[]).some(c=>c.id===s)){ const rg=(est.grupos.find(g=>g.papel==="receita")||{}).id||"rec"; est.contas.unshift({id:"rec_"+s,g:rg,n:"Receita "+n}); (est.canais||(est.canais=[])).push({id:s,nome:n,receita:"rec_"+s,deducoes:[]}); } });
+    try{ lastWrite=Date.now(); const ref=await L.db.collection("clientes").add({nome, segmento:$("nSeg").value.trim(), status:"onboarding", estrutura:est, proximo:"Ajustar a estrutura e pedir a criação do espaço", criadoEm:Date.now(), criadoPor:L.me}); L.sel=ref.id; location.hash="#clientes"; }
+    catch(err){ setStatus(err&&err.code==="not_granted"?"Só administradores cadastram clientes.":"Não foi possível cadastrar.", true); }
+  };
+}
+V.modelos = () => { const ms=todosModelos(); const ed=L.edit&&L.modelos[L.edit];
+  return head("Modelos de estrutura", "Estruturas-padrão de centros de custo e contas por segmento. Os modelos base vêm com a plataforma; os seus nascem da estrutura de um cliente e podem ser editados.") + banner() +
+  `<div class="actions" style="justify-content:flex-end"><span id="liveStatus" class="status" role="status"></span></div>
+  <section class="panel"><div class="tw"><table><thead><tr><th>Modelo</th><th style="text-align:left">Centros · contas</th><th></th></tr></thead><tbody>
+  ${ms.map(m=>{ const e=m.base?montarEstrutura(m.id,[],!!MODELOS[m.id].ficha):m.est; return `<tr><td><b>${esc(m.nome)}</b> ${m.base?`<span class="chip">base</span>`:""}</td><td style="text-align:left">${e.grupos.length} · ${e.contas.length}</td><td>${m.base?`<button class="btn sm" data-dup="${esc(m.id)}">Duplicar para editar</button>`:`<button class="btn sm" data-med="${esc(m.id)}">Editar</button> <button class="btn sm dan" data-mdel="${esc(m.id)}">Excluir</button>`}</td></tr>`; }).join("")}
+  </tbody></table></div></section>
+  ${ed?`<section class="panel" id="medit"><h2><input class="inl" id="mNome" value="${esc(ed.nome)}" style="width:300px"></h2>${editorEstrutura(ed.estrutura,"m")}</section>`:""}`; };
+function bindModelos(){
+  const m=document.getElementById("main");
+  m.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{ const id="m"+Date.now().toString(36); L.edit=id; write(()=>L.db.doc("modelos/"+id).set({nome:MODELOS[b.dataset.dup].nome+" (cópia)", estrutura:montarEstrutura(b.dataset.dup,[],!!MODELOS[b.dataset.dup].ficha), criadoEm:Date.now()}),"Modelo duplicado."); });
+  m.querySelectorAll("[data-med]").forEach(b=>b.onclick=()=>{ L.edit=L.edit===b.dataset.med?null:b.dataset.med; render(); });
+  m.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="Confirmar"; return; } if(L.edit===b.dataset.mdel) L.edit=null; write(()=>L.db.doc("modelos/"+b.dataset.mdel).delete(),"Modelo excluído."); });
+  const ed=L.edit&&L.modelos[L.edit]; if(!ed) return; const id=L.edit;
+  document.getElementById("mNome").onchange=e=>write(()=>L.db.doc("modelos/"+id).set({...ed, nome:e.target.value.trim()||ed.nome}),"Modelo salvo.");
+  bindEditor(JSON.parse(JSON.stringify(ed.estrutura)),"m",est=>write(()=>L.db.doc("modelos/"+id).set({...ed, estrutura:est}),"Modelo salvo."));
+}
+/* ---------- espaço da empresa e acessos (Supabase) ---------- */
+const ESP={};
+const linkDe = c => c.link || (c.slug ? location.origin+location.pathname.replace(/admin\.html$/,"")+"?empresa="+c.slug : "");
+function espacoHTML(c){
+  if (!window.GNS) return "";
+  if (!c.empresa_id) return `<div class="panel" style="background:var(--sunk)"><h3 style="margin:0;font-size:15px">Espaço da empresa</h3><p class="note">Cria a empresa na plataforma com a estrutura abaixo, regras padrão da IA e o link de acesso.</p><div class="actions"><button class="btn pri" id="dCriar">Criar espaço da empresa</button></div></div>`;
+  const e=ESP[c.empresa_id];
+  return `<div class="panel" style="background:var(--sunk)"><h3 style="margin:0;font-size:15px">Espaço e acessos</h3>
+    <p class="note">Link: <a href="${esc(linkDe(c))}" target="_blank" rel="noopener">${esc(linkDe(c))}</a></p>
+    ${!e?`<p class="note">Carregando acessos…</p>`:`<div class="tw"><table><tbody>${e.membros.map(m=>`<tr class="${m.ativo?"":"off"}"><td>${esc(m.nome||m.email)}<div class="dim" style="font-size:12px">${esc(m.email||"")}</div></td><td style="text-align:left">${esc(GNS.PAPEIS[m.papel]||m.papel)}${m.ativo?"":" · bloqueado"}</td></tr>`).join("")}${e.convites.map(v=>`<tr><td>${esc(v.email)} <span class="chip">convite pendente</span></td><td style="text-align:left">${esc(GNS.PAPEIS[v.papel])}</td></tr>`).join("")||""}</tbody></table></div>`}
+    <form class="actions" id="dConv" autocomplete="off"><input class="inl" type="email" id="dConvMail" required placeholder="e-mail" style="width:220px"><select class="inl" id="dConvPapel">${Object.entries(GNS.PAPEIS).map(([k,t])=>`<option value="${k}" ${k==="admin_empresa"?"selected":""}>${t}</option>`).join("")}</select><button class="btn" type="submit">Convidar</button></form></div>`;
+}
+const slugEmp = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36) || "empresa";
+async function carregarEspaco(c){ const [{data:ms},{data:cs}]=await Promise.all([GNS.sb.rpc("membros_da_empresa",{emp:c.empresa_id}), GNS.sb.from("convites").select("*").eq("empresa_id",c.empresa_id)]); ESP[c.empresa_id]={membros:ms||[],convites:cs||[]}; soft(); }
+function bindEspaco(c, up){
+  if (!window.GNS) return; const $=id=>document.getElementById(id);
+  if ($("dCriar")) $("dCriar").onclick=async()=>{ const b=$("dCriar"); b.disabled=true; setStatus("Criando o espaço…");
+    try{
+      let slug=slugEmp(c.nome), k=2; while((await GNS.sb.from("empresas").select("id").eq("slug",slug).maybeSingle()).data) slug=slugEmp(c.nome)+"-"+(k++);
+      const {data:emp,error}=await GNS.sb.from("empresas").insert({slug,nome:c.nome}).select().single(); if(error) throw error;
+      const est=c.estrutura||montarEstrutura("servicos",[],false);
+      const docs=[["empresa",{nome:c.nome,segmento:c.segmento||"",anoInicial:new Date().getFullYear(),criadoEm:Date.now()}],["estrutura",est],["regras",{texto:REGRAS_PADRAO}],["mapCA",{map:{}}],["fichas",{custos:{}}]];
+      const {error:e2}=await GNS.sb.from("docs").insert(docs.map(([id,data])=>({empresa_id:emp.id,col:"config",id,data}))); if(e2) throw e2;
+      const link=location.origin+location.pathname.replace(/admin\.html$/,"")+"?empresa="+slug;
+      await up({empresa_id:emp.id, slug, link, proximo:"Convidar a equipe e carregar o histórico"});
+      setStatus("Espaço criado. Convide a equipe abaixo.");
+    }catch(err){ setStatus("Não foi possível criar ("+(err.message||err)+").", true); b.disabled=false; }
+  };
+  if (c.empresa_id && !ESP[c.empresa_id]) carregarEspaco(c);
+  if ($("dConv")) $("dConv").onsubmit=async e=>{ e.preventDefault(); const email=$("dConvMail").value.trim().toLowerCase(); if(!email) return;
+    const {error}=await GNS.sb.from("convites").upsert({empresa_id:c.empresa_id,email,papel:$("dConvPapel").value},{onConflict:"empresa_id,email"});
+    setStatus(error?"Não foi possível convidar ("+error.message+").":`Convite registrado para ${email}. Envie o link do espaço para a pessoa entrar.`, !!error); delete ESP[c.empresa_id]; carregarEspaco(c); };
+}
+V.metodo = () => head("Método e rotina", "O que a plataforma aplica em cada cliente: a mesma rotina simples de gestão, do arquivo do mês à decisão.") +
+  `<section class="panel"><ol class="prio">
+    <li><b>Estrutura</b><span>Centros de custo com papel no DRE (receita, imposto, CMV, despesa operacional, financeira), contas com o código do sistema financeiro e canais de venda.</span></li>
+    <li><b>Orçamento anual</b><span>Projeção pelo histórico (média da janela, sazonal, % da receita), calibrada conta a conta e aprovada pelo administrador.</span></li>
+    <li><b>Fechamento mensal (até o 5º dia útil)</b><span>Arquivos do mês em Realização: faturamento dos canais, Conta Azul, Saipos e comprovantes. A IA classifica, a equipe confere e grava.</span></li>
+    <li><b>Orçado × realizado e farol</b><span>Desvios por centro de custo e conta, no mês e no acumulado; crítico vira ação.</span></li>
+    <li><b>Relatório estratégico</b><span>Veredito, placar de saúde, ponto de equilíbrio, prioridades e análise do conselheiro. Base da reunião mensal de gestão.</span></li>
+    <li><b>Governança</b><span>Pendências e plano de ação com dono, prazo e ganho estimado, revistos a cada reunião.</span></li></ol></section>
+  <section class="panel"><h2>Indicadores do placar</h2><div class="tw"><table><tbody>
+    <tr><td>Margem de contribuição</td><td class="wrap">(receita − impostos − CMV) ÷ receita. Meta definida por empresa.</td></tr>
+    <tr><td>Ponto de equilíbrio</td><td class="wrap">(despesas fixas + financeiras) ÷ margem de contribuição.</td></tr>
+    <tr><td>Margem de segurança</td><td class="wrap">(receita − ponto de equilíbrio) ÷ receita. Abaixo de 10% é zona de risco.</td></tr>
+    <tr><td>Peso financeiro</td><td class="wrap">Juros e parcelas ÷ receita. Acima de 8% pede renegociação.</td></tr>
+    <tr><td>Dependência de canal</td><td class="wrap">Participação do maior canal. Acima de 60% é risco de concentração.</td></tr>
+  </tbody></table></div></section>`;
+const ROUTES=["clientes","novo","modelos","metodo"];
+function render(){
+  const r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):"clientes";
+  document.querySelectorAll(".nav a").forEach(a=>{ if(a.getAttribute("href")==="#"+r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.getElementById("main").innerHTML=`<div class="view" style="display:flex;flex-direction:column;gap:18px">${V[r]()}</div>`;
+  if(L.db){ if(r==="clientes") bindClientes(); if(r==="novo") bindNovo(); if(r==="modelos") bindModelos(); }
+}
+addEventListener("hashchange",()=>{ render(); scrollTo(0,0); });
+render();
+</script>
+
+</body></html>
