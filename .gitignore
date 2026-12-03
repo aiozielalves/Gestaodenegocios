@@ -1,0 +1,8 @@
+# Dados de clientes nunca vão para o repositório
+seed-local/
+*.seed.sql
+.env
+.env.*
+node_modules/
+.DS_Store
+supabase/.temp/
