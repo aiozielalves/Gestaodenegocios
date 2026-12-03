@@ -25,9 +25,9 @@
   function telaLogin(msg) {
     const o = tela(caixa("Entrar", `
       <button class="btn gbtn" id="gnGoogle"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.6h11.8c-.5 3-2.3 5.6-5 7.3v6h8.1c4.7-4.4 7.1-10.8 7.1-16.9z"/><path fill="#34A853" d="M24 46c6.5 0 12-2.1 16-5.8l-8.1-6c-2.2 1.5-5 2.4-7.9 2.4-6.1 0-11.2-4.1-13-9.6H2.6v6.1C6.6 41.3 14.7 46 24 46z"/><path fill="#FBBC05" d="M11 27c-.5-1.5-.7-3-.7-4.5s.3-3.1.7-4.5v-6.1H2.6C.9 15.3 0 19 0 22.5s.9 7.2 2.6 10.6L11 27z"/><path fill="#EA4335" d="M24 8.9c3.4 0 6.4 1.2 8.8 3.4l6.6-6.6C35.9 2.4 30.5 0 24 0 14.7 0 6.6 4.7 2.6 11.9L11 18c1.8-5.5 6.9-9.1 13-9.1z"/></svg> Entrar com Google</button>
-      <div class="gor"><span>ou receba um código por e-mail</span></div>
-      <form id="gnMailForm" class="gform"><input type="email" id="gnMail" required placeholder="seu@email.com" autocomplete="email" aria-label="E-mail"><button class="btn pri" type="submit">Enviar código de acesso</button></form>
-      <form id="gnCodeForm" class="gform" hidden><input type="text" id="gnCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required placeholder="código do e-mail" aria-label="Código recebido por e-mail"><button class="btn pri" type="submit">Entrar</button><button class="linkbtn" type="button" id="gnOutro">usar outro e-mail</button></form>
+      <div class="gor"><span>ou receba um link por e-mail</span></div>
+      <form id="gnMailForm" class="gform"><input type="email" id="gnMail" required placeholder="seu@email.com" autocomplete="email" aria-label="E-mail"><button class="btn pri" type="submit">Enviar link de acesso</button></form>
+      <form id="gnCodeForm" class="gform" hidden><input type="text" id="gnCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required placeholder="código (se o e-mail trouxer)" aria-label="Código recebido por e-mail"><button class="btn pri" type="submit">Entrar</button><button class="linkbtn" type="button" id="gnOutro">usar outro e-mail</button></form>
       <p class="status" id="gnMsg" role="status">${esc(msg || "")}</p>
       <p class="note">O acesso a cada empresa é liberado pelo administrador. Use o mesmo e-mail do convite.</p>`));
     o.querySelector("#gnGoogle").onclick = async () => { const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } }); if (error) o.querySelector("#gnMsg").textContent = "Não foi possível abrir o login do Google (" + error.message + ")."; };
@@ -36,7 +36,7 @@
       m.textContent = "Enviando…"; const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + location.search } });
       if (error) { m.textContent = "Não foi possível enviar (" + traduz(error.message) + ")."; return; }
       fMail.hidden = true; fCode.hidden = false; o.querySelector("#gnCode").focus();
-      m.textContent = "Enviamos um código para " + email + ". Digite-o aqui (ou clique no link do e-mail neste navegador)."; };
+      m.textContent = "Enviado para " + email + ". Abra o e-mail MAIS RECENTE neste mesmo navegador e clique no link uma vez. Se o e-mail trouxer um código, digite-o acima."; };
     fCode.onsubmit = async e => { e.preventDefault(); const email = o.querySelector("#gnMail").value.trim(), token = o.querySelector("#gnCode").value.replace(/\D/g, "");
       m.textContent = "Verificando…"; const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
       if (error) m.textContent = "Código inválido ou vencido. Confira o último e-mail ou peça um novo código."; };
@@ -61,7 +61,7 @@
     const { data: { session } } = await sb.auth.getSession();
     const erroUrl = new URLSearchParams(location.hash.slice(1) || location.search).get("error_description");
     if (erroUrl) history.replaceState(null, "", location.pathname + location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g, ""));
-    if (!session) { telaLogin(erroUrl ? "O link do e-mail venceu ou já foi usado. Peça um código novo abaixo." : ""); sb.auth.onAuthStateChange((ev, s) => { if (s) location.reload(); }); return; }
+    if (!session) { telaLogin(erroUrl ? "O link do e-mail venceu ou já foi usado. Peça um novo link e use só o e-mail mais recente." : ""); sb.auth.onAuthStateChange((ev, s) => { if (s) location.reload(); }); return; }
     GN.user = session.user;
     try { await sb.rpc("aceitar_convites"); } catch (e) {}
     const adm = await sb.from("plataforma_admins").select("user_id").eq("user_id", GN.user.id).maybeSingle();
