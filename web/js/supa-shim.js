@@ -43,7 +43,7 @@
     o.querySelector("#gnOutro").onclick = () => { fCode.hidden = true; fMail.hidden = false; m.textContent = ""; };
   }
   function telaEscolha(lista) {
-    const o = tela(caixa("Escolha a empresa", `<ul class="glist">${lista.map(e => `<li><a href="?empresa=${encodeURIComponent(e.slug)}">${esc(e.nome)}<span>${esc(PAPEIS[e.papel] || (e.papel === "plataforma" ? "Administrador da plataforma" : ""))}</span></a></li>`).join("")}</ul>
+    const o = tela(caixa("Escolha a empresa", `<ul class="glist">${lista.map(e => `<li><a href="./?empresa=${encodeURIComponent(e.slug)}">${esc(e.nome)}<span>${esc(PAPEIS[e.papel] || (e.papel === "plataforma" ? "Administrador da plataforma" : ""))}</span></a></li>`).join("")}</ul>
       ${GN.adminPlataforma ? `<p class="note"><a href="admin.html">Abrir o console do administrador</a></p>` : ""}
       <p class="note"><button class="linkbtn" id="gnSair">Sair</button></p>`));
     o.querySelector("#gnSair").onclick = () => sb.auth.signOut().then(() => location.replace(location.pathname));
