@@ -18,6 +18,7 @@ from xml.etree import ElementTree as ET
 
 CONF = os.path.expanduser("~/.config/gestaodenegocios/sync.env")
 SITE = "https://gestaodenegocios.pages.dev"
+UA = {"User-Agent": "GestaoDeNegocios-sync/1.0"}
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 RELNS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
@@ -93,7 +94,7 @@ def ler_aba(caminho, aba, col_ini, col_fim):
 
 
 def site_conf():
-    js = urllib.request.urlopen(SITE + "/config.js", timeout=30).read().decode()
+    js = urllib.request.urlopen(urllib.request.Request(SITE + "/config.js", headers=UA), timeout=30).read().decode()
     url = re.search(r'supabaseUrl:\s*"([^"]+)"', js).group(1)
     anon = re.search(r'supabaseAnonKey:\s*"([^"]+)"', js).group(1)
     return url, anon
@@ -128,7 +129,7 @@ def main():
 
     url, anon = site_conf()
     req = urllib.request.Request(url + "/functions/v1/sync-planilha", data=json.dumps(corpo).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + anon,
+                                 headers={**UA, "Content-Type": "application/json", "Authorization": "Bearer " + anon,
                                           "apikey": anon, "x-sync-token": token})
     try:
         r = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
