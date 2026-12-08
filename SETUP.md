@@ -50,6 +50,15 @@ Resultado: `https://<seu-projeto>.pages.dev` com login (Google e link por e-mail
 ## 7. Novo cliente (rotina)
 Console → **Novo cliente** → ajuste a estrutura → **Criar espaço da empresa** → **Convidar** o dono como Administrador → envie o link `https://<site>/?empresa=<slug>`.
 
+## 8. Sincronizar a planilha oficial com o site (realizado)
+A planilha do cliente continua sendo a fonte e funciona sozinha; o site espelha o **realizado** dela.
+1. No Mac do consultor: `python3 tools/sync-planilha.py --gerar-chave` (cria a chave em `~/.config/gestaodenegocios/sync.env` e copia para a área de transferência, sem mostrar).
+2. **Supabase → Edge Functions → Secrets**: adicione `SYNC_TOKEN` e cole a chave.
+3. **Edge Functions → Deploy a new function → Via editor**: nome **`sync-planilha`**, cole `supabase/functions/sync-planilha/index.ts` → Deploy.
+4. Teste sem gravar: `python3 tools/sync-planilha.py --empresa raduno --planilha "<.../Gestão Resultado - Raduno_v5.xlsx>" --ano 2026 --simular`; depois rode sem `--simular`.
+5. Cada conta da estrutura usa o campo `row` (linha da aba de realizado) ou `linhaSync` (expressão de linhas, ex.: `"119-171"`). Contas sem linha não são alteradas.
+6. Lançamentos importados pela tela Realização substituem o valor da planilha daquele mês/conta; o script avisa quando divergem.
+
 ---
 
 ### Custos e limites a conhecer
