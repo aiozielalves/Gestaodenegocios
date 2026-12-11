@@ -160,6 +160,21 @@ table.rev tr.off td{opacity:.5}
 .prio{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
 .prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
+.insights{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:92ch}
+.insights li{font-size:13.5px;line-height:1.5;padding-left:14px;position:relative}
+.insights li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.insights .in-fav::before{background:var(--good)} .insights .in-ate::before{background:var(--warn)} .insights .in-cri::before{background:var(--bad)}
+.verdict .vbody{flex:1;min-width:260px}
+.reschart .rbar.on{cursor:pointer} .reschart .rbar.on:hover rect:first-child{fill:var(--accent-soft)} .reschart .rbar:focus{outline:none} .reschart .rbar:focus-visible rect:first-child{stroke:var(--accent);fill:var(--accent-soft)}
+.reschart .rv{font:600 10.5px var(--f-mono);fill:var(--muted)} .reschart .rv.sel{fill:var(--fg)} .reschart .rv.nd{font-weight:400;font-style:italic}
+.oexec{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.orow{display:grid;grid-template-columns:minmax(110px,1.3fr) 2fr 78px minmax(60px,.9fr);gap:10px;align-items:center;font-size:13px}
+.orow .on{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow .ob{position:relative;height:14px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.orow .ob i{position:absolute;top:2px;height:10px;border-radius:2px}
+.orow .ob i.up{left:50%;background:var(--good)} .orow .ob i.dn{right:50%;background:var(--warn)} .orow .ob i.dn.k-cri{background:var(--bad)} .orow .ob i.k-med{opacity:.45}
+.orow .ov{font:600 12.5px var(--f-mono);text-align:right}
+.orow.ohead{color:var(--muted);font-size:11px} .orow .lbl{background:none;display:flex;justify-content:space-between;height:auto} .orow .lbl em{font-style:normal}
 .reltexto p{margin:0 0 10px;max-width:75ch;line-height:1.6}
 table.rev td{vertical-align:middle}
 .linkbtn{border:0;background:none;padding:0;color:var(--fg);font:inherit;font-size:12.5px;text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:pointer;text-align:left}
@@ -449,7 +464,7 @@ V.metodo = () => head("Método e rotina", "O que a plataforma aplica em cada cli
     <li><b>Orçamento anual</b><span>Projeção pelo histórico (média da janela, sazonal, % da receita), calibrada conta a conta e aprovada pelo administrador.</span></li>
     <li><b>Fechamento mensal (até o 5º dia útil)</b><span>Arquivos do mês em Realização: faturamento dos canais, Conta Azul, Saipos e comprovantes. A IA classifica, a equipe confere e grava.</span></li>
     <li><b>Orçado × realizado e farol</b><span>Desvios por centro de custo e conta, no mês e no acumulado; crítico vira ação.</span></li>
-    <li><b>Relatório estratégico</b><span>Veredito, placar de saúde, ponto de equilíbrio, prioridades e análise do conselheiro. Base da reunião mensal de gestão.</span></li>
+    <li><b>Painel de gestão</b><span>Conclusão do mês, placar de saúde, prioridades e orçado × realizado por centro de custo. Base da reunião mensal de gestão.</span></li>
     <li><b>Governança</b><span>Pendências e plano de ação com dono, prazo e ganho estimado, revistos a cada reunião.</span></li></ol></section>
   <section class="panel"><h2>Indicadores do placar</h2><div class="tw"><table><tbody>
     <tr><td>Margem de contribuição</td><td class="wrap">(receita − impostos − CMV) ÷ receita. Meta definida por empresa.</td></tr>
