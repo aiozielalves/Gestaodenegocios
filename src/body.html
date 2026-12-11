@@ -88,6 +88,8 @@ function chart({labels, bars=[], lines=[], h=230, fmt=brlK, active=-1}){
 }
 const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
 const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
+const perGet=(key,ks)=>{ const p=store.get("per."+key,{}); const m=p.m||"ano"; let k=p.k; if(!ks.includes(k)) k=ks.includes(mes)?mes:ks[ks.length-1]; return {m,k}; };
+const perSel=(key,ks,P,opts)=>`<div class="ctl"><div class="seg" role="group" aria-label="Período">${opts.map(([v,n])=>`<button data-perm="${key}|${v}" aria-pressed="${P.m===v}">${n}</button>`).join("")}</div>${P.m==="mes"?`<label for="perK_${key}">Mês</label><select id="perK_${key}" data-perk="${key}">${ks.map(k=>`<option value="${k}" ${k===P.k?"selected":""}>${MF[k]}</option>`).join("")}</select>`:""}</div>`;
 const mesSel = () => `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]?"":"disabled"}>${MF[i]}${closed[i]?"":" (não fechado)"}</option>`).join("")}</select></div>`;
 const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div>${ctl}</header>`;
 const nulls = v => v.map((x,i)=>closed[i]?x:null);
@@ -270,11 +272,13 @@ V.caixa = () => {
   const rec=L("Total de Recebimentos").r, pag=L("Total de Pagamentos").r, sf=L("Saldo Final").r, si=L("Saldo do Mês Anterior").r;
   const mv=M.map((_,k)=>!!(rec[k]||pag[k])), ks=M.map((_,k)=>k).filter(k=>mv[k]);
   if(!ks.length) return head("Fluxo de caixa","Entradas, saídas e saldo de caixa.") + `<div class="empty">Sem movimento de caixa importado.</div>`;
-  const ult=ks[ks.length-1], k0=ks[0];
-  const totR=sum(ks.map(k=>rec[k])), totP=sum(ks.map(k=>pag[k])), ger=totR+totP;
+  const P=perGet("caixa",ks), isM=P.m==="mes", K=isM?[P.k]:ks, nomeP=isM?`${MF[P.k].toLowerCase()} de ${ANO}`:`${MF[ks[0]].toLowerCase()} a ${MF[ks[ks.length-1]].toLowerCase()} de ${ANO}`;
+  const ult=K[K.length-1], k0=K[0], ultD=ks[ks.length-1];
+  const totR=sum(K.map(k=>rec[k])), totP=sum(K.map(k=>pag[k])), ger=totR+totP;
   const minK=ks.reduce((m,k)=>sf[k]<sf[m]?k:m,ks[0]);
-  const diaPag=-totP/ks.length/30, folego=diaPag>0?sf[ult]/diaPag:null;
-  const grupos=F.filter(x=>/^[45]\.\d+ /.test(x.l)).map(x=>({n:x.l.replace(/^[\d.]+ /,""),v:sum(ks.map(k=>x.r[k]))})).filter(g=>g.v<0).sort((a,b)=>a.v-b.v);
+  const diaPag=-totP/K.length/30, folego=diaPag>0?sf[ult]/diaPag:null;
+  const medR=sum(ks.map(k=>rec[k]))/ks.length, medG=sum(ks.map(k=>rec[k]+pag[k]))/ks.length;
+  const grupos=F.filter(x=>/^[45]\.\d+ /.test(x.l)).map(x=>({n:x.l.replace(/^[\d.]+ /,""),v:sum(K.map(k=>x.r[k]))})).filter(g=>g.v<0).sort((a,b)=>a.v-b.v);
   const gerM=ks.map(k=>rec[k]+pag[k]);
   const kpi=(lab,val,sub,k)=>`<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${k?`<span class="pill p-${k}">${k==="fav"?"ok":k==="cri"?"crítico":"atenção"}</span> `:""}${sub}</span></div>`;
   // cascata: saldo inicial -> entradas -> cada grupo de saída -> saldo final
@@ -285,22 +289,23 @@ V.caixa = () => {
   const casc=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascata do caixa">${bars.map((x,i)=>{ const y=8+i*rh, x1=X(Math.min(x.a,x.b)), w=Math.max(1.5,Math.abs(X(x.b)-X(x.a)));
     const c=x.t==="tot"?"var(--accent)":x.t==="up"?"var(--good)":"var(--bad)";
     return `<text x="${Lx-10}" y="${y+15}" text-anchor="end" style="font-family:var(--f-body)">${esc(x.n)}</text><rect x="${x1}" y="${y+3}" width="${w}" height="${rh-8}" rx="2" fill="${c}" ${x.t==="dn"?'opacity=".8"':""}><title>${esc(x.n)}: ${brl(x.v)}</title></rect>${i<bars.length-1?`<line x1="${X(x.b)}" x2="${X(x.b)}" y1="${y+rh-5}" y2="${y+rh+3}" stroke="var(--muted)" stroke-dasharray="2 2"/>`:""}<text x="${W-4}" y="${y+15}" text-anchor="end" class="${x.v<0?"neg":""}">${x.t==="dn"?"−":x.t==="up"?"+":""}${brlK(Math.abs(x.v)).replace("−","")}</text>`; }).join("")}<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${H-4}" stroke="var(--line)"/></svg>`;
-  return head("Fluxo de caixa", `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()} de ${ANO}.`) +
-  `${ult<Math.max(lastClosed,(ANO<new Date().getFullYear()?11:new Date().getMonth()-1))?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ult].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
+  return head(`Fluxo de caixa — ${isM?MF[P.k]+" "+ANO:"ano "+ANO}`, `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${nomeP}.`, perSel("caixa",ks,P,[["mes","Mês"],["ano","Ano"]])) +
+  `${ultD<Math.max(lastClosed,(ANO<new Date().getFullYear()?11:new Date().getMonth()-1))?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ultD].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
   <section class="grid g4">
     ${kpi(`Saldo em ${MF[ult].toLowerCase()}`, brlK(sf[ult]), folego!=null?`cobre ${nf0.format(folego)} dias de pagamentos`:"", folego==null?null:folego>=15?"fav":folego>=7?"ate":"cri")}
-    ${kpi("Geração de caixa no período", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}`, ger>=0?"fav":"cri")}
-    ${kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
+    ${kpi(isM?"Geração de caixa no mês":"Geração de caixa no ano", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}${isM?` · média do ano ${brlK(medG)}`:""}`, ger>=0?"fav":"cri")}
+    ${isM?kpi("Entradas do mês", brlK(totR), `<span class="${totR>=medR?"pos":"neg"}">${totR>=medR?"+":""}${pc(medR?(totR-medR)/medR:0,0)}</span> vs média mensal do ano (${brlK(medR)})`, totR>=medR*0.95?"fav":totR>=medR*0.85?"ate":"cri")
+         :kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
     ${kpi("Maior saída", grupos[0]?brlK(-grupos[0].v):"—", grupos[0]?`${esc(grupos[0].n)} · ${pc(grupos[0].v/totP,0)} das saídas`:"", null)}
   </section>
   <section class="grid g2">
-    <div class="panel"><h2>Saldo de caixa no fim do mês</h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div></div>
-    <div class="panel"><h2>Geração de caixa do mês <small>entradas − saídas</small></h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Gerou caixa",c:"var(--good)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]>=0?gerM[ks.indexOf(k)]:null)},{n:"Consumiu caixa",c:"var(--bad)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]<0?gerM[ks.indexOf(k)]:null)}]})}</div>${legend([["Gerou caixa","var(--good)"],["Consumiu caixa","var(--bad)"]])}</div>
+    <div class="panel"><h2>Saldo de caixa no fim do mês</h2><div class="chart">${chart({labels:M,h:210,active:isM?P.k:-1,bars:[{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div></div>
+    <div class="panel"><h2>Geração de caixa do mês <small>entradas − saídas</small></h2><div class="chart">${chart({labels:M,h:210,active:isM?P.k:-1,bars:[{n:"Gerou caixa",c:"var(--good)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]>=0?gerM[ks.indexOf(k)]:null)},{n:"Consumiu caixa",c:"var(--bad)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]<0?gerM[ks.indexOf(k)]:null)}]})}</div>${legend([["Gerou caixa","var(--good)"],["Consumiu caixa","var(--bad)"]])}</div>
   </section>
-  <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()}: do saldo inicial ao saldo final</small></h2>
+  <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${nomeP}: do saldo inicial ao saldo final</small></h2>
     <div class="chart">${casc}</div></section>
-  <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">valores realizados por mês</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${ks.map(k=>`<th>${M[k]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
-   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);const tot=/^Saldo/.test(x.l)?null:sum(ks.map(k=>x.r[k]));return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${ks.map(k=>`<td class="${x.r[k]<0?"neg":""}">${brlK(x.r[k])}</td>`).join("")}<td class="${tot<0?"neg":""}">${tot==null?"":brlK(tot)}</td></tr>`}).join("")}
+  <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">${isM?`${MF[P.k].toLowerCase()} e acumulado do ano até o mês`:"valores realizados por mês"}</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${(isM?[P.k]:ks).map(k=>`<th>${M[k]}</th>`).join("")}<th>${isM?"Acumulado":"Total"}</th></tr></thead><tbody>
+   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);const KT=isM?ks.filter(k=>k<=P.k):ks;const tot=/^Saldo/.test(x.l)?null:sum(KT.map(k=>x.r[k]));return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${(isM?[P.k]:ks).map(k=>`<td class="${x.r[k]<0?"neg":""}">${brlK(x.r[k])}</td>`).join("")}<td class="${tot<0?"neg":""}">${tot==null?"":brlK(tot)}</td></tr>`}).join("")}
    </tbody></table></div>
    <p class="src">Fonte: <code>Entrada - Fluxo de Caixa</code> (relatório do sistema financeiro).</p></details>`;
 };
@@ -601,6 +606,8 @@ function render(){
   const main=document.getElementById("main");
   main.innerHTML = `<div class="view" style="display:flex;flex-direction:column;gap:18px">${V[r]()}</div>`;
   const ms=document.getElementById("mesSel"); if(ms) ms.onchange=e=>{mes=+e.target.value; mesEscolhido=true; render();};
+  main.querySelectorAll("[data-perm]").forEach(b=>b.onclick=()=>{ const [key,m]=b.dataset.perm.split("|"); const p=store.get("per."+key,{}); p.m=m; store.set("per."+key,p); rerenderKeep(); });
+  main.querySelectorAll("[data-perk]").forEach(s=>s.onchange=()=>{ const key=s.dataset.perk; const p=store.get("per."+key,{}); p.k=+s.value; store.set("per."+key,p); rerenderKeep(); });
   const cs=document.getElementById("catSel"); if(cs) cs.onchange=e=>{store.set("cat",e.target.value); render();};
   const bm=document.getElementById("mMes"), ba=document.getElementById("mAno");
   main.querySelectorAll("[data-prefill]").forEach(a=>a.onclick=e=>{ if(document.getElementById("acaoFormBox")&&!readOnly()){ e.preventDefault(); openAcaoForm({categoria:a.dataset.prefill}); } else ui.prefill=a.dataset.prefill; });
