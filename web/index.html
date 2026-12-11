@@ -1918,14 +1918,14 @@ function balLinhas(p){ // linhas da demonstração [rótulo, valor, classe, orig
     ["Caixa e bancos",p.caixa,"","Fluxo de caixa (saldo final)",p.caixa!=null],
     ...["receber","estoque","outros_ativos"].map(c=>[BAL_CONTAS[c].n,s(c),"",o(c),s(c)!=null,c]),
     ["Ativo não circulante",p.ANC,"sub"],
-    ["Imobilizado (valor de compra)",p.imob.bruto,"",`${p.nBens} bens cadastrados`,p.nBens>0,"bens"],
-    ["(−) Depreciação acumulada",-p.imob.dep,"","calculada pela vida útil",p.nBens>0,"bens"],
+    ["Imobilizado (valor de compra)",p.nBens?p.imob.bruto:null,"",`${p.nBens} bens cadastrados`,p.nBens>0,"bens"],
+    ["(−) Depreciação acumulada",p.nBens?-p.imob.dep:null,"","calculada pela vida útil",p.nBens>0,"bens"],
     ["PASSIVO",p.PT,"tot"],
     ["Passivo circulante",p.PC,"sub"],
     ...["fornecedores","folha","impostos","outros_passivos"].map(c=>[BAL_CONTAS[c].n,s(c),"",o(c),s(c)!=null,c]),
-    ["Empréstimos — parcelas dos próximos 12 meses",p.divCP,"",`${p.nDivs} contratos cadastrados`,p.nDivs>0,"dividas"],
+    ["Empréstimos — parcelas dos próximos 12 meses",p.nDivs?p.divCP:null,"",`${p.nDivs} contratos cadastrados`,p.nDivs>0,"dividas"],
     ["Passivo não circulante",p.PNC,"sub"],
-    ["Empréstimos — parcelas após 12 meses",p.PNC,"","saldo devedor dos contratos",p.nDivs>0,"dividas"],
+    ["Empréstimos — parcelas após 12 meses",p.nDivs?p.PNC:null,"","saldo devedor dos contratos",p.nDivs>0,"dividas"],
     ["PATRIMÔNIO LÍQUIDO",p.PL,"tot"],
     ["Capital social",s("capital"),"",o("capital"),s("capital")!=null,"capital"],
     ["Lucros acumulados de anos anteriores",s("lucros_ant"),"",o("lucros_ant"),s("lucros_ant")!=null,"lucros_ant"],
@@ -1938,7 +1938,7 @@ V.balanco = () => {
   const temCx=k=>{ if(!F) return false; const r=F.find(x=>x.l.startsWith("Total de Recebimentos")), q=F.find(x=>x.l.startsWith("Total de Pagamentos")); return !!(r&&(r.r[k]||q.r[k])); };
   const ks=M.map((_,k)=>k).filter(k=>closed[k]||temCx(k)); const ksU=ks.length?ks:[0];
   const P=perGet("balanco",ksU), isM=P.m==="mes", aba=ui.balAba||"bal";
-  const kSel=isM?P.k:ksU[ksU.length-1];
+  const comCx=ksU.filter(temCx), kSel=isM?P.k:(comCx.length?comCx[comCx.length-1]:ksU[ksU.length-1]);
   const ctl=`<div class="ctl">${perSel("balanco",ksU,P,[["mes","Mês"],["ano","Ano"]])}${anoSel()}</div>`;
   const tabs=`<div class="seg baltabs" role="tablist" aria-label="Balanço">${[["bal","Balanço"],["bens","Bens e equipamentos"],["dividas","Empréstimos e financiamentos"],["saldos","Outros saldos"]].map(([v,n])=>`<button role="tab" data-balaba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
   const titulo=`Balanço — ${isM?MF[kSel]+" "+ANO:"ano "+ANO}`;
@@ -1975,8 +1975,8 @@ function balView(ks,P,kSel,isM){
     ${kpi("Liquidez corrente", lc==null?"—":nf2.format(lc), lc==null?"sem obrigações de curto prazo informadas":`R$ ${nf2.format(lc)} disponíveis para cada R$ 1 a pagar em 12 meses`, lc==null?null:lc>=1.2?"fav":lc>=1?"ate":"cri")}
     ${kpi("Endividamento", end==null?"—":pc(end,0), end==null?"":`do ativo é financiado por terceiros`, end==null?null:end<=0.5?"fav":end<=0.7?"ate":"cri")}
   </section>
-  ${falta.length?`<div class="note banner">Balanço <b>${totInf-falta.length} de ${totInf}</b> contas preenchidas. Faltam: ${falta.map(l=>l[5]?`<button class="linkbtn" data-balgo="${l[5]}">${esc(l[0])}</button>`:esc(l[0])).join(", ")}. Enquanto faltar informação, a diferença a conciliar mostra o quanto o balanço ainda não fecha.</div>`:""}
-  <section class="panel"><h2>${isM?`Posição em ${MF[kSel].toLowerCase()} de ${ANO}`:`Evolução mês a mês e consolidado de ${ANO}`} <small>${isM?"comparado ao mês anterior":"posição no fim de cada mês; a última coluna é o consolidado do ano até agora"}</small></h2>${tabela}
+  ${falta.length?`<div class="note banner"><b>${totInf-falta.length} de ${totInf}</b> contas do balanço preenchidas em ${MF[kSel].toLowerCase()}. Para completar: ${[falta.some(l=>l[5]&&BAL_CONTAS[l[5]])?`<button class="linkbtn" data-balgo="receber">informar outros saldos</button> (${falta.filter(l=>l[5]&&BAL_CONTAS[l[5]]).length})`:"",falta.some(l=>l[5]==="bens")?`<button class="linkbtn" data-balgo="bens">cadastrar bens e equipamentos</button>`:"",falta.some(l=>l[5]==="dividas")?`<button class="linkbtn" data-balgo="dividas">cadastrar empréstimos</button>`:"",falta.some(l=>l[0]==="Caixa e bancos")?"atualizar o fluxo de caixa da planilha":""].filter(Boolean).join(" · ")}. Enquanto faltar informação, a linha <i>Diferença a conciliar</i> mostra quanto o balanço ainda não fecha.</div>`:""}
+  <section class="panel"><h2>${isM?`Posição em ${MF[kSel].toLowerCase()} de ${ANO}`:`Evolução mês a mês e consolidado de ${ANO}`} <small>${isM?"comparado ao mês anterior":`posição no fim de cada mês; indicadores acima: ${MF[kSel].toLowerCase()}, último mês com caixa`}</small></h2>${tabela}
     <div class="actions"><button class="btn" id="balCsv">Baixar balanço (CSV)</button><span id="liveStatus" class="status" role="status"></span></div>
     <p class="src">Automático: caixa do Fluxo de caixa; resultado do DRE realizado (menos a depreciação dos bens, que não passa pelo DRE); imobilizado, depreciação e empréstimos dos cadastros. Os demais saldos valem a partir do mês informado até a próxima atualização.</p></section>`;
 }
