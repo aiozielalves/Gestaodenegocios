@@ -161,6 +161,13 @@ table.rev tr.off td{opacity:.5}
 .prio li{padding-left:4px} .prio li b{display:block;font-size:14px} .prio li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .prio li::marker{font:700 13px var(--f-mono)} .prio .pr-cri::marker{color:var(--bad)} .prio .pr-ate::marker{color:var(--warn)} .prio .pr-fav::marker{color:var(--good)}
 .kscore .val small{font-size:14px;color:var(--muted);margin-left:2px}
+.stk{margin:6px 0 14px} .stkh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.stkbar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--sunk)} .stkbar i{display:block;height:100%;border-right:1px solid var(--surface)}
+.stkleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)} .stkleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.simbox{display:flex;flex-direction:column;gap:8px;max-width:640px} .simbox input[type=range]{width:100%;accent-color:var(--accent)} .simbox p{margin:0}
+.banner{background:var(--warn-bg);border-radius:8px;padding:10px 14px;margin:0}
+details.panel summary{cursor:pointer;list-style:revert;margin-bottom:8px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .insights{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:92ch}
 .insights li{font-size:13.5px;line-height:1.5;padding-left:14px;position:relative}
 .insights li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--muted)}
@@ -238,23 +245,24 @@ tr.off td{opacity:.5}
     <div class="navgrp nav">
       <a href="#relatorio">Painel de gestão <span class="cnt" id="acoesCnt" hidden title="ações em andamento"></span></a>
     </div>
-    <div class="navgrp nav"><h6>Demonstrativos</h6>
+    <div class="navgrp nav"><h6>Financeiro</h6>
       <a href="#dre">DRE</a>
       <a href="#balanco">Balanço</a>
+      <a href="#caixa" class="snapnav">Fluxo de caixa</a>
+    </div>
+    <div class="navgrp nav"><h6>Comercial</h6>
       <a href="#canais" id="navCanais">Canais de venda</a>
+    </div>
+    <div class="navgrp nav"><h6>Portfólio e eficiência operacional</h6>
+      <a href="#produtos" class="snapnav">Cardápio &amp; preços</a>
+      <a href="#cmv" class="snapnav">CMV</a>
     </div>
     <div class="navgrp nav"><h6>Orçamento</h6>
       <a href="#orcamento">Planejamento</a>
       <a href="#realizacao">Realização</a>
     </div>
-    <div class="navgrp nav" id="navSnap"><h6>Operação (planilha)</h6>
-      <a href="#produtos">Cardápio &amp; preços</a>
-      <a href="#cmv">Insumos &amp; CMV</a>
-      <a href="#caixa">Fluxo de caixa</a>
-    </div>
     <div class="navgrp nav"><h6>Governança</h6>
-      <a href="#pendencias">Pendências <span class="cnt" id="pendCnt" hidden></span></a>
-      <a href="#arquitetura">Arquitetura &amp; fechamento</a>
+      <a href="#pendencias">Pendências e fechamento <span class="cnt" id="pendCnt" hidden></span></a>
       <a href="#config" id="navAdmin">Administração</a>
     </div>
     <div class="userbox" id="userBox" hidden></div>
@@ -404,8 +412,25 @@ V.canais = () => {
   const C=D.canais, g=(a,k)=>line(a,k).v;
   const tbl = ({ch,linhas:arr}) => `<div class="panel"><h2><span class="dot" style="background:${ch.cor}"></span> DRE ${esc(ch.nome)} <small>${MF[mes]}</small></h2><div class="tw"><table><thead><tr><th>Linha</th><th>${M[mes]}</th><th>% receita</th><th>Ano</th></tr></thead><tbody>${arr.map(x=>isPct(x.l)?`<tr class="sub"><td>${esc(x.l)}</td><td>${pc(x.v[mes])}</td><td></td><td></td></tr>`:`<tr class="${x.l.startsWith("(-)")?"sub":"tot"}"><td>${esc(x.l)}</td><td>${brl(x.v[mes])}</td><td class="dim">${pc(arr[0].v[mes]?x.v[mes]/arr[0].v[mes]:null)}</td><td>${brlK(acum(x.v,11))}</td></tr>`).join("")}</tbody></table></div></div>`;
   const comDed = C.filter(c=>c.linhas.length>6);
-  return head(`Canais de venda — ${ANO}`, "Quanto cada canal fatura e quanto sobra depois de deduções (taxas, comissões, promoções) e CMV.", mesSel()) +
-  `<section class="grid gwide">${C.map(tbl).join("")}</section>
+  const R_=C.map(c=>{ const rb=g(c.linhas,"RECEITA BRUTA")[mes], lb=g(c.linhas,"LUCRO BRUTO")[mes]; const rbA=acum(g(c.linhas,"RECEITA BRUTA"),mes), lbA=acum(g(c.linhas,"LUCRO BRUTO"),mes);
+    const prev=[]; for(let k=mes-1;k>=0&&prev.length<3;k--) if(closed[k]) prev.push(k); const rbP=prev.length?sum(prev.map(k=>g(c.linhas,"RECEITA BRUTA")[k]))/prev.length:null;
+    return {c, rb, lb, mc:rb?lb/rb:0, rbA, lbA, cresc:rbP?(rb-rbP)/rbP:null, comp:c.linhas.filter(x=>x.l.startsWith("(-)")).map(x=>({n:x.l.replace("(-) ","").replace(/ (iFood|Anota Aí)$/,""), v:x.v[mes], cmv:/CMV|Custo da Mercadoria/.test(x.l)}))}; });
+  const tot=sum(R_.map(x=>x.rb)), totLb=sum(R_.map(x=>x.lb));
+  const big=R_.slice().sort((a,b)=>b.rb-a.rb)[0], best=R_.slice().sort((a,b)=>b.mc-a.mc)[0];
+  const seg=x=>{ let segs=x.comp.map((s,i)=>({n:s.n, v:x.rb?s.v/x.rb:0, c:s.cmv?"var(--warn)":`color-mix(in srgb, var(--bad) ${85-i*14}%, var(--surface))`})).filter(s=>s.v>0.002); segs.push({n:"Sobra (margem)", v:x.mc, c:"var(--good)"});
+    return `<div class="stk"><div class="stkh"><span><span class="dot" style="background:${x.c.ch.cor}"></span> <b>${esc(x.c.ch.nome)}</b></span><span class="dim">de cada R$ 100 vendidos sobram <b class="${x.mc>=P.mc?"pos":"neg"}">R$ ${nf1.format(x.mc*100)}</b></span></div><div class="stkbar">${segs.map(s=>`<i style="width:${Math.max(0,s.v*100).toFixed(2)}%;background:${s.c}" title="${esc(s.n)}: R$ ${nf1.format(s.v*100)} de cada R$ 100"></i>`).join("")}</div><div class="stkleg">${segs.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)} ${nf1.format(s.v*100)}</span>`).join("")}</div></div>`; };
+  const sim = big!==best && best.mc>big.mc;
+  return head(`Canais de venda — ${MF[mes]} ${ANO}`, "Quanto cada canal vende, quanto custa vender por ele e quanto sobra para pagar a estrutura.", mesSel()) +
+  `<section class="grid g${Math.min(4,R_.length+1)}">
+    ${R_.map(x=>`<div class="panel kpi"><span class="lab"><span class="dot" style="background:${x.c.ch.cor}"></span> ${esc(x.c.ch.nome)}</span><span class="val">${brlK(x.rb)}</span><span class="sub">${pc(tot?x.rb/tot:0,0)} das vendas · margem <b>${pc(x.mc)}</b>${x.cresc!=null?` · <span class="${x.cresc>=0?"pos":"neg"}">${x.cresc>=0?"+":""}${pc(x.cresc)}</span> vs média 3 meses`:""}</span><span class="sub">contribuiu ${brlK(x.lb)} (${pc(totLb?x.lb/totLb:0,0)} da margem total)</span></div>`).join("")}
+    ${R_.length>1?`<div class="panel kpi"><span class="lab">Todos os canais</span><span class="val">${brlK(tot)}</span><span class="sub">margem média <b>${pc(tot?totLb/tot:0)}</b> · ${brlK(totLb)} de contribuição</span><span class="sub">no ano: ${brlK(sum(R_.map(x=>x.rbA)))} vendidos</span></div>`:""}
+  </section>
+  <section class="panel"><h2>Para onde vai cada R$ 100 vendido <small>${MF[mes]} · CMV, taxas e descontos de cada canal até a sobra</small></h2>${R_.map(seg).join("")}</section>
+  ${sim?`<section class="panel"><h2>Simulação de mix <small>quanto vale migrar vendas para o canal de maior margem</small></h2>
+    <div class="simbox"><label for="simPct">Levar <b id="simPctV">10%</b> das vendas do ${esc(big.c.ch.nome)} para o ${esc(best.c.ch.nome)}</label><input type="range" id="simPct" min="0" max="50" step="5" value="10" data-big="${big.rb}" data-dm="${best.mc-big.mc}">
+    <p>Ganho estimado de margem: <b class="pos" id="simGanho">${brlK(0.1*big.rb*(best.mc-big.mc))}</b> por mês · <b id="simAno">${brlK(1.2*big.rb*(best.mc-big.mc))}</b> por ano, sem vender um pedido a mais.</p>
+    <p class="src">Considera a margem atual de cada canal em ${MF[mes].toLowerCase()} (${esc(big.c.ch.nome)} ${pc(big.mc)}, ${esc(best.c.ch.nome)} ${pc(best.mc)}). Na prática, cupom ou frete grátis no canal próprio reduzem parte do ganho.</p></div></section>`:""}
+  <section class="grid gwide">${C.map(tbl).join("")}</section>
   <section class="grid g2">
     <div class="panel"><h2>Receita por canal <small>${ANO}</small></h2><div class="chart">${chart({labels:M,active:mes,bars:C.map(c=>({n:c.ch.nome,c:c.ch.cor,v:nulls(g(c.linhas,"RECEITA BRUTA"))}))})}</div>${legend(C.map(c=>[esc(c.ch.nome),c.ch.cor]))}</div>
     <div class="panel"><h2>Margem de contribuição % <small>por canal</small></h2><div class="chart">${chart({labels:M,active:mes,fmt:v=>pc(v,0),lines:C.map(c=>({n:c.ch.nome,c:c.ch.cor,v:nulls(g(c.linhas,"RECEITA BRUTA").map((r,i)=>r?g(c.linhas,"LUCRO BRUTO")[i]/r:null))}))})}</div>${legend(C.map(c=>[esc(c.ch.nome),c.ch.cor]))}</div>
@@ -441,13 +466,13 @@ V.produtos = () => {
 };
 
 V.cmv = () => {
-  if (!LIVE.snap) return snapVazio("Insumos & CMV");
+  if (!LIVE.snap) return snapVazio("CMV");
   const D=LIVE.snap;
   const I=D.insumos, idx=I.map(x=>M.indexOf(x.m));
   const comp=M.map((_,i)=>{const x=I.find(r=>r.m===M[i]);return x&&closed[i]?x.compra:null});
   const cons=M.map((_,i)=>{const x=I.find(r=>r.m===M[i]);return x&&closed[i]?x.cmvR:null});
   const piz=D.qtd.find(q=>q.p==="Pizzas");
-  return head("Insumos & CMV", "Compras de mercadoria pagas no caixa contra o consumo pela ficha técnica. A diferença indica variação de estoque, perda ou ficha desatualizada.") +
+  return head("CMV", "Compras de mercadoria pagas no caixa contra o consumo pela ficha técnica. A diferença indica variação de estoque, perda ou ficha desatualizada.") +
   `<section class="panel"><h2>Compras × consumo teórico <small>2026</small></h2>
     <div class="chart">${chart({labels:M,bars:[{n:"Compras (caixa)",c:"var(--plan)",v:comp},{n:"CMV ficha técnica",c:"var(--accent)",v:cons}]})}</div>
     ${legend([["Compras de mercadoria (fluxo de caixa 4.02)","var(--plan)"],["Consumo por ficha técnica (iFood + Anota Aí)","var(--accent)"]])}
@@ -483,17 +508,42 @@ V.balanco = () => {
 };
 V.caixa = () => {
   if (!LIVE.snap) return snapVazio("Fluxo de caixa");
-  const D=LIVE.snap;
-  const F=D.fluxo, show=M.map((_,i)=>closed[i]||F[1].r[i]);
-  const sf=line(F,"Saldo Final");
-  return head("Fluxo de caixa", "Previsto × realizado por grupo do plano de contas, com o saldo final de cada mês.") +
-  `<section class="panel"><h2>Saldo final de caixa <small>previsto × realizado</small></h2>
-   <div class="chart">${chart({labels:M,bars:[{n:"Previsto",c:"var(--plan)",v:sf.p.map((v,i)=>show[i]?v:null)},{n:"Realizado",c:"var(--accent)",v:sf.r.map((v,i)=>show[i]?v:null)}]})}</div>
-   ${legend([["Previsto","var(--plan)"],["Realizado","var(--accent)"]])}</section>
-  <section class="panel"><div class="tw"><table><thead><tr><th>Grupo</th>${M.map((m,i)=>show[i]?`<th>${m} real</th>`:"").join("")}</tr></thead><tbody>
-   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${x.r.map((v,i)=>show[i]?`<td class="${v<0?"neg":""}">${brlK(v)}</td>`:"").join("")}</tr>`}).join("")}
+  const F=LIVE.snap.fluxo, L=l=>F.find(x=>x.l.startsWith(l))||{r:zeros(),p:zeros()};
+  const rec=L("Total de Recebimentos").r, pag=L("Total de Pagamentos").r, sf=L("Saldo Final").r, si=L("Saldo do Mês Anterior").r;
+  const mv=M.map((_,k)=>!!(rec[k]||pag[k])), ks=M.map((_,k)=>k).filter(k=>mv[k]);
+  if(!ks.length) return head("Fluxo de caixa","Entradas, saídas e saldo de caixa.") + `<div class="empty">Sem movimento de caixa importado.</div>`;
+  const ult=ks[ks.length-1], k0=ks[0];
+  const totR=sum(ks.map(k=>rec[k])), totP=sum(ks.map(k=>pag[k])), ger=totR+totP;
+  const minK=ks.reduce((m,k)=>sf[k]<sf[m]?k:m,ks[0]);
+  const diaPag=-totP/ks.length/30, folego=diaPag>0?sf[ult]/diaPag:null;
+  const grupos=F.filter(x=>/^[45]\.\d+ /.test(x.l)).map(x=>({n:x.l.replace(/^[\d.]+ /,""),v:sum(ks.map(k=>x.r[k]))})).filter(g=>g.v<0).sort((a,b)=>a.v-b.v);
+  const gerM=ks.map(k=>rec[k]+pag[k]);
+  const kpi=(lab,val,sub,k)=>`<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${k?`<span class="pill p-${k}">${k==="fav"?"ok":k==="cri"?"crítico":"atenção"}</span> `:""}${sub}</span></div>`;
+  // cascata: saldo inicial -> entradas -> cada grupo de saída -> saldo final
+  const steps=[{n:"Saldo inicial",v:si[k0],t:"tot"},{n:"Entradas",v:totR,t:"up"},...grupos.map(g=>({n:g.n,v:g.v,t:"dn"})),{n:"Saldo final",v:sf[ult],t:"tot"}];
+  let run=0; const bars=steps.map(st=>{ if(st.t==="tot"){ const o={...st,a:0,b:st.v}; run=st.v; return o; } const o={...st,a:run,b:run+st.v}; run+=st.v; return o; });
+  const W=720,rh=24,H=bars.length*rh+16,Lx=230,Rx=96,iw=W-Lx-Rx, mx=Math.max(...bars.map(x=>Math.max(x.a,x.b))), mn=Math.min(0,...bars.map(x=>Math.min(x.a,x.b)));
+  const X=v=>Lx+(v-mn)/(mx-mn||1)*iw;
+  const casc=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascata do caixa">${bars.map((x,i)=>{ const y=8+i*rh, x1=X(Math.min(x.a,x.b)), w=Math.max(1.5,Math.abs(X(x.b)-X(x.a)));
+    const c=x.t==="tot"?"var(--accent)":x.t==="up"?"var(--good)":"var(--bad)";
+    return `<text x="${Lx-10}" y="${y+15}" text-anchor="end" style="font-family:var(--f-body)">${esc(x.n)}</text><rect x="${x1}" y="${y+3}" width="${w}" height="${rh-8}" rx="2" fill="${c}" ${x.t==="dn"?'opacity=".8"':""}><title>${esc(x.n)}: ${brl(x.v)}</title></rect>${i<bars.length-1?`<line x1="${X(x.b)}" x2="${X(x.b)}" y1="${y+rh-5}" y2="${y+rh+3}" stroke="var(--muted)" stroke-dasharray="2 2"/>`:""}<text x="${W-4}" y="${y+15}" text-anchor="end" class="${x.v<0?"neg":""}">${x.t==="dn"?"−":x.t==="up"?"+":""}${brlK(Math.abs(x.v)).replace("−","")}</text>`; }).join("")}<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${H-4}" stroke="var(--line)"/></svg>`;
+  return head("Fluxo de caixa", `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()} de ${ANO}.`) +
+  `${ult<lastClosed?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ult].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
+  <section class="grid g4">
+    ${kpi(`Saldo em ${MF[ult].toLowerCase()}`, brlK(sf[ult]), folego!=null?`cobre ${nf0.format(folego)} dias de pagamentos`:"", folego==null?null:folego>=15?"fav":folego>=7?"ate":"cri")}
+    ${kpi("Geração de caixa no período", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}`, ger>=0?"fav":"cri")}
+    ${kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
+    ${kpi("Maior saída", grupos[0]?esc(grupos[0].n):"—", grupos[0]?`${brlK(-grupos[0].v)} · ${pc(grupos[0].v/totP,0)} das saídas`:"", null)}
+  </section>
+  <section class="panel"><h2>Entradas, saídas e saldo <small>por mês</small></h2>
+    <div class="chart">${chart({labels:M,bars:[{n:"Entradas",c:"var(--good)",v:M.map((_,k)=>mv[k]?rec[k]:null)},{n:"Saídas",c:"var(--bad)",v:M.map((_,k)=>mv[k]?pag[k]:null)}],lines:[{n:"Geração do mês",c:"var(--warn)",v:M.map((_,k)=>mv[k]?rec[k]+pag[k]:null)},{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div>
+    ${legend([["Entradas","var(--good)"],["Saídas","var(--bad)"],["Geração do mês (entradas − saídas)","var(--warn)"],["Saldo final","var(--accent)"]])}</section>
+  <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()}: do saldo inicial ao saldo final</small></h2>
+    <div class="chart">${casc}</div></section>
+  <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">valores realizados por mês</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${ks.map(k=>`<th>${M[k]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);const tot=/^Saldo/.test(x.l)?null:sum(ks.map(k=>x.r[k]));return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${ks.map(k=>`<td class="${x.r[k]<0?"neg":""}">${brlK(x.r[k])}</td>`).join("")}<td class="${tot<0?"neg":""}">${tot==null?"":brlK(tot)}</td></tr>`}).join("")}
    </tbody></table></div>
-   <p class="src">Fonte: <code>Entrada - Fluxo de Caixa</code> (relatório do sistema financeiro). Previsto disponível na mesma aba.</p></section>`;
+   <p class="src">Fonte: <code>Entrada - Fluxo de Caixa</code> (relatório do sistema financeiro).</p></details>`;
 };
 
 /* ---------- Dados compartilhados (db) ---------- */
@@ -573,10 +623,10 @@ function navVis(){
   const be=document.getElementById("brandEmp"); if(be) be.textContent = ok ? CFG.empresa.nome : "Gestão de Negócios";
   const bs=document.getElementById("brandSub"); if(bs) bs.textContent = ok ? "Gestão de Negócios" : (LIVE.cfgLoaded?"Cadastre a empresa":"Carregando…");
   const nc=document.getElementById("navCanais"); if(nc) nc.hidden = ok && !CANAIS.length;
-  const ns=document.getElementById("navSnap"); if(ns) ns.hidden = !LIVE.snap;
+  document.querySelectorAll(".snapnav").forEach(a=>a.hidden = !LIVE.snap);
   const na=document.getElementById("navAdmin"); if(na) na.hidden = LIVE.isAdmin===false;
   document.querySelectorAll(".nav a").forEach(a=>{ const r=(a.getAttribute("href")||"").slice(1); if (r && r!=="config" && !permitido(r)) a.hidden=true; });
-  document.querySelectorAll(".navgrp").forEach(g=>{ const vis=[...g.querySelectorAll("a")].some(a=>!a.hidden); if(g.id!=="navSnap") g.hidden=!vis; });
+  document.querySelectorAll(".navgrp").forEach(g=>{ const vis=[...g.querySelectorAll("a")].some(a=>!a.hidden); g.hidden=!vis; });
   const uf=document.getElementById("userBox"); if(uf && window.GNS && GNS.user){ uf.hidden=false; uf.innerHTML=`<b>${esc(GNS.user.email)}</b><span>${esc(GNS.adminPlataforma?"Administrador da plataforma":(GNS.PAPEIS[GNS.papel]||""))}</span><div class="actions"><a class="linkbtn" href="${location.pathname}">Trocar empresa</a>${GNS.adminPlataforma?`<a class="linkbtn" href="admin.html">Console</a>`:""}<button class="linkbtn" id="btnSair">Sair</button></div>`; const bs=document.getElementById("btnSair"); if(bs) bs.onclick=()=>GNS.sair(); }
   document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("off", !ok));
 }
@@ -586,7 +636,7 @@ function subPlanContas(ano){
 }
 let _mt=null, lastLocalWrite=0;
 function onModel(){ clearTimeout(_mt); _mt=setTimeout(()=>{ if(!(CFG&&CFG.empresa&&CFG.estrutura)) return; refreshModel(); const r=curRoute();
-  if (["painel","dre","balanco","canais","acompanhamento","orcamento","realizacao","arquitetura","acoes","config","relatorio"].includes(r)){
+  if (["painel","dre","balanco","canais","acompanhamento","orcamento","realizacao","acoes","config","relatorio"].includes(r)){
     const ae=document.activeElement; const typing = Date.now()-lastLocalWrite>1500 && ae && ae.closest && ae.closest("#main") && /INPUT|TEXTAREA/.test(ae.tagName);
     if (editingCell || typing || (r==="realizacao" && (IMP.lines.length||IMP.files.length)) ) { if (r==="realizacao"){ const h=document.getElementById("impHist"); if(h) {} } return; }
     rerenderKeep();
@@ -620,11 +670,12 @@ function pendForm(p){
     <label>Status<select id="pfStatus">${Object.entries(ST).map(([k,[t]])=>`<option value="${k}" ${(p.status||"aberta")===k?"selected":""}>${t}</option>`).join("")}</select></label>
   </div><div class="actions"><button class="btn pri" type="submit">${p.id?"Salvar alterações":"Adicionar pendência"}</button><button class="btn" type="button" id="pfCancel">Cancelar</button></div></form>`;
 }
-V.pendencias = () => head("Pendências", "Inconsistências e ajustes que precisam ser resolvidos antes de confiar no acumulado do ano. Compartilhado com a equipe: o que você muda aqui todos veem.",
-  `<div class="ctl"><button class="btn pri" id="novaPend" ${readOnly()?"hidden":""}>Nova pendência</button></div>`) +
+V.pendencias = () => head(`Pendências e fechamento — ${ANO}`, "Inconsistências a resolver antes de confiar no acumulado do ano e o status do fechamento de cada mês. Compartilhado com a equipe.",
+  `<div class="ctl">${anoSel()}<button class="btn pri" id="novaPend" ${readOnly()?"hidden":""}>Nova pendência</button></div>`) +
   `<div id="pendFormBox"></div>
    <div class="actions" style="justify-content:space-between"><div class="chips" role="group" aria-label="Filtro">${[["ativas","Em aberto"],["resolvida","Resolvidas"],["todas","Todas"]].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${ui.pendFiltro===k}">${t}</button>`).join("")}</div><span id="liveStatus" class="status" role="status"></span></div>
-   <section class="pend" id="pendList"><div class="empty">Carregando pendências compartilhadas…</div></section>`;
+   <section class="pend" id="pendList"><div class="empty">Carregando pendências compartilhadas…</div></section>
+   ${arqBody()}`;
 function renderPendList(){
   const box=document.getElementById("pendList"); if(!box) return;
   if(LIVE.pend==null){ box.innerHTML = LIVE.err? `<div class="empty">${liveBanner()}</div>` : `<div class="empty">Carregando pendências compartilhadas…</div>`; return; }
@@ -717,7 +768,7 @@ function painelLive(){
   return `<div class="actions" style="gap:14px"><a href="#pendencias" class="chip">${pa.length} pendências abertas</a><a href="#relatorio" class="chip">${aa.length} ações em andamento</a>${late?`<span class="pill p-cri">${late} com prazo vencido</span>`:""}</div>`;
 }
 
-V.arquitetura = () => {
+function arqBody(){
   const {R, imp, closed:cl} = realYear(ANO);
   const nl=M.map((_,i)=>(LIVE.lanc||[]).filter(l=>+l.ano===ANO&&+l.mes===i+1).length);
   const H=LIVE.hist[ANO]&&LIVE.hist[ANO].real;
@@ -730,8 +781,7 @@ V.arquitetura = () => {
   ];
   const node=(c,b,s)=>`<div class="node ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
   const E=CFG.estrutura;
-  return head(`Arquitetura & fechamento — ${ANO}`, "Como os dados desta empresa fluem: fontes do mês, motor de cálculo e leituras para decisão.", `<div class="ctl">${anoSel()}</div>`) +
-  `<section class="panel"><h2>Fluxo de dados</h2><div class="flow">
+  return `<section class="panel"><h2>Fluxo de dados <small>fontes do mês, motor de cálculo e leituras para decisão</small></h2><div class="flow">
     <div class="stage"><h3>1 · Entradas do mês</h3>
       ${CANAIS.map(c=>node("in",c.nome,"Relatório de faturamento → "+contaNome(c.receita))).join("")}
       ${E.conectores&&E.conectores.contaAzul?node("in","Conta Azul","CSV do fluxo de caixa → contas pelo código / categoria"):""}
@@ -757,7 +807,7 @@ V.arquitetura = () => {
     </tbody></table></div>
     <div class="legend"><span><span class="dot ok"></span> com dados</span><span><span class="dot part"></span> mês com realizado sem esta fonte</span><span><span class="dot no"></span> sem dados</span></div>
   </section>`;
-};
+}
 
 /* ================= Estrutura da empresa (vem da base de cada empresa) e motor de cálculo ================= */
 const PAPEIS = [["receita","Receita"],["imposto","Impostos sobre vendas"],["cmv","Custo da mercadoria / serviço"],["fixa","Despesa operacional"],["financeira","Despesa financeira"]];
@@ -1172,7 +1222,7 @@ function bindConfig(){
 }
 
 /* ---------- usuários e acessos (Supabase) ---------- */
-const MODULOS_NOMES = [["relatorio","Painel de gestão"],["dre","DRE"],["balanco","Balanço"],["canais","Canais de venda"],["orcamento","Planejamento"],["realizacao","Realização"],["produtos","Cardápio & preços"],["cmv","Insumos & CMV"],["caixa","Fluxo de caixa"],["pendencias","Pendências"],["arquitetura","Arquitetura & fechamento"]];
+const MODULOS_NOMES = [["relatorio","Painel de gestão"],["dre","DRE"],["balanco","Balanço"],["canais","Canais de venda"],["orcamento","Planejamento"],["realizacao","Realização"],["produtos","Cardápio & preços"],["cmv","CMV"],["caixa","Fluxo de caixa"],["pendencias","Pendências e fechamento"]];
 const ACESSO = {membros:null, convites:null};
 function acessosHTML(ro){
   if (!window.GNS) return "";
@@ -1635,7 +1685,7 @@ const SAIPOS = (() => {
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
 const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="config" || r==="inicio";
-const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento"||h==="acoes") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
+const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento"||h==="acoes") h="relatorio"; if (h==="arquitetura") h="pendencias"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
 function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
 function refreshModel(){
   const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
@@ -1679,6 +1729,7 @@ function render(){
   if(r==="realizacao") bindRealizacao();
   if(r==="config") bindConfig();
   if(r==="relatorio") bindRelatorio();
+  const sp=document.getElementById("simPct"); if(sp) sp.oninput=()=>{ const p=+sp.value/100, g=p*+sp.dataset.big*+sp.dataset.dm; document.getElementById("simPctV").textContent=sp.value+"%"; document.getElementById("simGanho").textContent=brlK(g); document.getElementById("simAno").textContent=brlK(g*12); };
   if(bm){ bm.onclick=()=>{store.set("dreMode","mes");render();}; ba.onclick=()=>{store.set("dreMode","ano");render();}; document.getElementById("mOrc").onclick=()=>{store.set("dreMode","orc");render();}; }
   [["pAmar","amar",100],["pVerm","verm",100],["pMin","min",1],["pMc","mc",100],["pMo","mo",100]].forEach(([id,k,div])=>{
     const el=document.getElementById(id); if(!el) return;
