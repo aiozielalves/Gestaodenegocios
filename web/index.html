@@ -331,6 +331,8 @@ function chart({labels, bars=[], lines=[], h=230, fmt=brlK, active=-1}){
 }
 const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
 const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
+const perGet=(key,ks)=>{ const p=store.get("per."+key,{}); const m=p.m||"ano"; let k=p.k; if(!ks.includes(k)) k=ks.includes(mes)?mes:ks[ks.length-1]; return {m,k}; };
+const perSel=(key,ks,P,opts)=>`<div class="ctl"><div class="seg" role="group" aria-label="Período">${opts.map(([v,n])=>`<button data-perm="${key}|${v}" aria-pressed="${P.m===v}">${n}</button>`).join("")}</div>${P.m==="mes"?`<label for="perK_${key}">Mês</label><select id="perK_${key}" data-perk="${key}">${ks.map(k=>`<option value="${k}" ${k===P.k?"selected":""}>${MF[k]}</option>`).join("")}</select>`:""}</div>`;
 const mesSel = () => `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]?"":"disabled"}>${MF[i]}${closed[i]?"":" (não fechado)"}</option>`).join("")}</select></div>`;
 const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div>${ctl}</header>`;
 const nulls = v => v.map((x,i)=>closed[i]?x:null);
@@ -513,11 +515,13 @@ V.caixa = () => {
   const rec=L("Total de Recebimentos").r, pag=L("Total de Pagamentos").r, sf=L("Saldo Final").r, si=L("Saldo do Mês Anterior").r;
   const mv=M.map((_,k)=>!!(rec[k]||pag[k])), ks=M.map((_,k)=>k).filter(k=>mv[k]);
   if(!ks.length) return head("Fluxo de caixa","Entradas, saídas e saldo de caixa.") + `<div class="empty">Sem movimento de caixa importado.</div>`;
-  const ult=ks[ks.length-1], k0=ks[0];
-  const totR=sum(ks.map(k=>rec[k])), totP=sum(ks.map(k=>pag[k])), ger=totR+totP;
+  const P=perGet("caixa",ks), isM=P.m==="mes", K=isM?[P.k]:ks, nomeP=isM?`${MF[P.k].toLowerCase()} de ${ANO}`:`${MF[ks[0]].toLowerCase()} a ${MF[ks[ks.length-1]].toLowerCase()} de ${ANO}`;
+  const ult=K[K.length-1], k0=K[0], ultD=ks[ks.length-1];
+  const totR=sum(K.map(k=>rec[k])), totP=sum(K.map(k=>pag[k])), ger=totR+totP;
   const minK=ks.reduce((m,k)=>sf[k]<sf[m]?k:m,ks[0]);
-  const diaPag=-totP/ks.length/30, folego=diaPag>0?sf[ult]/diaPag:null;
-  const grupos=F.filter(x=>/^[45]\.\d+ /.test(x.l)).map(x=>({n:x.l.replace(/^[\d.]+ /,""),v:sum(ks.map(k=>x.r[k]))})).filter(g=>g.v<0).sort((a,b)=>a.v-b.v);
+  const diaPag=-totP/K.length/30, folego=diaPag>0?sf[ult]/diaPag:null;
+  const medR=sum(ks.map(k=>rec[k]))/ks.length, medG=sum(ks.map(k=>rec[k]+pag[k]))/ks.length;
+  const grupos=F.filter(x=>/^[45]\.\d+ /.test(x.l)).map(x=>({n:x.l.replace(/^[\d.]+ /,""),v:sum(K.map(k=>x.r[k]))})).filter(g=>g.v<0).sort((a,b)=>a.v-b.v);
   const gerM=ks.map(k=>rec[k]+pag[k]);
   const kpi=(lab,val,sub,k)=>`<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${k?`<span class="pill p-${k}">${k==="fav"?"ok":k==="cri"?"crítico":"atenção"}</span> `:""}${sub}</span></div>`;
   // cascata: saldo inicial -> entradas -> cada grupo de saída -> saldo final
@@ -528,22 +532,23 @@ V.caixa = () => {
   const casc=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascata do caixa">${bars.map((x,i)=>{ const y=8+i*rh, x1=X(Math.min(x.a,x.b)), w=Math.max(1.5,Math.abs(X(x.b)-X(x.a)));
     const c=x.t==="tot"?"var(--accent)":x.t==="up"?"var(--good)":"var(--bad)";
     return `<text x="${Lx-10}" y="${y+15}" text-anchor="end" style="font-family:var(--f-body)">${esc(x.n)}</text><rect x="${x1}" y="${y+3}" width="${w}" height="${rh-8}" rx="2" fill="${c}" ${x.t==="dn"?'opacity=".8"':""}><title>${esc(x.n)}: ${brl(x.v)}</title></rect>${i<bars.length-1?`<line x1="${X(x.b)}" x2="${X(x.b)}" y1="${y+rh-5}" y2="${y+rh+3}" stroke="var(--muted)" stroke-dasharray="2 2"/>`:""}<text x="${W-4}" y="${y+15}" text-anchor="end" class="${x.v<0?"neg":""}">${x.t==="dn"?"−":x.t==="up"?"+":""}${brlK(Math.abs(x.v)).replace("−","")}</text>`; }).join("")}<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${H-4}" stroke="var(--line)"/></svg>`;
-  return head("Fluxo de caixa", `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()} de ${ANO}.`) +
-  `${ult<Math.max(lastClosed,(ANO<new Date().getFullYear()?11:new Date().getMonth()-1))?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ult].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
+  return head(`Fluxo de caixa — ${isM?MF[P.k]+" "+ANO:"ano "+ANO}`, `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${nomeP}.`, perSel("caixa",ks,P,[["mes","Mês"],["ano","Ano"]])) +
+  `${ultD<Math.max(lastClosed,(ANO<new Date().getFullYear()?11:new Date().getMonth()-1))?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ultD].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
   <section class="grid g4">
     ${kpi(`Saldo em ${MF[ult].toLowerCase()}`, brlK(sf[ult]), folego!=null?`cobre ${nf0.format(folego)} dias de pagamentos`:"", folego==null?null:folego>=15?"fav":folego>=7?"ate":"cri")}
-    ${kpi("Geração de caixa no período", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}`, ger>=0?"fav":"cri")}
-    ${kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
+    ${kpi(isM?"Geração de caixa no mês":"Geração de caixa no ano", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}${isM?` · média do ano ${brlK(medG)}`:""}`, ger>=0?"fav":"cri")}
+    ${isM?kpi("Entradas do mês", brlK(totR), `<span class="${totR>=medR?"pos":"neg"}">${totR>=medR?"+":""}${pc(medR?(totR-medR)/medR:0,0)}</span> vs média mensal do ano (${brlK(medR)})`, totR>=medR*0.95?"fav":totR>=medR*0.85?"ate":"cri")
+         :kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
     ${kpi("Maior saída", grupos[0]?brlK(-grupos[0].v):"—", grupos[0]?`${esc(grupos[0].n)} · ${pc(grupos[0].v/totP,0)} das saídas`:"", null)}
   </section>
   <section class="grid g2">
-    <div class="panel"><h2>Saldo de caixa no fim do mês</h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div></div>
-    <div class="panel"><h2>Geração de caixa do mês <small>entradas − saídas</small></h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Gerou caixa",c:"var(--good)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]>=0?gerM[ks.indexOf(k)]:null)},{n:"Consumiu caixa",c:"var(--bad)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]<0?gerM[ks.indexOf(k)]:null)}]})}</div>${legend([["Gerou caixa","var(--good)"],["Consumiu caixa","var(--bad)"]])}</div>
+    <div class="panel"><h2>Saldo de caixa no fim do mês</h2><div class="chart">${chart({labels:M,h:210,active:isM?P.k:-1,bars:[{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div></div>
+    <div class="panel"><h2>Geração de caixa do mês <small>entradas − saídas</small></h2><div class="chart">${chart({labels:M,h:210,active:isM?P.k:-1,bars:[{n:"Gerou caixa",c:"var(--good)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]>=0?gerM[ks.indexOf(k)]:null)},{n:"Consumiu caixa",c:"var(--bad)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]<0?gerM[ks.indexOf(k)]:null)}]})}</div>${legend([["Gerou caixa","var(--good)"],["Consumiu caixa","var(--bad)"]])}</div>
   </section>
-  <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()}: do saldo inicial ao saldo final</small></h2>
+  <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${nomeP}: do saldo inicial ao saldo final</small></h2>
     <div class="chart">${casc}</div></section>
-  <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">valores realizados por mês</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${ks.map(k=>`<th>${M[k]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
-   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);const tot=/^Saldo/.test(x.l)?null:sum(ks.map(k=>x.r[k]));return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${ks.map(k=>`<td class="${x.r[k]<0?"neg":""}">${brlK(x.r[k])}</td>`).join("")}<td class="${tot<0?"neg":""}">${tot==null?"":brlK(tot)}</td></tr>`}).join("")}
+  <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">${isM?`${MF[P.k].toLowerCase()} e acumulado do ano até o mês`:"valores realizados por mês"}</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${(isM?[P.k]:ks).map(k=>`<th>${M[k]}</th>`).join("")}<th>${isM?"Acumulado":"Total"}</th></tr></thead><tbody>
+   ${F.map(x=>{const t=/^(Total|Saldo)/.test(x.l);const s=/^\d\. /.test(x.l);const KT=isM?ks.filter(k=>k<=P.k):ks;const tot=/^Saldo/.test(x.l)?null:sum(KT.map(k=>x.r[k]));return `<tr class="${t?"tot":s?"sub":""}"><td>${esc(x.l)}</td>${(isM?[P.k]:ks).map(k=>`<td class="${x.r[k]<0?"neg":""}">${brlK(x.r[k])}</td>`).join("")}<td class="${tot<0?"neg":""}">${tot==null?"":brlK(tot)}</td></tr>`}).join("")}
    </tbody></table></div>
    <p class="src">Fonte: <code>Entrada - Fluxo de Caixa</code> (relatório do sistema financeiro).</p></details>`;
 };
@@ -1632,19 +1637,25 @@ function comercialDados(cat){
   const sel=cats.includes(cat)?cat:cats[0];
   const tot=M.map((_,k)=>rows.reduce((s,r)=>s+(r.q[k]||0),0));
   const meses=M.map((_,k)=>k).filter(k=>tot[k]>0);
-  const ult3=meses.slice(-3), ant3=meses.slice(-6,-3), ult=meses[meses.length-1];
-  // peso do iFood nas vendas (receita do mês selecionado, ou do último mês fechado)
-  const km=closed[mes]?mes:lastClosed; let wIf=0, ifNome="iFood", propNome="canal próprio";
-  if (D.canais && D.canais.length && km>=0){ const rs=D.canais.map(c=>({n:c.ch.nome, r:line(c.linhas,"RECEITA BRUTA").v[km]})); const t=rs.reduce((s,x)=>s+x.r,0); const fi=rs.find(x=>/ifood/i.test(x.n)); if(fi&&t){ wIf=fi.r/t; ifNome=fi.n; } const pr=rs.filter(x=>x!==fi).map(x=>x.n); if(pr.length) propNome=pr.join(" / "); }
+  const ult=meses[meses.length-1], P=perGet("comercial",meses), L3=ks=>ks.map(k=>M[k]).join(", ");
+  let base, A, B, txt;
+  if(P.m==="mes"){ base=[P.k]; A=meses.filter(k=>k<P.k).slice(-3); B=base; txt=A.length?`vendas de ${MF[P.k].toLowerCase()} contra a média de ${L3(A)}`:`vendas de ${MF[P.k].toLowerCase()} (sem meses anteriores para comparar)`; }
+  else if(P.m==="3m"){ base=meses.slice(-3); A=meses.slice(-6,-3); B=base; txt=`média de ${L3(base)} contra os 3 meses anteriores`; }
+  else { base=meses; A=meses.length>=4?meses.slice(0,3):[]; B=meses.slice(-3); txt=`média mensal de ${meses.length} meses com vendas em ${ANO}${A.length?`; tendência: ${L3(B)} contra ${L3(A)}`:""}`; }
+  // peso do iFood nas vendas: receita dos meses do período (fechados) ou do último mês fechado
+  let kms=base.filter(k=>closed[k]); if(!kms.length&&lastClosed>=0) kms=[lastClosed]; const km=kms[kms.length-1];
+  const kmTxt=kms.length===1?MF[kms[0]].toLowerCase():`${MF[kms[0]].toLowerCase()} a ${MF[kms[kms.length-1]].toLowerCase()}`;
+  let wIf=0, ifNome="iFood", propNome="canal próprio";
+  if (D.canais && D.canais.length && kms.length){ const rs=D.canais.map(c=>({n:c.ch.nome, r:kms.reduce((t,k)=>t+line(c.linhas,"RECEITA BRUTA").v[k],0)})); const t=rs.reduce((s,x)=>s+x.r,0); const fi=rs.find(x=>/ifood/i.test(x.n)); if(fi&&t){ wIf=fi.r/t; ifNome=fi.n; } const pr=rs.filter(x=>x!==fi).map(x=>x.n); if(pr.length) propNome=pr.join(" / "); }
   const avg=(r,ks)=>ks.length?ks.reduce((s,k)=>s+(r.q[k]||0),0)/ks.length:0;
   const itens=rows.filter(r=>r.cat===sel && port[r.p]).map(r=>{ const p=port[r.p], c=p.c||r.c;
     const mcP=p.v-c, mcI=p.rec?p.rec-c:null, mcW=wIf*(mcI??mcP)+(1-wIf)*mcP;
-    const q=avg(r,ult3), qa=avg(r,ant3);
-    return {p:r.p, q, qa, tr:qa?(q-qa)/qa:null, serie:meses.map(k=>r.q[k]||0), c, v:p.v, ifr:p.ifr, rec:p.rec, sug:p.sug, def:p.def, mcP, mcI, mcW, cmv:p.v?c/p.v:null, mcTot:q*mcW}; }).filter(x=>x.q>0||x.qa>0);
+    const q=avg(r,base), tA=avg(r,A), tB=avg(r,B), qTot=base.reduce((t,k)=>t+(r.q[k]||0),0);
+    return {p:r.p, q, tA, tB, qTot, tr:tA?(tB-tA)/tA:null, serie:meses.map(k=>r.q[k]||0), c, v:p.v, ifr:p.ifr, rec:p.rec, sug:p.sug, def:p.def, mcP, mcI, mcW, cmv:p.v?c/p.v:null, mcTot:q*mcW}; }).filter(x=>x.q>0||x.tA>0);
   const N=itens.length, qT=itens.reduce((s,x)=>s+x.q,0), popLim=qT?0.7*qT/N:0;
   const mcLim=qT?itens.reduce((s,x)=>s+x.q*x.mcW,0)/qT:0;
   for(const x of itens){ const pop=x.q>=popLim, mc=x.mcW>=mcLim; x.k=pop&&mc?"est":pop?"bur":mc?"que":"cao"; }
-  return {cats, sel, itens, meses, ult3, ant3, ult, wIf, ifNome, propNome, popLim, mcLim, qT, km};
+  return {cats, sel, itens, meses, base, A, B, txt, P, ult, wIf, ifNome, propNome, popLim, mcLim, qT, km, kmTxt, fat:P.m==="ano"?base.length:1};
 }
 function comSugestoes(X){
   const S=[];
@@ -1653,7 +1664,7 @@ function comSugestoes(X){
     if(x.k==="bur" && x.cmv>0.33) S.push({k:"ate", imp:0.08*x.c*x.q, t:`Baixar o custo de ${x.p} (CMV ${pc(x.cmv)} no balcão).`, d:`Vende ${nf0.format(x.q)} por mês: 8% a menos no custo da ficha somam isto por mês.`});
     if(x.k==="que" && x.mcP>X.mcLim) S.push({k:"fav", imp:0.15*x.q*x.mcP, t:`Divulgar ${x.p} no ${X.propNome}.`, d:`Deixa R$ ${nf2.format(x.mcP)} por unidade no canal próprio; vender 15% a mais rende isto por mês.`});
     if(x.k==="cao" && x.tr!=null && x.tr<-0.1) S.push({k:"ate", imp:0, t:`Repensar ${x.p}: vendas caíram ${pc(-x.tr,0)} e a margem é baixa.`, d:`Candidato a sair do cardápio ou virar combo.`});
-    if(x.k==="est" && x.tr!=null && x.tr<-0.1) S.push({k:"ate", imp:(x.qa-x.q)*x.mcW, t:`Investigar a queda de ${x.p} (${pc(x.tr,0)}).`, d:`É uma estrela: recuperar o volume anterior devolve esta margem por mês.`});
+    if(x.k==="est" && x.tr!=null && x.tr<-0.1) S.push({k:"ate", imp:(x.tA-x.tB)*x.mcW, t:`Investigar a queda de ${x.p} (${pc(x.tr,0)}).`, d:`É uma estrela: recuperar o volume anterior devolve esta margem por mês.`});
   }
   S.sort((a,b)=>b.imp-a.imp); const n={}; return S.filter(s=>{ const t=s.ty||s.t.split(" ")[0]; n[t]=(n[t]||0)+1; return n[t]<=4; });
 }
@@ -1680,22 +1691,22 @@ V.comercial = () => {
   const X=comercialDados(store.get("comCat","Pizzas")); if(!X||!X.itens.length) return head("Painel comercial","") + `<div class="empty">Sem vendas por produto importadas.</div>`;
   const SG=comSugestoes(X), it=X.itens;
   const cnt=k=>it.filter(x=>x.k===k).length;
-  const qUlt=it.reduce((s,x)=>s+(x.serie[x.serie.length-1]||0),0), qAnt=it.reduce((s,x)=>s+x.qa,0), qMed=X.qT;
+  const qUlt=it.reduce((s,x)=>s+(x.serie[x.serie.length-1]||0),0), qAnt=it.reduce((s,x)=>s+x.tA,0), qB=it.reduce((s,x)=>s+x.tB,0), qMed=X.qT, qTotal=it.reduce((s,x)=>s+x.qTot,0);
   const mcP=X.qT?it.reduce((s,x)=>s+x.q*x.mcP,0)/X.qT:0, comI=it.filter(x=>x.mcI!=null), qI=comI.reduce((s,x)=>s+x.q,0), mcI=qI?comI.reduce((s,x)=>s+x.q*x.mcI,0)/qI:null;
   const abaixo=it.filter(x=>x.def<0);
   const kpi=(lab,val,sub,k)=>`<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${k?`<span class="pill p-${k}">${k==="fav"?"ok":k==="cri"?"crítico":"atenção"}</span> `:""}${sub}</span></div>`;
-  const tr=qAnt?(qMed-qAnt)/qAnt:null, mesesTxt=X.ult3.map(k=>M[k]).join(", ");
-  const movers=it.filter(x=>x.tr!=null&&x.qa>=X.popLim*0.3).sort((a,b)=>b.tr-a.tr);
-  return head(`Painel comercial — ${X.sel}`, `Portfólio por canal: o que vende, o que dá margem e o que fazer. Base: média de ${mesesTxt} contra os 3 meses anteriores.`, `<div class="ctl"><label for="comCat">Categoria</label><select id="comCat">${X.cats.map(c=>`<option ${c===X.sel?"selected":""}>${esc(c)}</option>`).join("")}</select></div>`) +
+  const tr=qAnt?(qB-qAnt)/qAnt:null, pm=X.P.m, perNome=pm==="mes"?`${MF[X.P.k]} ${ANO}`:pm==="3m"?"últimos 3 meses":`ano ${ANO}`;
+  const movers=it.filter(x=>x.tr!=null&&x.tA>=X.popLim*0.3).sort((a,b)=>b.tr-a.tr);
+  return head(`Painel comercial — ${X.sel} · ${perNome}`, `Portfólio por canal: o que vende, o que dá margem e o que fazer. Base: ${X.txt}.`, `<div class="ctl">${perSel("comercial",X.meses,X.P,[["mes","Mês"],["3m","Últimos 3 meses"],["ano","Ano"]])}<label for="comCat">Categoria</label><select id="comCat">${X.cats.map(c=>`<option ${c===X.sel?"selected":""}>${esc(c)}</option>`).join("")}</select></div>`) +
   `<section class="grid g4">
-    ${kpi("Vendas por mês", `${nf0.format(qMed)} un`, tr!=null?`<span class="${tr>=0?"pos":"neg"}">${tr>=0?"+":""}${pc(tr)}</span> vs 3 meses anteriores · ${it.length} itens`:"", tr==null?null:tr>=-0.03?"fav":tr>=-0.1?"ate":"cri")}
+    ${kpi(pm==="mes"?"Vendas no mês":pm==="ano"?"Vendas no ano":"Vendas por mês", `${nf0.format(pm==="ano"?qTotal:qMed)} un`, (pm==="ano"?`média ${nf0.format(qMed)} un/mês · `:"")+(tr!=null?`<span class="${tr>=0?"pos":"neg"}">${tr>=0?"+":""}${pc(tr)}</span> ${pm==="mes"?"vs média dos meses anteriores":pm==="ano"?"últimos 3 meses vs 3 primeiros":"vs 3 meses anteriores"} · `:"")+`${it.length} itens`, tr==null?null:tr>=-0.03?"fav":tr>=-0.1?"ate":"cri")}
     ${kpi("Margem por unidade", `R$ ${nf2.format(mcP)}`, mcI!=null?`no ${esc(X.propNome)} · no ${esc(X.ifNome)} R$ ${nf2.format(mcI)} (${pc(mcP?(mcI-mcP)/mcP:0,0)})`:"canal próprio", mcI!=null&&mcI<mcP*0.75?"ate":null)}
     ${kpi("Estrelas do portfólio", `${cnt("est")} de ${it.length}`, `${cnt("bur")} burros de carga · ${cnt("que")} quebra-cabeças · ${cnt("cao")} cães`, cnt("est")>=it.length*0.25?"fav":"ate")}
-    ${kpi(`Preço abaixo no ${esc(X.ifNome)}`, `${abaixo.length} de ${it.length}`, abaixo.length?`perda estimada ${brlK(abaixo.reduce((s,x)=>s-x.def*x.q*X.wIf,0))}/mês`:"todos no preço sugerido", abaixo.length>it.length/2?"cri":abaixo.length?"ate":"fav")}
+    ${kpi(`Preço abaixo no ${esc(X.ifNome)}`, `${abaixo.length} de ${it.length}`, abaixo.length?`perda estimada ${brlK(abaixo.reduce((s,x)=>s-x.def*x.q*X.wIf,0)*X.fat)}${X.fat>1?" no ano":"/mês"}`:"todos no preço sugerido", abaixo.length>it.length/2?"cri":abaixo.length?"ate":"fav")}
   </section>
   <section class="grid gmain">
     <div class="panel"><h2>Matriz do portfólio <small>popularidade × margem por unidade · tamanho = margem total no mês</small></h2><div class="chart matriz">${matriz(X)}</div>
-      <p class="src">Margem por unidade ponderada pelo peso dos canais em ${MF[X.km].toLowerCase()} (${esc(X.ifNome)} ${pc(X.wIf,0)} das vendas): no ${esc(X.ifNome)} usa o valor recebido depois de taxas; no canal próprio, o preço de balcão. Linhas: 70% da popularidade média e margem média ponderada.</p></div>
+      <p class="src">Margem por unidade ponderada pelo peso dos canais em ${X.kmTxt} (${esc(X.ifNome)} ${pc(X.wIf,0)} das vendas): no ${esc(X.ifNome)} usa o valor recebido depois de taxas; no canal próprio, o preço de balcão. Linhas: 70% da popularidade média e margem média ponderada.</p></div>
     <div class="panel"><h2>O que cada quadrante pede</h2><ul class="quads">${Object.entries(QUAD).map(([k,q])=>`<li><span class="dot" style="background:${q.c}"></span><div><b>${q.n}</b> <span class="dim">${cnt(k)} itens · ${q.d}</span><br>${q.a}<br><span class="dim">${it.filter(x=>x.k===k).sort((a,b)=>b.mcTot-a.mcTot).slice(0,4).map(x=>esc(x.p)).join(", ")||"—"}</span></div></li>`).join("")}</ul></div>
   </section>
   <section class="panel"><h2>Sugestões <small>em ordem de impacto estimado no resultado do mês</small></h2>
@@ -1705,11 +1716,11 @@ V.comercial = () => {
     <div class="panel"><h2>Crescendo</h2>${trTable(movers.slice(0,6))}</div>
     <div class="panel"><h2>Caindo</h2>${trTable(movers.slice(-6).reverse().filter(x=>x.tr<0))}</div>
   </section>
-  <details class="panel"><summary><b>Todos os itens de ${esc(X.sel)}</b> <small class="dim">vendas, custo, preço e margem por canal</small></summary><div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Quadrante</th><th>Un/mês</th><th>Tendência</th><th style="text-align:left">Meses</th><th>Custo</th><th>CMV balcão</th><th>Margem própria</th><th>Margem ${esc(X.ifNome)}</th><th>Preço ${esc(X.ifNome)}</th><th>Sugerido</th></tr></thead><tbody>
-    ${it.slice().sort((a,b)=>b.mcTot-a.mcTot).map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left"><span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 16%, transparent)">${QUAD[x.k].n}</span></td><td>${nf0.format(x.q)}</td><td class="${x.tr==null?"dim":x.tr>=0?"pos":"neg"}">${x.tr==null?"—":(x.tr>=0?"+":"")+pc(x.tr,0)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf2.format(x.c)}</td><td class="${x.cmv>0.35?"neg":""}">${pc(x.cmv)}</td><td>${nf2.format(x.mcP)}</td><td class="${x.mcI!=null&&x.mcI<x.mcP*0.7?"neg":""}">${x.mcI!=null?nf2.format(x.mcI):"—"}</td><td>${x.ifr?nf2.format(x.ifr):"—"}</td><td class="dim">${x.sug?nf2.format(x.sug):"—"}</td></tr>`).join("")}
+  <details class="panel"><summary><b>Todos os itens de ${esc(X.sel)}</b> <small class="dim">vendas, custo, preço e margem por canal</small></summary><div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Quadrante</th><th>${pm==="mes"?"Unidades":pm==="ano"?"Un no ano":"Un/mês"}</th><th>Tendência</th><th style="text-align:left">Meses</th><th>Custo</th><th>CMV balcão</th><th>Margem própria</th><th>Margem ${esc(X.ifNome)}</th><th>Preço ${esc(X.ifNome)}</th><th>Sugerido</th></tr></thead><tbody>
+    ${it.slice().sort((a,b)=>b.mcTot-a.mcTot).map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left"><span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 16%, transparent)">${QUAD[x.k].n}</span></td><td>${nf0.format(pm==="ano"?x.qTot:x.q)}</td><td class="${x.tr==null?"dim":x.tr>=0?"pos":"neg"}">${x.tr==null?"—":(x.tr>=0?"+":"")+pc(x.tr,0)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf2.format(x.c)}</td><td class="${x.cmv>0.35?"neg":""}">${pc(x.cmv)}</td><td>${nf2.format(x.mcP)}</td><td class="${x.mcI!=null&&x.mcI<x.mcP*0.7?"neg":""}">${x.mcI!=null?nf2.format(x.mcI):"—"}</td><td>${x.ifr?nf2.format(x.ifr):"—"}</td><td class="dim">${x.sug?nf2.format(x.sug):"—"}</td></tr>`).join("")}
     </tbody></table></div><p class="src">Fontes: quantidades da aba <code>Entrada - Saipos</code>, custos e preços do <code>Portfólio</code> (análise de CMV). Meses sem vendas importadas ficam fora das médias.</p></details>`;
 };
-const trTable = arr => arr.length?`<div class="tw"><table><tbody>${arr.map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf0.format(x.qa)} → ${nf0.format(x.q)}</td><td class="${x.tr>=0?"pos":"neg"}">${x.tr>=0?"+":""}${pc(x.tr,0)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nenhum item.</p>`;
+const trTable = arr => arr.length?`<div class="tw"><table><tbody>${arr.map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf0.format(x.tA)} → ${nf0.format(x.tB)}</td><td class="${x.tr>=0?"pos":"neg"}">${x.tr>=0?"+":""}${pc(x.tr,0)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nenhum item.</p>`;
 function bindComercial(){ const s=document.getElementById("comCat"); if(s) s.onchange=()=>{ store.set("comCat",s.value); render(); }; }
 
 /* Conversor Saipos "Itens vendidos" -> quantidade por produto (porta de saipos.py, validado em out/nov 2026) */
@@ -1807,6 +1818,8 @@ function render(){
   const main=document.getElementById("main");
   main.innerHTML = `<div class="view" style="display:flex;flex-direction:column;gap:18px">${V[r]()}</div>`;
   const ms=document.getElementById("mesSel"); if(ms) ms.onchange=e=>{mes=+e.target.value; mesEscolhido=true; render();};
+  main.querySelectorAll("[data-perm]").forEach(b=>b.onclick=()=>{ const [key,m]=b.dataset.perm.split("|"); const p=store.get("per."+key,{}); p.m=m; store.set("per."+key,p); rerenderKeep(); });
+  main.querySelectorAll("[data-perk]").forEach(s=>s.onchange=()=>{ const key=s.dataset.perk; const p=store.get("per."+key,{}); p.k=+s.value; store.set("per."+key,p); rerenderKeep(); });
   const cs=document.getElementById("catSel"); if(cs) cs.onchange=e=>{store.set("cat",e.target.value); render();};
   const bm=document.getElementById("mMes"), ba=document.getElementById("mAno");
   main.querySelectorAll("[data-prefill]").forEach(a=>a.onclick=e=>{ if(document.getElementById("acaoFormBox")&&!readOnly()){ e.preventDefault(); openAcaoForm({categoria:a.dataset.prefill}); } else ui.prefill=a.dataset.prefill; });
