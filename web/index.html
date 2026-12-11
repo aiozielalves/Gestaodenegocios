@@ -1519,7 +1519,7 @@ function resChart(X){
     s+=`<rect x="${Lm+gw*k+2}" y="${T}" width="${gw-4}" height="${ih}" fill="${sel?"var(--accent-soft)":"transparent"}" opacity=".7"/>`;
     if(llP[k]) s+=`<line x1="${cx-bw/2-4}" x2="${cx+bw/2+4}" y1="${y(llP[k])}" y2="${y(llP[k])}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>`;
     if(on){ const y0=y(0),y1=y(ll[k]); s+=`<rect x="${cx-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1.5,Math.abs(y1-y0))}" rx="3" fill="${ll[k]>=0?"var(--good)":"var(--bad)"}"/>`;
-      s+=`<text x="${cx}" y="${ll[k]>=0?Math.min(y0,y1)-5:Math.max(y0,y1)+12}" text-anchor="middle" class="rv${sel?" sel":""}">${af(ll[k])}</text>`; }
+      const yp=llP[k]?y(llP[k]):null, top=Math.min(y0,y1), bot=Math.max(y0,y1); const ty=ll[k]>=0?(yp!=null&&yp<=top+2&&yp>top-16?yp-6:top-5):(yp!=null&&yp>=bot-2&&yp<bot+16?yp+13:bot+12); s+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="rv${sel?" sel":""}">${af(ll[k])}</text>`; }
     else if(k<=lastClosed) s+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" class="rv nd">sem dados</text>`;
     s+=`<title>${MF[k]}: ${on?`lucro ${brl(ll[k])}`:"sem realizado"}${llP[k]?` · orçado ${brl(llP[k])}`:""}</title>`;
     s+=`<text x="${cx}" y="${h-8}" text-anchor="middle" ${sel?'font-weight="700"':""}>${M[k]}</text></g>`; }
