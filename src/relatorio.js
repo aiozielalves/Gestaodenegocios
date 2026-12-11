@@ -60,7 +60,9 @@ V.relatorio = () => {
     <div class="chart reschart">${resChart(X)}</div>
     ${legend([["Lucro","var(--good)"],["Prejuízo","var(--bad)"],["Orçado","var(--muted)"]])}
   </section>
-  ${acompBody()}`;
+  ${acompBody()}
+  <section class="panel" id="planoAcao"><div id="acaoFormBox"></div><div id="acoesList"><div class="empty">Carregando plano de ação…</div></div>
+    <div class="actions">${readOnly()?"":`<button class="btn pri" id="novaAcao">Nova ação</button>`}<span id="liveStatus" class="status" role="status"></span></div></section>`;
 };
 /* Gráfico do resultado: uma barra por mês (verde lucro, vermelho prejuízo), traço do orçado, mês em análise destacado; clique troca o mês. */
 function resChart(X){
@@ -84,6 +86,11 @@ function resChart(X){
 }
 function bindRelatorio(){
   bindAcomp();
+  const na=document.getElementById("novaAcao"); if(na) na.onclick=()=>openAcaoForm(null);
+  renderAcoesList();
+  const pa=document.getElementById("planoAcao");
+  if(ui.prefill && !readOnly()){ openAcaoForm({categoria:ui.prefill}); ui.prefill=null; }
+  else if(pa && /^#acoes/.test(location.hash)){ history.replaceState(null,"","#relatorio"); pa.scrollIntoView({block:"start"}); }
   document.querySelectorAll("[data-rmes]").forEach(g=>{ const go=()=>{ mes=+g.dataset.rmes; mesEscolhido=true; render(); }; g.onclick=go; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
   const bx=document.getElementById("relBaixar");
   if (bx) bx.onclick=async()=>{
