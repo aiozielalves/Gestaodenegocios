@@ -169,6 +169,7 @@ table.rev tr.off td{opacity:.5}
 details.panel summary{cursor:pointer;list-style:revert;margin-bottom:8px}
 .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .matriz .ql{font:600 11px var(--f-body);fill:var(--muted);text-transform:uppercase;letter-spacing:.06em} .matriz .dl{font:500 11px var(--f-body);fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.cform{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0 12px} .cform label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .cform label.grow{flex:1;min-width:160px} .cform input,.cform select{font:400 14px var(--f-body);text-transform:none;letter-spacing:0} .linkbtn.danger{color:var(--bad);font-weight:600}
 .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap} .mhead h2{margin:0}
 .qchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px} .qchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font:500 12px var(--f-body);color:var(--fg);cursor:pointer} .qchip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .matriz .mb{cursor:pointer;transition:fill-opacity .15s} .matriz .mb:hover,.matriz .mb:focus{fill-opacity:1;outline:none;stroke:var(--fg);stroke-width:2}
@@ -466,7 +467,7 @@ V.produtos = () => {
   const cls=c=>String(c||"").charAt(0);
   const below=list.filter(p=>p.def<0).length;
   return head("Cardápio & preços", "Ficha técnica, preço de balcão e preço no iFood. A defasagem mostra quanto cada item recebe abaixo do preço sugerido para manter a margem no marketplace.", `<div class="ctl"><label for="catSel">Categoria</label><select id="catSel">${cats.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("")}</select></div>`) +
-  precoSecao(sel) + `<section class="panel"><h2>${esc(sel)} <small>${list.length} itens · ${below} com preço iFood abaixo do sugerido</small></h2>
+  precoSecao(sel) + concSecao(sel) + `<section class="panel"><h2>${esc(sel)} <small>${list.length} itens · ${below} com preço iFood abaixo do sugerido</small></h2>
    <div class="tw"><table><thead><tr><th>Produto</th><th>Custo</th><th>Preço balcão</th><th>CMV %</th><th>MC R$</th><th>Preço iFood</th><th>Sugerido iFood</th><th>Recebido iFood</th><th>Defasagem</th></tr></thead><tbody>
    ${list.map(p=>`<tr><td>${esc(p.p)}</td><td>${nf2.format(p.c)}</td><td>${nf2.format(p.v)}</td><td class="${p.cmv>0.35?"neg":""}">${pc(p.cmv)}</td><td>${nf2.format(p.mc)}</td><td>${p.ifr?nf2.format(p.ifr):"—"}</td><td class="dim">${p.sug?nf2.format(p.sug):"—"}</td><td>${p.rec?nf2.format(p.rec):"—"}</td><td class="${p.def<0?"neg":"pos"}">${p.def?nf2.format(p.def):"—"}</td></tr>`).join("")}
    </tbody></table></div>
@@ -623,6 +624,7 @@ function updateCounts(){
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
     if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
+  db.collection("concorrencia").onSnapshot(s=>{ LIVE.conc=docs(s); const a=document.activeElement; if(["produtos","comercial"].includes(curRoute()) && !(a&&a.closest&&a.closest("#concForm"))) rerenderKeep(); }, ()=>{ LIVE.conc=[]; });
   db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(["caixa","cmv","produtos","balanco","comercial"].includes(curRoute())) rerenderKeep(); });
 })();
 function onConfig(){
@@ -1741,7 +1743,9 @@ const trTable = arr => arr.length?`<div class="tw"><table><tbody>${arr.map(x=>`<
 // Concorrência: lida da planilha (aba de pesquisa de preços, quando existir e for sincronizada).
 // Formato esperado em LIVE.snap.conc: [{p:"Pizza calabresa", canal:"ifood"|"proprio", conc:"Nome", preco:69.9, data:"2026-12-01"}]
 function concPrecos(prod){
-  const L=(LIVE.snap&&LIVE.snap.conc)||[]; const it=L.filter(c=>c.p===prod && c.preco>0); if(!it.length) return null;
+  const L=[...((LIVE.snap&&LIVE.snap.conc)||[]), ...(LIVE.conc||[])].filter(c=>c.p===prod && c.preco>0);
+  const ult={}; for(const c of L){ const k=(c.conc||"").trim().toLowerCase()+"|"+c.canal; if(!ult[k]||String(c.data||"")>String(ult[k].data||"")) ult[k]=c; }
+  const it=Object.values(ult); if(!it.length) return null;
   const med=a=>{ if(!a.length) return null; const v=a.map(c=>c.preco).sort((x,y)=>x-y), m=v.length>>1; return v.length%2?v[m]:(v[m-1]+v[m])/2; };
   const pr=it.filter(c=>c.canal!=="ifood"), fi=it.filter(c=>c.canal==="ifood");
   return {proprio:med(pr), ifood:med(fi), n:it.length, lista:it};
@@ -1798,7 +1802,7 @@ function prodCard(x,X){
       <div><span>Margem no mês</span><b>${brlK(x.mcTot)}</b><small class="dim">${rank}º de ${it.length} · ${pc(tot?Math.max(0,x.mcTot)/tot:0,0)} da categoria</small></div>
     </div>
     <h4>Preço recomendado</h4>${precoBloco(x,X)}
-    <a class="addlink" href="#relatorio" data-prefill="${esc(PAPEL_DRE&&PAPEL_DRE.cmv||"")}">+ criar ação para este produto</a></div>`;
+    <div class="actions"><a class="addlink" href="#produtos" data-concp="${esc(x.p)}">+ registrar preço de concorrente</a><a class="addlink" href="#relatorio" data-prefill="${esc(PAPEL_DRE&&PAPEL_DRE.cmv||"")}">+ criar ação para este produto</a></div></div>`;
 }
 function bindComercial(){
   const s=document.getElementById("comCat"); if(s) s.onchange=()=>{ store.set("comCat",s.value); ui.comProd=null; ui.comQuad=null; render(); };
@@ -1808,8 +1812,48 @@ function bindComercial(){
   document.querySelectorAll("#main [data-quad]").forEach(el=>el.onclick=()=>{ ui.comQuad=ui.comQuad===el.dataset.quad?null:el.dataset.quad; ui.comProd=null; rerenderKeep(); });
   const ps=document.getElementById("comProdSel"); if(ps) ps.onchange=()=>sel(ps.value);
   const bv=document.getElementById("comVoltar"); if(bv) bv.onclick=()=>sel(null);
+  document.querySelectorAll("#main [data-concp]").forEach(a=>a.onclick=()=>{ ui.concProd=a.dataset.concp; store.set("cat",store.get("comCat","Pizzas")); ui.goPesquisa=true; });
 }
-function bindPreco(){ const a=document.getElementById("cmvAlvo"); if(a) a.onchange=()=>{ const v=+a.value; if(v>=10&&v<=60){ store.set("cmvAlvo",v/100); rerenderKeep(); } }; }
+function bindPreco(){
+  const a=document.getElementById("cmvAlvo"); if(a) a.onchange=()=>{ const v=+a.value; if(v>=10&&v<=60){ store.set("cmvAlvo",v/100); rerenderKeep(); } };
+  const f=document.getElementById("concForm");
+  if(f) f.onsubmit=e=>{ e.preventDefault(); const g=id=>f.querySelector("#"+id).value.trim();
+    const preco=parseFloat(g("cfPreco").replace(/\./g,"").replace(",",".")), conc=g("cfConc");
+    if(!conc||!(preco>0)){ setStatus("Informe o concorrente e um preço válido.", true); return; }
+    const d={p:g("cfProd"), conc, canal:g("cfCanal"), preco:Math.round(preco*100)/100, data:g("cfData")||today(), obs:g("cfObs"), criadoEm:Date.now(), criadoPor:LIVE.me};
+    write(async()=>{ await LIVE.db.collection("concorrencia").add(d); ui.concProd=d.p; ui.concCanal=d.canal; ui.concConc=conc; rerenderKeep(); }, "Preço registrado.");
+  };
+  document.querySelectorAll("#main [data-cdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.cdel;
+    if(ui.concDel!==id){ ui.concDel=id; b.textContent="Confirmar exclusão"; b.classList.add("danger"); return; }
+    ui.concDel=null; write(()=>LIVE.db.doc("concorrencia/"+id).delete(), "Registro excluído."); });
+  const ex=document.getElementById("concCsv");
+  if(ex) ex.onclick=async()=>{ const dl=await claude.use("downloads"); if(!dl){ setStatus("Download indisponível nesta visualização.", true); return; }
+    const q=v=>`"${String(v??"").replace(/"/g,'""')}"`, L=(LIVE.conc||[]).slice().sort((x,y)=>(x.p+x.data).localeCompare(y.p+y.data));
+    const csv="\ufeffProduto;Concorrente;Canal;Preço;Data;Observação\n"+L.map(c=>[c.p,c.conc,c.canal==="ifood"?"iFood":"Canal próprio",String(c.preco).replace(".",","),c.data,c.obs].map(q).join(";")).join("\n");
+    try{ await dl.save({filename:`pesquisa-concorrencia-${slugId(CFG.empresa.nome)}-${today()}.csv`, data:csv}); }catch(e){ if(e.code!=="declined") setStatus("Não foi possível baixar ("+e.code+").", true); } };
+}
+function concSecao(sel){
+  const X=comercialDados(sel); const port=(LIVE.snap&&LIVE.snap.port||[]).filter(p=>p.cat===sel); if(!port.length) return "";
+  const nomes=new Set(port.map(p=>p.p)), L=(LIVE.conc||[]).filter(c=>nomes.has(c.p)).sort((a,b)=>String(b.data).localeCompare(String(a.data))||a.p.localeCompare(b.p));
+  const ro=readOnly(), pp=Object.fromEntries(port.map(p=>[p.p,p])), concs=[...new Set((LIVE.conc||[]).map(c=>c.conc))].sort();
+  const nosso=c=>{ const p=pp[c.p]; return p?(c.canal==="ifood"?p.ifr:p.v):null; };
+  const prodSel=ui.concProd&&nomes.has(ui.concProd)?ui.concProd:(ui.comProd&&nomes.has(ui.comProd)?ui.comProd:port[0].p);
+  return `<section class="panel" id="pesquisa"><h2>Pesquisa de concorrência <small>${esc(sel)} · ${L.length} preços registrados</small></h2>
+    ${ro?"":`<form id="concForm" class="cform">
+      <label>Produto<select id="cfProd">${port.map(p=>`<option ${p.p===prodSel?"selected":""}>${esc(p.p)}</option>`).join("")}</select></label>
+      <label>Concorrente<input id="cfConc" list="cfConcL" required placeholder="nome da pizzaria" value="${esc(ui.concConc||"")}"><datalist id="cfConcL">${concs.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+      <label>Canal<select id="cfCanal"><option value="ifood" ${ui.concCanal!=="proprio"?"selected":""}>iFood</option><option value="proprio" ${ui.concCanal==="proprio"?"selected":""}>Balcão / delivery próprio</option></select></label>
+      <label>Preço (R$)<input id="cfPreco" inputmode="decimal" required placeholder="0,00" style="width:90px"></label>
+      <label>Data<input id="cfData" type="date" value="${today()}"></label>
+      <label class="grow">Observação<input id="cfObs" placeholder="tamanho, borda, promoção…"></label>
+      <button class="btn pri" type="submit">Adicionar</button>
+    </form>`}
+    ${L.length?`<div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Concorrente</th><th style="text-align:left">Canal</th><th>Preço deles</th><th>Nosso preço</th><th>Diferença</th><th>Data</th><th style="text-align:left">Observação</th>${ro?"":"<th></th>"}</tr></thead><tbody>
+      ${L.map(c=>{ const n=nosso(c), d=n?n/c.preco-1:null; return `<tr><td>${esc(c.p)}</td><td style="text-align:left">${esc(c.conc)}</td><td style="text-align:left">${c.canal==="ifood"?"iFood":"Canal próprio"}</td><td>${nf2.format(c.preco)}</td><td>${n?nf2.format(n):"—"}</td><td class="${d==null?"dim":d>0.05?"neg":d<-0.05?"pos":""}">${d==null?"—":(d>=0?"+":"")+pc(d,0)}</td><td>${fmtDate(c.data)}</td><td style="text-align:left" class="dim">${esc(c.obs||"")}</td>${ro?"":`<td><button class="linkbtn" data-cdel="${esc(c.id)}">Excluir</button></td>`}</tr>`; }).join("")}
+    </tbody></table></div>`:`<p class="note">Nenhum preço registrado ainda para ${esc(sel)}. Cada preço lançado aqui entra na dimensão de concorrência da recomendação (vale o registro mais recente de cada concorrente e canal).</p>`}
+    <div class="actions"><button class="btn" id="concCsv" ${(LIVE.conc||[]).length?"":"disabled"}>Baixar pesquisa (CSV)</button><span id="liveStatus" class="status" role="status"></span></div>
+    <p class="src">Diferença = nosso preço contra o do concorrente (positivo: estamos mais caros). O CSV leva a pesquisa de todas as categorias, para guardar junto da planilha.</p></section>`;
+}
 function precoSecao(sel){
   const X=comercialDados(sel); if(!X||!X.itens.length||X.sel!==sel) return "";
   const alvo=store.get("cmvAlvo",0.30), rows=X.itens.map(x=>({x,R:precoRec(x,X)})).sort((a,b)=>b.R.imp-a.R.imp), comC=rows.filter(r=>r.R.conc).length;
@@ -1819,7 +1863,7 @@ function precoSecao(sel){
     <div class="dim3">
       <div><b>1. Margem</b><span>Quanto o preço precisa ser para atingir o CMV-alvo no balcão e receber o mesmo no ${esc(X.ifNome)} depois das taxas.</span><label class="ctl"><span>CMV-alvo</span><input id="cmvAlvo" type="number" min="10" max="60" step="1" value="${Math.round(alvo*100)}" style="width:64px"> %</label></div>
       <div><b>2. Volume</b><span>Quanto reajuste o produto aguenta, pela posição na matriz e pela tendência de vendas. Estrelas até 10%, burros de carga até 6%; quebra-cabeças e cães seguram o preço.</span></div>
-      <div><b>3. Concorrência</b><span>${comC?`${comC} produtos com pesquisa de preços: a recomendação respeita a mediana do mercado.`:`Ainda sem pesquisa de preços. Quando os preços dos concorrentes forem lançados, esta dimensão passa a limitar a recomendação.`}</span></div>
+      <div><b>3. Concorrência</b><span>${comC?`${comC} de ${rows.length} produtos com pesquisa de preços: a recomendação respeita a mediana do mercado.`:`Ainda sem pesquisa de preços. Lance os preços dos concorrentes em <a href="#pesquisa" class="plink" data-scroll="pesquisa">Pesquisa de concorrência</a>, abaixo; esta dimensão passa a limitar a recomendação.`}</span></div>
     </div>
     <p class="note">${sobem} de ${rows.length} itens com reajuste recomendado · efeito estimado <b class="pos">≈ ${brlK(imp)}/mês</b> (base: ${esc(X.txt)}), antes de reação no volume.</p>
     <div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Quadrante</th><th>${esc(X.propNome)} (R$)</th><th>${esc(X.ifNome)} (R$)</th><th style="text-align:left">Dimensões</th><th>Efeito/mês</th></tr></thead><tbody>
@@ -1947,7 +1991,8 @@ function render(){
   if(r==="config") bindConfig();
   if(r==="relatorio") bindRelatorio();
   if(r==="comercial") bindComercial();
-  if(r==="produtos") bindPreco();
+  if(r==="produtos"){ bindPreco(); main.querySelectorAll("[data-scroll]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.scroll); if(t) t.scrollIntoView({block:"start"}); });
+    if(ui.goPesquisa){ ui.goPesquisa=false; const t=document.getElementById("pesquisa"); if(t) t.scrollIntoView({block:"start"}); const pr=document.getElementById("cfPreco"); if(pr) pr.focus({preventScroll:true}); } }
   const sp=document.getElementById("simPct"); if(sp) sp.oninput=()=>{ const p=+sp.value/100, g=p*+sp.dataset.big*+sp.dataset.dm; document.getElementById("simPctV").textContent=sp.value+"%"; document.getElementById("simGanho").textContent=brlK(g); document.getElementById("simAno").textContent=brlK(g*12); };
   if(bm){ bm.onclick=()=>{store.set("dreMode","mes");render();}; ba.onclick=()=>{store.set("dreMode","ano");render();}; document.getElementById("mOrc").onclick=()=>{store.set("dreMode","orc");render();}; }
   [["pAmar","amar",100],["pVerm","verm",100],["pMin","min",1],["pMc","mc",100],["pMo","mo",100]].forEach(([id,k,div])=>{
