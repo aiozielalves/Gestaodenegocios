@@ -1954,7 +1954,7 @@ function balView(ks,P,kSel,isM){
   const p=balPos(kSel), ant=balPos(isM?(ks[ks.indexOf(kSel)-1]??-1):-1);
   const L=balLinhas(p), falta=L.filter(l=>!l[2]&&l[4]===false), totInf=L.filter(l=>!l[2]).length;
   const kpi=(lab,val,sub,k)=>`<div class="panel kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${k?`<span class="pill p-${k}">${k==="fav"?"ok":k==="cri"?"crítico":"atenção"}</span> `:""}${sub}</span></div>`;
-  const lc=p.PC>0?p.AC/p.PC:null, end=p.AT>0?p.PT/p.AT:null;
+  const lc=p.PC>0?p.AC/p.PC:null, end=p.AT>0&&p.PT>0?p.PT/p.AT:null;
   const fmt=v=>v==null?`<span class="dim">a informar</span>`:brl(v);
   const varC=(a,b)=>a==null||b==null?`<td class="dim">—</td>`:`<td class="${a-b<0?"neg":a-b>0?"pos":"dim"}">${a-b?(a-b>0?"+":"")+brlK(a-b):"—"}</td>`;
   const linha=(l,la)=>{ const cls=l[2]==="tot"?"tot":l[2]==="sub"?"sub":l[2]==="dif"?(Math.abs(l[1])<1?"":"warnrow"):"";
@@ -1973,7 +1973,7 @@ function balView(ks,P,kSel,isM){
     ${kpi("Ativo total", brlK(p.AT), `circulante ${brlK(p.AC)} · imobilizado ${brlK(p.ANC)}`, null)}
     ${kpi("Patrimônio líquido", brlK(p.PL), `capital + lucros acumulados + resultado do ano`, p.PL<0?"cri":null)}
     ${kpi("Liquidez corrente", lc==null?"—":nf2.format(lc), lc==null?"sem obrigações de curto prazo informadas":`R$ ${nf2.format(lc)} disponíveis para cada R$ 1 a pagar em 12 meses`, lc==null?null:lc>=1.2?"fav":lc>=1?"ate":"cri")}
-    ${kpi("Endividamento", end==null?"—":pc(end,0), end==null?"":`do ativo é financiado por terceiros`, end==null?null:end<=0.5?"fav":end<=0.7?"ate":"cri")}
+    ${kpi("Endividamento", end==null?"—":pc(end,0), end==null?"sem dívidas nem contas a pagar informadas":`do ativo é financiado por terceiros`, end==null?null:end<=0.5?"fav":end<=0.7?"ate":"cri")}
   </section>
   ${falta.length?`<div class="note banner"><b>${totInf-falta.length} de ${totInf}</b> contas do balanço preenchidas em ${MF[kSel].toLowerCase()}. Para completar: ${[falta.some(l=>l[5]&&BAL_CONTAS[l[5]])?`<button class="linkbtn" data-balgo="receber">informar outros saldos</button> (${falta.filter(l=>l[5]&&BAL_CONTAS[l[5]]).length})`:"",falta.some(l=>l[5]==="bens")?`<button class="linkbtn" data-balgo="bens">cadastrar bens e equipamentos</button>`:"",falta.some(l=>l[5]==="dividas")?`<button class="linkbtn" data-balgo="dividas">cadastrar empréstimos</button>`:"",falta.some(l=>l[0]==="Caixa e bancos")?"atualizar o fluxo de caixa da planilha":""].filter(Boolean).join(" · ")}. Enquanto faltar informação, a linha <i>Diferença a conciliar</i> mostra quanto o balanço ainda não fecha.</div>`:""}
   <section class="panel"><h2>${isM?`Posição em ${MF[kSel].toLowerCase()} de ${ANO}`:`Evolução mês a mês e consolidado de ${ANO}`} <small>${isM?"comparado ao mês anterior":`posição no fim de cada mês; indicadores acima: ${MF[kSel].toLowerCase()}, último mês com caixa`}</small></h2>${tabela}
