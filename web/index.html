@@ -236,7 +236,7 @@ tr.off td{opacity:.5}
   <nav class="rail" aria-label="Módulos">
     <div class="brand"><b id="brandEmp">Gestão de Negócios</b><span id="brandSub">Gestão de Negócios</span></div>
     <div class="navgrp nav">
-      <a href="#relatorio">Painel de gestão</a>
+      <a href="#relatorio">Painel de gestão <span class="cnt" id="acoesCnt" hidden title="ações em andamento"></span></a>
     </div>
     <div class="navgrp nav"><h6>Demonstrativos</h6>
       <a href="#dre">DRE</a>
@@ -254,7 +254,6 @@ tr.off td{opacity:.5}
     </div>
     <div class="navgrp nav"><h6>Governança</h6>
       <a href="#pendencias">Pendências <span class="cnt" id="pendCnt" hidden></span></a>
-      <a href="#acoes">Plano de ação <span class="cnt" id="acoesCnt" hidden></span></a>
       <a href="#arquitetura">Arquitetura &amp; fechamento</a>
       <a href="#config" id="navAdmin">Administração</a>
     </div>
@@ -377,7 +376,7 @@ V.dre = () => {
       if(isPct(x.l)){ rows+=`<tr class="sub"><td>${esc(x.l)}</td><td class="dim">${pc(x.v[mes])}</td><td class="dim">${pc(pl[mes])}</td><td></td><td></td><td></td><td></td><td class="dim">${pc(acum(line(D.real,isPct(x.l)&&x.l.startsWith("Margem de")?"LUCRO BRUTO":"(=) LUCRO OPERACIONAL").v,mes)/acum(RB,mes))}</td><td></td></tr>`; return; }
       const f=farol(x.l,x.v[mes],pl[mes]), ar=acum(x.v,mes), ap=acum(pl,mes), fa=farol(x.l,ar,ap);
       const canAct = (f.k==="ate"||f.k==="cri") && CATS.includes(x.l);
-      rows+=`<tr class="${tot?"tot":sub?"sub":""}"><td>${esc(x.l)}${canAct?`<a class="addlink" href="#acoes" data-prefill="${esc(x.l)}">+ ação</a>`:""}</td><td>${brl(x.v[mes])}</td><td class="dim">${brl(pl[mes])}</td><td class="${f.eff<0&&f.k!=="med"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pc(f.p)}</td><td>${pill(f)}</td><td class="wrap">${esc(f.leit)}</td><td>${brl(ar)}</td><td>${pill(fa)}</td></tr>`;
+      rows+=`<tr class="${tot?"tot":sub?"sub":""}"><td>${esc(x.l)}${canAct?`<a class="addlink" href="#relatorio" data-prefill="${esc(x.l)}">+ ação</a>`:""}</td><td>${brl(x.v[mes])}</td><td class="dim">${brl(pl[mes])}</td><td class="${f.eff<0&&f.k!=="med"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pc(f.p)}</td><td>${pill(f)}</td><td class="wrap">${esc(f.leit)}</td><td>${brl(ar)}</td><td>${pill(fa)}</td></tr>`;
     } else {
       const vv = mode==="orc" ? pl : x.v, sh = i => mode==="orc" || closed[i];
       rows+=`<tr class="${tot?"tot":sub?"sub":""}"><td>${esc(x.l)}</td>${vv.map((v,i)=>`<td class="${sh(i)?"":"dim"}">${sh(i)?(isPct(x.l)?pc(v):brlK(v)):"—"}</td>`).join("")}<td>${isPct(x.l)?"":brlK(mode==="orc"?sum(vv):acum(vv,11))}</td></tr>`;
@@ -603,7 +602,7 @@ function onLive(){
   if (LIVE.err && ["orcamento","realizacao","acompanhamento"].includes(curRoute())) rerenderKeep();
   const r=location.hash.slice(1);
   if(r==="pendencias") renderPendList();
-  if(r==="acoes") renderAcoesList();
+  renderAcoesList();
   if(r==="painel"||r===""){ const el=document.getElementById("livePainel"); if(el){ el.innerHTML=painelLive(); fillNames(el);} }
 }
 const readOnly = () => LIVE.canWrite===false;
@@ -688,7 +687,7 @@ function renderAcoesList(){
     return `<div class="cat"><header><h3>${esc(c)}</h3><div class="actions">${f?`<span class="src">${MF[mes]}: real ${brl(r.v[mes])} · plano ${brl(p.v[mes])}</span>${pill(f)}`:""}${ro?"":`<button class="btn sm" data-newcat="${esc(c)}">+ ação</button>`}</div></header>
       ${items.length?`<div class="tw"><table><thead><tr><th>Ação</th><th style="text-align:left">Responsável</th><th>Prazo</th><th>Ganho/mês</th><th style="text-align:left">Status</th><th></th></tr></thead><tbody>${items.map(a=>{const [st,k]=ST[a.status]||ST.aberta;return `<tr><td class="wrap" style="font-size:13px">${esc(a.acao)}</td><td style="text-align:left;font-family:var(--f-body)">${respSpan(a.resp)}</td><td class="${isLate(a)?"late":""}">${a.prazo?fmtDate(a.prazo):"—"}</td><td>${a.impacto?brl(+a.impacto):"—"}</td><td style="text-align:left">${ro?`<span class="pill p-${k}">${a.status==="resolvida"?"Concluída":st}</span>`:`<select class="inl" data-ast="${esc(a.id)}">${Object.entries(ST).map(([kk,[t]])=>`<option value="${kk}" ${a.status===kk?"selected":""}>${kk==="resolvida"?"Concluída":t}</option>`).join("")}</select>`}</td><td>${ro?"":`<button class="btn sm" data-eda="${esc(a.id)}">Editar</button> <button class="btn sm dan" data-dela="${esc(a.id)}">${ui.confirm===a.id?"Confirmar":"Excluir"}</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Desvio desfavorável sem ação registrada.</p>`}</div>`;
   }).join("");
-  box.innerHTML = `<h2>Ações em andamento <small>${LIVE.acoes.filter(a=>a.status!=="resolvida").length} abertas · ganho estimado ${brl(ganho)}/mês</small></h2>` +
+  box.innerHTML = `<h2>Plano de ação <small>${LIVE.acoes.filter(a=>a.status!=="resolvida").length} abertas · ganho estimado ${brl(ganho)}/mês</small></h2>` +
     (rows || `<div class="empty">Nenhuma ação registrada e nenhum desvio desfavorável em ${MF[mes]}. Use “Nova ação” para registrar a primeira.</div>`);
   fillNames(box);
   box.querySelectorAll("[data-newcat]").forEach(b=>b.onclick=()=>openAcaoForm({categoria:b.dataset.newcat}));
@@ -715,7 +714,7 @@ function painelLive(){
   if(LIVE.pend==null && LIVE.acoes==null) return `<p class="note">${LIVE.err?"Dados compartilhados indisponíveis.":"Carregando pendências e ações…"}</p>`;
   const pa=(LIVE.pend||[]).filter(p=>p.status!=="resolvida"), aa=(LIVE.acoes||[]).filter(a=>a.status!=="resolvida");
   const late=[...pa,...aa].filter(isLate).length;
-  return `<div class="actions" style="gap:14px"><a href="#pendencias" class="chip">${pa.length} pendências abertas</a><a href="#acoes" class="chip">${aa.length} ações em andamento</a>${late?`<span class="pill p-cri">${late} com prazo vencido</span>`:""}</div>`;
+  return `<div class="actions" style="gap:14px"><a href="#pendencias" class="chip">${pa.length} pendências abertas</a><a href="#relatorio" class="chip">${aa.length} ações em andamento</a>${late?`<span class="pill p-cri">${late} com prazo vencido</span>`:""}</div>`;
 }
 
 V.arquitetura = () => {
@@ -992,7 +991,7 @@ function acompDados(){
     const rev=grupoPapel(g)==="receita", open=ui2.acGrp[g]===true;
     const gr=grpSum(R,g), gp=grpSum(P,g); const f=farol(rev?"RECEITA":"(-) x",gr[mes],gp[mes],rev), fa=farol(rev?"RECEITA":"(-) x",ytd(gr,mes),ytd(gp,mes),rev);
     const anoP=gp.reduce((s,x)=>s+x,0), uso=anoP?ytd(gr,mes)/anoP:0;
-    rows+=`<tr class="tot grp"><td><button class="tg" data-atg="${g}" aria-expanded="${open}">${open?"▾":"▸"}</button> ${esc(gn)}</td><td>${brl(gp[mes])}</td><td>${brl(gr[mes])}</td><td class="${f.k==="cri"||f.k==="ate"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pill(f)}</td><td>${brl(ytd(gp,mes))}</td><td>${brl(ytd(gr,mes))}</td><td>${pill(fa)}</td><td style="text-align:left"><div class="bar" title="${pc(uso)} do orçamento anual"><span style="width:${Math.min(100,uso*100).toFixed(1)}%;${uso>1&&!rev?"background:var(--bad)":""}"></span></div></td><td>${G2DRE[g]&&CATS.includes(G2DRE[g])&&(f.k==="cri"||f.k==="ate")?`<a class="addlink" href="#acoes" data-prefill="${esc(G2DRE[g])}">+ ação</a>`:""}</td></tr>`;
+    rows+=`<tr class="tot grp"><td><button class="tg" data-atg="${g}" aria-expanded="${open}">${open?"▾":"▸"}</button> ${esc(gn)}</td><td>${brl(gp[mes])}</td><td>${brl(gr[mes])}</td><td class="${f.k==="cri"||f.k==="ate"?"neg":f.k==="fav"?"pos":""}">${brl(f.dv)}</td><td>${pill(f)}</td><td>${brl(ytd(gp,mes))}</td><td>${brl(ytd(gr,mes))}</td><td>${pill(fa)}</td><td style="text-align:left"><div class="bar" title="${pc(uso)} do orçamento anual"><span style="width:${Math.min(100,uso*100).toFixed(1)}%;${uso>1&&!rev?"background:var(--bad)":""}"></span></div></td><td>${G2DRE[g]&&CATS.includes(G2DRE[g])&&(f.k==="cri"||f.k==="ate")?`<a class="addlink" href="#relatorio" data-prefill="${esc(G2DRE[g])}">+ ação</a>`:""}</td></tr>`;
     for (const c of B.contas.filter(c=>c.g===g)){
       const r=R[c.id], p=P[c.id]; const fc=farol(rev?"RECEITA":"(-) x",r[mes],p[mes],rev);
       if ((fc.k==="cri") && Math.abs(fc.dv)>=Math.max(P_MIN(),1000)) alertas.push({c, f:fc, g});
@@ -1173,7 +1172,7 @@ function bindConfig(){
 }
 
 /* ---------- usuários e acessos (Supabase) ---------- */
-const MODULOS_NOMES = [["relatorio","Painel de gestão"],["dre","DRE"],["balanco","Balanço"],["canais","Canais de venda"],["orcamento","Planejamento"],["realizacao","Realização"],["produtos","Cardápio & preços"],["cmv","Insumos & CMV"],["caixa","Fluxo de caixa"],["pendencias","Pendências"],["acoes","Plano de ação"],["arquitetura","Arquitetura & fechamento"]];
+const MODULOS_NOMES = [["relatorio","Painel de gestão"],["dre","DRE"],["balanco","Balanço"],["canais","Canais de venda"],["orcamento","Planejamento"],["realizacao","Realização"],["produtos","Cardápio & preços"],["cmv","Insumos & CMV"],["caixa","Fluxo de caixa"],["pendencias","Pendências"],["arquitetura","Arquitetura & fechamento"]];
 const ACESSO = {membros:null, convites:null};
 function acessosHTML(ro){
   if (!window.GNS) return "";
@@ -1523,7 +1522,9 @@ V.relatorio = () => {
     <div class="chart reschart">${resChart(X)}</div>
     ${legend([["Lucro","var(--good)"],["Prejuízo","var(--bad)"],["Orçado","var(--muted)"]])}
   </section>
-  ${acompBody()}`;
+  ${acompBody()}
+  <section class="panel" id="planoAcao"><div id="acaoFormBox"></div><div id="acoesList"><div class="empty">Carregando plano de ação…</div></div>
+    <div class="actions">${readOnly()?"":`<button class="btn pri" id="novaAcao">Nova ação</button>`}<span id="liveStatus" class="status" role="status"></span></div></section>`;
 };
 /* Gráfico do resultado: uma barra por mês (verde lucro, vermelho prejuízo), traço do orçado, mês em análise destacado; clique troca o mês. */
 function resChart(X){
@@ -1547,6 +1548,11 @@ function resChart(X){
 }
 function bindRelatorio(){
   bindAcomp();
+  const na=document.getElementById("novaAcao"); if(na) na.onclick=()=>openAcaoForm(null);
+  renderAcoesList();
+  const pa=document.getElementById("planoAcao");
+  if(ui.prefill && !readOnly()){ openAcaoForm({categoria:ui.prefill}); ui.prefill=null; }
+  else if(pa && /^#acoes/.test(location.hash)){ history.replaceState(null,"","#relatorio"); pa.scrollIntoView({block:"start"}); }
   document.querySelectorAll("[data-rmes]").forEach(g=>{ const go=()=>{ mes=+g.dataset.rmes; mesEscolhido=true; render(); }; g.onclick=go; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
   const bx=document.getElementById("relBaixar");
   if (bx) bx.onclick=async()=>{
@@ -1629,7 +1635,7 @@ const SAIPOS = (() => {
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
 const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="config" || r==="inicio";
-const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
+const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento"||h==="acoes") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
 function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
 function refreshModel(){
   const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
@@ -1655,7 +1661,7 @@ function render(){
   const ms=document.getElementById("mesSel"); if(ms) ms.onchange=e=>{mes=+e.target.value; mesEscolhido=true; render();};
   const cs=document.getElementById("catSel"); if(cs) cs.onchange=e=>{store.set("cat",e.target.value); render();};
   const bm=document.getElementById("mMes"), ba=document.getElementById("mAno");
-  main.querySelectorAll("[data-prefill]").forEach(a=>a.onclick=()=>{ ui.prefill=a.dataset.prefill; });
+  main.querySelectorAll("[data-prefill]").forEach(a=>a.onclick=e=>{ if(document.getElementById("acaoFormBox")&&!readOnly()){ e.preventDefault(); openAcaoForm({categoria:a.dataset.prefill}); } else ui.prefill=a.dataset.prefill; });
   if(r==="pendencias"){
     main.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{ ui.pendFiltro=b.dataset.pf; store.set("pendFiltro",ui.pendFiltro); main.querySelectorAll("[data-pf]").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderPendList(); });
     document.getElementById("novaPend").onclick=()=>openPendForm(null);
