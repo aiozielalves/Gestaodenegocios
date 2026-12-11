@@ -9,10 +9,9 @@
       <a href="#balanco">Balanço</a>
       <a href="#caixa" class="snapnav">Fluxo de caixa</a>
     </div>
-    <div class="navgrp nav"><h6>Comercial</h6>
+    <div class="navgrp nav"><h6>Comercial e portfólio</h6>
+      <a href="#comercial" class="snapnav">Painel comercial</a>
       <a href="#canais" id="navCanais">Canais de venda</a>
-    </div>
-    <div class="navgrp nav"><h6>Operação</h6>
       <a href="#produtos" class="snapnav">Cardápio &amp; preços</a>
       <a href="#cmv" class="snapnav">CMV</a>
     </div>
@@ -287,7 +286,7 @@ V.caixa = () => {
     const c=x.t==="tot"?"var(--accent)":x.t==="up"?"var(--good)":"var(--bad)";
     return `<text x="${Lx-10}" y="${y+15}" text-anchor="end" style="font-family:var(--f-body)">${esc(x.n)}</text><rect x="${x1}" y="${y+3}" width="${w}" height="${rh-8}" rx="2" fill="${c}" ${x.t==="dn"?'opacity=".8"':""}><title>${esc(x.n)}: ${brl(x.v)}</title></rect>${i<bars.length-1?`<line x1="${X(x.b)}" x2="${X(x.b)}" y1="${y+rh-5}" y2="${y+rh+3}" stroke="var(--muted)" stroke-dasharray="2 2"/>`:""}<text x="${W-4}" y="${y+15}" text-anchor="end" class="${x.v<0?"neg":""}">${x.t==="dn"?"−":x.t==="up"?"+":""}${brlK(Math.abs(x.v)).replace("−","")}</text>`; }).join("")}<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${H-4}" stroke="var(--line)"/></svg>`;
   return head("Fluxo de caixa", `Quanto entrou, quanto saiu e para onde foi o dinheiro. Movimento de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()} de ${ANO}.`) +
-  `${ult<lastClosed?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ult].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
+  `${ult<Math.max(lastClosed,(ANO<new Date().getFullYear()?11:new Date().getMonth()-1))?`<div class="note banner">O fluxo de caixa da planilha tem movimento só até <b>${MF[ult].toLowerCase()}</b>. Os meses seguintes aparecem quando a aba <code>Entrada - Fluxo de Caixa</code> for atualizada e reimportada.</div>`:""}
   <section class="grid g4">
     ${kpi(`Saldo em ${MF[ult].toLowerCase()}`, brlK(sf[ult]), folego!=null?`cobre ${nf0.format(folego)} dias de pagamentos`:"", folego==null?null:folego>=15?"fav":folego>=7?"ate":"cri")}
     ${kpi("Geração de caixa no período", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}`, ger>=0?"fav":"cri")}
@@ -366,7 +365,7 @@ function updateCounts(){
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
     if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
-  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(CFG&&CFG.empresa&&["caixa","cmv","produtos","balanco"].includes(curRoute())) rerenderKeep(); });
+  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(CFG&&CFG.empresa&&["caixa","cmv","produtos","balanco","comercial"].includes(curRoute())) rerenderKeep(); });
 })();
 function onConfig(){
   const c=LIVE.cfgDocs||{}; const first=!LIVE.cfgLoaded; LIVE.cfgLoaded=true;
@@ -573,6 +572,7 @@ function arqBody(){
 /*__MODULES__*/
 /*__REALIZACAO__*/
 /*__RELATORIO__*/
+/*__COMERCIAL__*/
 /*__SAIPOS__*/
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
@@ -621,6 +621,7 @@ function render(){
   if(r==="realizacao") bindRealizacao();
   if(r==="config") bindConfig();
   if(r==="relatorio") bindRelatorio();
+  if(r==="comercial") bindComercial();
   const sp=document.getElementById("simPct"); if(sp) sp.oninput=()=>{ const p=+sp.value/100, g=p*+sp.dataset.big*+sp.dataset.dm; document.getElementById("simPctV").textContent=sp.value+"%"; document.getElementById("simGanho").textContent=brlK(g); document.getElementById("simAno").textContent=brlK(g*12); };
   if(bm){ bm.onclick=()=>{store.set("dreMode","mes");render();}; ba.onclick=()=>{store.set("dreMode","ano");render();}; document.getElementById("mOrc").onclick=()=>{store.set("dreMode","orc");render();}; }
   [["pAmar","amar",100],["pVerm","verm",100],["pMin","min",1],["pMc","mc",100],["pMo","mo",100]].forEach(([id,k,div])=>{
