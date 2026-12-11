@@ -1620,7 +1620,7 @@ function bindRelatorio(){
 const QUAD = {
   est: {n:"Estrela", c:"var(--good)", d:"vende muito e deixa boa margem", a:"Proteger: manter em destaque, qualidade e preço."},
   bur: {n:"Burro de carga", c:"var(--warn)", d:"vende muito, mas deixa pouca margem", a:"Rever ficha técnica e preço, principalmente no iFood."},
-  que: {n:"Quebra-cabeça", c:"var(--accent)", d:"boa margem, mas vende pouco", a:"Divulgar no canal próprio, foto e posição melhores no cardápio."},
+  que: {n:"Quebra-cabeça", c:"var(--anota)", d:"boa margem, mas vende pouco", a:"Divulgar no canal próprio, foto e posição melhores no cardápio."},
   cao: {n:"Cão", c:"var(--bad)", d:"vende pouco e deixa pouca margem", a:"Repensar: combo, nova receita ou retirar do cardápio."}
 };
 function comercialDados(cat){
@@ -1649,19 +1649,19 @@ function comercialDados(cat){
 function comSugestoes(X){
   const S=[];
   for(const x of X.itens){
-    if(x.def<0 && x.q>=X.popLim*0.5) S.push({k:"cri", imp:-x.def*x.q*X.wIf, t:`Reajustar ${x.p} no ${X.ifNome}: de R$ ${nf2.format(x.ifr)} para perto de R$ ${nf2.format(x.sug)}.`, d:`Hoje recebe R$ ${nf2.format(-x.def)} a menos por unidade do que precisa para manter a margem.`});
+    if(x.def<0 && x.q>=X.popLim*0.5) S.push({ty:"preco", k:"cri", imp:-x.def*x.q*X.wIf, t:`Reajustar ${x.p} no ${X.ifNome}: de R$ ${nf2.format(x.ifr)} para perto de R$ ${nf2.format(x.sug)}.`, d:`Hoje recebe R$ ${nf2.format(-x.def)} a menos por unidade do que precisa para manter a margem.`});
     if(x.k==="bur" && x.cmv>0.33) S.push({k:"ate", imp:0.08*x.c*x.q, t:`Baixar o custo de ${x.p} (CMV ${pc(x.cmv)} no balcão).`, d:`Vende ${nf0.format(x.q)} por mês: 8% a menos no custo da ficha somam isto por mês.`});
     if(x.k==="que" && x.mcP>X.mcLim) S.push({k:"fav", imp:0.15*x.q*x.mcP, t:`Divulgar ${x.p} no ${X.propNome}.`, d:`Deixa R$ ${nf2.format(x.mcP)} por unidade no canal próprio; vender 15% a mais rende isto por mês.`});
     if(x.k==="cao" && x.tr!=null && x.tr<-0.1) S.push({k:"ate", imp:0, t:`Repensar ${x.p}: vendas caíram ${pc(-x.tr,0)} e a margem é baixa.`, d:`Candidato a sair do cardápio ou virar combo.`});
     if(x.k==="est" && x.tr!=null && x.tr<-0.1) S.push({k:"ate", imp:(x.qa-x.q)*x.mcW, t:`Investigar a queda de ${x.p} (${pc(x.tr,0)}).`, d:`É uma estrela: recuperar o volume anterior devolve esta margem por mês.`});
   }
-  return S.sort((a,b)=>b.imp-a.imp);
+  S.sort((a,b)=>b.imp-a.imp); const n={}; return S.filter(s=>{ const t=s.ty||s.t.split(" ")[0]; n[t]=(n[t]||0)+1; return n[t]<=4; });
 }
 const spark=(v,w=90,h=22)=>{ const mx=Math.max(...v,1), mn=Math.min(...v,0); if(v.length<2) return ""; const pts=v.map((y,i)=>`${(i/(v.length-1)*(w-4)+2).toFixed(1)},${(h-2-(y-mn)/(mx-mn||1)*(h-4)).toFixed(1)}`).join(" "); const up=v[v.length-1]>=v[Math.max(0,v.length-4)];
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?"var(--good)":"var(--bad)"}" stroke-width="1.6"/></svg>`; };
 function matriz(X){
   const W=640,H=330,L=58,R=14,T=14,B=34, it=X.itens; if(!it.length) return "";
-  const xm=Math.max(...it.map(x=>x.q))*1.08, ymx=Math.max(...it.map(x=>x.mcW))*1.1, ymn=Math.min(0,...it.map(x=>x.mcW));
+  const xm=Math.max(...it.map(x=>x.q))*1.08, ymx=Math.max(...it.map(x=>x.mcW))*1.1, ymn0=Math.min(...it.map(x=>x.mcW)), ymn=ymn0-(ymx-ymn0)*0.12;
   const sx=v=>L+v/xm*(W-L-R), sy=v=>T+(1-(v-ymn)/(ymx-ymn))*(H-T-B);
   const mt=Math.max(...it.map(x=>x.mcTot),1);
   const top=new Set(it.slice().sort((a,b)=>b.q-a.q).slice(0,6).concat(it.filter(x=>x.k==="que").slice(0,2)).map(x=>x.p));
@@ -1672,7 +1672,7 @@ function matriz(X){
   s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">unidades vendidas por mês →</text><text x="14" y="${(T+H-B)/2}" text-anchor="middle" transform="rotate(-90 14 ${(T+H-B)/2})">margem por unidade (R$) →</text>`;
   for(const x of it.slice().sort((a,b)=>b.mcTot-a.mcTot)){ const r=4+10*Math.sqrt(Math.max(0,x.mcTot)/mt);
     s+=`<circle cx="${sx(x.q)}" cy="${sy(x.mcW)}" r="${r.toFixed(1)}" fill="${QUAD[x.k].c}" fill-opacity=".75" stroke="var(--surface)" stroke-width="1.2"><title>${esc(x.p)} · ${QUAD[x.k].n}\n${nf0.format(x.q)} un/mês · margem R$ ${nf2.format(x.mcW)}/un · R$ ${nf0.format(x.mcTot)}/mês</title></circle>`;
-    if(top.has(x.p)) s+=`<text x="${sx(x.q)+r+3}" y="${sy(x.mcW)+4}" class="dl">${esc(x.p.replace(/^Pizza /,""))}</text>`; }
+    if(top.has(x.p)){ const nm=esc(x.p.replace(/^Pizza /,"")), dir=sx(x.q)>W*0.78; s+=`<text x="${dir?sx(x.q)-r-3:sx(x.q)+r+3}" y="${sy(x.mcW)+4}" class="dl" ${dir?'text-anchor="end"':""}>${nm}</text>`; } }
   return s+`</svg>`;
 }
 V.comercial = () => {
