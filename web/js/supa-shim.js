@@ -8,9 +8,9 @@
   const PAPEIS = { admin_empresa: "Administrador", gestor: "Gestor", financeiro: "Financeiro", leitor: "Leitor" };
   const MODULOS_PADRAO = {
     admin_empresa: null, // todos
-    gestor: ["relatorio","painel","dre","balanco","canais","orcamento","acompanhamento","produtos","cmv","caixa","pendencias","acoes","arquitetura"],
+    gestor: ["relatorio","painel","dre","balanco","comercial","canais","orcamento","acompanhamento","produtos","cmv","caixa","pendencias","acoes","arquitetura"],
     financeiro: ["relatorio","painel","dre","balanco","realizacao","acompanhamento","pendencias","acoes"],
-    leitor: ["relatorio","painel","dre","balanco","canais","acompanhamento","produtos","cmv","caixa"]
+    leitor: ["relatorio","painel","dre","balanco","comercial","canais","acompanhamento","produtos","cmv","caixa"]
   };
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
   const GN = window.GNS = { sb, empresa: null, papel: null, adminPlataforma: false, user: null, modulos: null, PAPEIS, MODULOS_PADRAO };
