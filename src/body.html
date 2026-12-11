@@ -213,7 +213,7 @@ V.produtos = () => {
   const cls=c=>String(c||"").charAt(0);
   const below=list.filter(p=>p.def<0).length;
   return head("Cardápio & preços", "Ficha técnica, preço de balcão e preço no iFood. A defasagem mostra quanto cada item recebe abaixo do preço sugerido para manter a margem no marketplace.", `<div class="ctl"><label for="catSel">Categoria</label><select id="catSel">${cats.map(c=>`<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("")}</select></div>`) +
-  `<section class="panel"><h2>${esc(sel)} <small>${list.length} itens · ${below} com preço iFood abaixo do sugerido</small></h2>
+  precoSecao(sel) + `<section class="panel"><h2>${esc(sel)} <small>${list.length} itens · ${below} com preço iFood abaixo do sugerido</small></h2>
    <div class="tw"><table><thead><tr><th>Produto</th><th>Custo</th><th>Preço balcão</th><th>CMV %</th><th>MC R$</th><th>Preço iFood</th><th>Sugerido iFood</th><th>Recebido iFood</th><th>Defasagem</th></tr></thead><tbody>
    ${list.map(p=>`<tr><td>${esc(p.p)}</td><td>${nf2.format(p.c)}</td><td>${nf2.format(p.v)}</td><td class="${p.cmv>0.35?"neg":""}">${pc(p.cmv)}</td><td>${nf2.format(p.mc)}</td><td>${p.ifr?nf2.format(p.ifr):"—"}</td><td class="dim">${p.sug?nf2.format(p.sug):"—"}</td><td>${p.rec?nf2.format(p.rec):"—"}</td><td class="${p.def<0?"neg":"pos"}">${p.def?nf2.format(p.def):"—"}</td></tr>`).join("")}
    </tbody></table></div>
@@ -629,6 +629,7 @@ function render(){
   if(r==="config") bindConfig();
   if(r==="relatorio") bindRelatorio();
   if(r==="comercial") bindComercial();
+  if(r==="produtos") bindPreco();
   const sp=document.getElementById("simPct"); if(sp) sp.oninput=()=>{ const p=+sp.value/100, g=p*+sp.dataset.big*+sp.dataset.dm; document.getElementById("simPctV").textContent=sp.value+"%"; document.getElementById("simGanho").textContent=brlK(g); document.getElementById("simAno").textContent=brlK(g*12); };
   if(bm){ bm.onclick=()=>{store.set("dreMode","mes");render();}; ba.onclick=()=>{store.set("dreMode","ano");render();}; document.getElementById("mOrc").onclick=()=>{store.set("dreMode","orc");render();}; }
   [["pAmar","amar",100],["pVerm","verm",100],["pMin","min",1],["pMc","mc",100],["pMo","mo",100]].forEach(([id,k,div])=>{

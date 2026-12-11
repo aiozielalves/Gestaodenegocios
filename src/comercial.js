@@ -24,15 +24,16 @@ function comercialDados(cat){
   const kmTxt=kms.length===1?MF[kms[0]].toLowerCase():`${MF[kms[0]].toLowerCase()} a ${MF[kms[kms.length-1]].toLowerCase()}`;
   let wIf=0, ifNome="iFood", propNome="canal próprio";
   if (D.canais && D.canais.length && kms.length){ const rs=D.canais.map(c=>({n:c.ch.nome, r:kms.reduce((t,k)=>t+line(c.linhas,"RECEITA BRUTA").v[k],0)})); const t=rs.reduce((s,x)=>s+x.r,0); const fi=rs.find(x=>/ifood/i.test(x.n)); if(fi&&t){ wIf=fi.r/t; ifNome=fi.n; } const pr=rs.filter(x=>x!==fi).map(x=>x.n); if(pr.length) propNome=pr.join(" / "); }
+  const vis=store.get("comVis","pond");
   const avg=(r,ks)=>ks.length?ks.reduce((s,k)=>s+(r.q[k]||0),0)/ks.length:0;
   const itens=rows.filter(r=>r.cat===sel && port[r.p]).map(r=>{ const p=port[r.p], c=p.c||r.c;
-    const mcP=p.v-c, mcI=p.rec?p.rec-c:null, mcW=wIf*(mcI??mcP)+(1-wIf)*mcP;
+    const mcP=p.v-c, mcI=p.rec?p.rec-c:null, mcW=vis==="ifood"?(mcI??mcP):vis==="proprio"?mcP:wIf*(mcI??mcP)+(1-wIf)*mcP;
     const q=avg(r,base), tA=avg(r,A), tB=avg(r,B), qTot=base.reduce((t,k)=>t+(r.q[k]||0),0);
-    return {p:r.p, q, tA, tB, qTot, tr:tA?(tB-tA)/tA:null, serie:meses.map(k=>r.q[k]||0), c, v:p.v, ifr:p.ifr, rec:p.rec, sug:p.sug, def:p.def, mcP, mcI, mcW, cmv:p.v?c/p.v:null, mcTot:q*mcW}; }).filter(x=>x.q>0||x.tA>0);
+    return {p:r.p, qm:r.q, q, tA, tB, qTot, tr:tA?(tB-tA)/tA:null, serie:meses.map(k=>r.q[k]||0), c, v:p.v, ifr:p.ifr, rec:p.rec, sug:p.sug, def:p.def, mcP, mcI, mcW, cmv:p.v?c/p.v:null, mcTot:q*mcW}; }).filter(x=>x.q>0||x.tA>0);
   const N=itens.length, qT=itens.reduce((s,x)=>s+x.q,0), popLim=qT?0.7*qT/N:0;
   const mcLim=qT?itens.reduce((s,x)=>s+x.q*x.mcW,0)/qT:0;
   for(const x of itens){ const pop=x.q>=popLim, mc=x.mcW>=mcLim; x.k=pop&&mc?"est":pop?"bur":mc?"que":"cao"; }
-  return {cats, sel, itens, meses, base, A, B, txt, P, ult, wIf, ifNome, propNome, popLim, mcLim, qT, km, kmTxt, fat:P.m==="ano"?base.length:1};
+  return {cats, sel, itens, meses, base, A, B, txt, P, ult, wIf, ifNome, propNome, popLim, mcLim, qT, km, kmTxt, fat:P.m==="ano"?base.length:1, vis};
 }
 function comSugestoes(X){
   const S=[];
@@ -49,17 +50,19 @@ const spark=(v,tr,w=90,h=22)=>{ const mx=Math.max(...v,1), mn=Math.min(...v,0); 
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?"var(--good)":"var(--bad)"}" stroke-width="1.6"/></svg>`; };
 function matriz(X){
   const W=640,H=330,L=58,R=14,T=14,B=34, it=X.itens; if(!it.length) return "";
+  const selP=ui.comProd, selQ=ui.comQuad, foco=x=>(!selP||x.p===selP)&&(!selQ||x.k===selQ);
   const xm=Math.max(...it.map(x=>x.q))*1.08, ymx=Math.max(...it.map(x=>x.mcW))*1.1, ymn0=Math.min(...it.map(x=>x.mcW)), ymn=ymn0-(ymx-ymn0)*0.12;
   const sx=v=>L+v/xm*(W-L-R), sy=v=>T+(1-(v-ymn)/(ymx-ymn))*(H-T-B);
   const mt=Math.max(...it.map(x=>x.mcTot),1);
-  const top=new Set(it.slice().sort((a,b)=>b.q-a.q).slice(0,6).concat(it.filter(x=>x.k==="que").slice(0,2)).map(x=>x.p));
+  const top=new Set(selP?[selP]:selQ?it.filter(x=>x.k===selQ).map(x=>x.p):it.slice().sort((a,b)=>b.q-a.q).slice(0,6).concat(it.filter(x=>x.k==="que").slice(0,2)).map(x=>x.p));
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Matriz de engenharia de cardápio">`;
   s+=`<rect x="${sx(X.popLim)}" y="${T}" width="${W-R-sx(X.popLim)}" height="${sy(X.mcLim)-T}" fill="var(--good-bg)" opacity=".5"/>`;
   s+=`<line x1="${sx(X.popLim)}" x2="${sx(X.popLim)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 3"/><line x1="${L}" x2="${W-R}" y1="${sy(X.mcLim)}" y2="${sy(X.mcLim)}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
   s+=`<text x="${W-R-4}" y="${T+14}" text-anchor="end" class="ql">Estrelas</text><text x="${L+6}" y="${T+14}" class="ql">Quebra-cabeças</text><text x="${W-R-4}" y="${H-B-6}" text-anchor="end" class="ql">Burros de carga</text><text x="${L+6}" y="${H-B-6}" class="ql">Cães</text>`;
-  s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">unidades vendidas por mês →</text><text x="14" y="${(T+H-B)/2}" text-anchor="middle" transform="rotate(-90 14 ${(T+H-B)/2})">margem por unidade (R$) →</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">unidades vendidas por mês →</text><text x="14" y="${(T+H-B)/2}" text-anchor="middle" transform="rotate(-90 14 ${(T+H-B)/2})">${X.vis==="ifood"?"margem no iFood":X.vis==="proprio"?"margem no canal próprio":"margem por unidade"} (R$) →</text>`;
   for(const x of it.slice().sort((a,b)=>b.mcTot-a.mcTot)){ const r=4+10*Math.sqrt(Math.max(0,x.mcTot)/mt);
-    s+=`<circle cx="${sx(x.q)}" cy="${sy(x.mcW)}" r="${r.toFixed(1)}" fill="${QUAD[x.k].c}" fill-opacity=".75" stroke="var(--surface)" stroke-width="1.2"><title>${esc(x.p)} · ${QUAD[x.k].n}\n${nf0.format(x.q)} un/mês · margem R$ ${nf2.format(x.mcW)}/un · R$ ${nf0.format(x.mcTot)}/mês</title></circle>`;
+    const f=foco(x), sel=x.p===selP;
+    s+=`<circle class="mb" data-prod="${esc(x.p)}" tabindex="0" role="button" aria-label="${esc(x.p)}, ${QUAD[x.k].n}" cx="${sx(x.q)}" cy="${sy(x.mcW)}" r="${(r+(sel?2:0)).toFixed(1)}" fill="${QUAD[x.k].c}" fill-opacity="${f?.8:.15}" stroke="${sel?"var(--fg)":"var(--surface)"}" stroke-width="${sel?2.5:1.2}"><title>${esc(x.p)} · ${QUAD[x.k].n}\n${nf0.format(x.q)} un/mês · margem R$ ${nf2.format(x.mcW)}/un · R$ ${nf0.format(x.mcTot)}/mês</title></circle>`;
     if(top.has(x.p)){ const nm=esc(x.p.replace(/^Pizza /,"")), dir=sx(x.q)>W*0.78; s+=`<text x="${dir?sx(x.q)-r-3:sx(x.q)+r+3}" y="${sy(x.mcW)+4}" class="dl" ${dir?'text-anchor="end"':""}>${nm}</text>`; } }
   return s+`</svg>`;
 }
@@ -82,9 +85,11 @@ V.comercial = () => {
     ${kpi(`Preço abaixo no ${esc(X.ifNome)}`, `${abaixo.length} de ${it.length}`, abaixo.length?`perda estimada ${brlK(abaixo.reduce((s,x)=>s-x.def*x.q*X.wIf,0)*X.fat)}${X.fat>1?" no ano":"/mês"}`:"todos no preço sugerido", abaixo.length>it.length/2?"cri":abaixo.length?"ate":"fav")}
   </section>
   <section class="grid gmain">
-    <div class="panel"><h2>Matriz do portfólio <small>popularidade × margem por unidade · tamanho = margem total no mês</small></h2><div class="chart matriz">${matriz(X)}</div>
-      <p class="src">Margem por unidade ponderada pelo peso dos canais em ${X.kmTxt} (${esc(X.ifNome)} ${pc(X.wIf,0)} das vendas): no ${esc(X.ifNome)} usa o valor recebido depois de taxas; no canal próprio, o preço de balcão. Linhas: 70% da popularidade média e margem média ponderada.</p></div>
-    <div class="panel"><h2>O que cada quadrante pede</h2><ul class="quads">${Object.entries(QUAD).map(([k,q])=>`<li><span class="dot" style="background:${q.c}"></span><div><b>${q.n}</b> <span class="dim">${cnt(k)} itens · ${q.d}</span><br>${q.a}<br><span class="dim">${it.filter(x=>x.k===k).sort((a,b)=>b.mcTot-a.mcTot).slice(0,4).map(x=>esc(x.p)).join(", ")||"—"}</span></div></li>`).join("")}</ul></div>
+    <div class="panel"><div class="mhead"><h2>Matriz do portfólio <small>clique num produto para ver o detalhe</small></h2><div class="ctl"><label for="comVis">Margem</label><select id="comVis">${[["pond","Ponderada pelos canais"],["proprio","Canal próprio"],["ifood","iFood"]].map(([v,n])=>`<option value="${v}" ${X.vis===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
+      <div class="qchips">${Object.entries(QUAD).map(([k,q])=>`<button class="qchip" data-quad="${k}" aria-pressed="${ui.comQuad===k}"><span class="dot" style="background:${q.c}"></span>${q.n} ${cnt(k)}</button>`).join("")}</div>
+      <div class="chart matriz">${matriz(X)}</div>
+      <p class="src">Margem por unidade ponderada pelo peso dos canais em ${X.kmTxt} (${esc(X.ifNome)} ${pc(X.wIf,0)} das vendas): no ${esc(X.ifNome)} usa o valor recebido depois de taxas; no canal próprio, o preço de balcão. Linhas: 70% da popularidade média e margem média ponderada. Tamanho da bolha = margem total no mês. A popularidade é a venda total do produto (a planilha não separa unidades por canal).</p></div>
+    <div class="panel">${(()=>{ const x=ui.comProd&&it.find(y=>y.p===ui.comProd); return x?prodCard(x,X):`<h2>O que cada quadrante pede</h2><ul class="quads">${Object.entries(QUAD).filter(([k])=>!ui.comQuad||k===ui.comQuad).map(([k,q])=>`<li><span class="dot" style="background:${q.c}"></span><div><b>${q.n}</b> <span class="dim">${cnt(k)} itens · ${q.d}</span><br>${q.a}<br>${it.filter(x=>x.k===k).sort((a,b)=>b.mcTot-a.mcTot).slice(0,ui.comQuad?99:5).map(x=>`<button class="plink" data-prod="${esc(x.p)}">${esc(x.p)}</button>`).join(" ")||"—"}</div></li>`).join("")}</ul>`; })()}</div>
   </section>
   <section class="panel"><h2>Sugestões <small>em ordem de impacto estimado no resultado do mês</small></h2>
     ${SG.length?`<ol class="prio">${SG.slice(0,8).map(s=>`<li class="pr-${s.k}"><b>${esc(s.t)}</b><span>${esc(s.d)}${s.imp>0?` <b class="pos">≈ ${brlK(s.imp)}/mês</b>`:""}</span><a class="addlink" href="#relatorio" data-prefill="${esc(PAPEL_DRE&&PAPEL_DRE.cmv||"")}">+ criar ação</a></li>`).join("")}</ol>`:`<p class="note">Nenhuma sugestão relevante para esta categoria.</p>`}
@@ -94,8 +99,99 @@ V.comercial = () => {
     <div class="panel"><h2>Caindo</h2>${trTable(movers.slice(-6).reverse().filter(x=>x.tr<0))}</div>
   </section>
   <details class="panel"><summary><b>Todos os itens de ${esc(X.sel)}</b> <small class="dim">vendas, custo, preço e margem por canal</small></summary><div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Quadrante</th><th>${pm==="mes"?"Unidades":pm==="ano"?"Un no ano":"Un/mês"}</th><th>Tendência</th><th style="text-align:left">Meses</th><th>Custo</th><th>CMV balcão</th><th>Margem própria</th><th>Margem ${esc(X.ifNome)}</th><th>Preço ${esc(X.ifNome)}</th><th>Sugerido</th></tr></thead><tbody>
-    ${it.slice().sort((a,b)=>b.mcTot-a.mcTot).map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left"><span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 16%, transparent)">${QUAD[x.k].n}</span></td><td>${nf0.format(pm==="ano"?x.qTot:x.q)}</td><td class="${x.tr==null?"dim":x.tr>=0?"pos":"neg"}">${x.tr==null?"—":(x.tr>=0?"+":"")+pc(x.tr,0)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf2.format(x.c)}</td><td class="${x.cmv>0.35?"neg":""}">${pc(x.cmv)}</td><td>${nf2.format(x.mcP)}</td><td class="${x.mcI!=null&&x.mcI<x.mcP*0.7?"neg":""}">${x.mcI!=null?nf2.format(x.mcI):"—"}</td><td>${x.ifr?nf2.format(x.ifr):"—"}</td><td class="dim">${x.sug?nf2.format(x.sug):"—"}</td></tr>`).join("")}
+    ${it.slice().sort((a,b)=>b.mcTot-a.mcTot).map(x=>`<tr><td><button class="plink" data-prod="${esc(x.p)}">${esc(x.p)}</button></td><td style="text-align:left"><span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 16%, transparent)">${QUAD[x.k].n}</span></td><td>${nf0.format(pm==="ano"?x.qTot:x.q)}</td><td class="${x.tr==null?"dim":x.tr>=0?"pos":"neg"}">${x.tr==null?"—":(x.tr>=0?"+":"")+pc(x.tr,0)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf2.format(x.c)}</td><td class="${x.cmv>0.35?"neg":""}">${pc(x.cmv)}</td><td>${nf2.format(x.mcP)}</td><td class="${x.mcI!=null&&x.mcI<x.mcP*0.7?"neg":""}">${x.mcI!=null?nf2.format(x.mcI):"—"}</td><td>${x.ifr?nf2.format(x.ifr):"—"}</td><td class="dim">${x.sug?nf2.format(x.sug):"—"}</td></tr>`).join("")}
     </tbody></table></div><p class="src">Fontes: quantidades da aba <code>Entrada - Saipos</code>, custos e preços do <code>Portfólio</code> (análise de CMV). Meses sem vendas importadas ficam fora das médias.</p></details>`;
 };
 const trTable = arr => arr.length?`<div class="tw"><table><tbody>${arr.map(x=>`<tr><td>${esc(x.p)}</td><td style="text-align:left">${spark(x.serie,x.tr)}</td><td>${nf0.format(x.tA)} → ${nf0.format(x.tB)}</td><td class="${x.tr>=0?"pos":"neg"}">${x.tr>=0?"+":""}${pc(x.tr,0)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nenhum item.</p>`;
-function bindComercial(){ const s=document.getElementById("comCat"); if(s) s.onchange=()=>{ store.set("comCat",s.value); render(); }; }
+
+/* ---------- Precificação em três dimensões: margem, volume e concorrência ---------- */
+// Concorrência: lida da planilha (aba de pesquisa de preços, quando existir e for sincronizada).
+// Formato esperado em LIVE.snap.conc: [{p:"Pizza calabresa", canal:"ifood"|"proprio", conc:"Nome", preco:69.9, data:"2026-12-01"}]
+function concPrecos(prod){
+  const L=(LIVE.snap&&LIVE.snap.conc)||[]; const it=L.filter(c=>c.p===prod && c.preco>0); if(!it.length) return null;
+  const med=a=>{ if(!a.length) return null; const v=a.map(c=>c.preco).sort((x,y)=>x-y), m=v.length>>1; return v.length%2?v[m]:(v[m-1]+v[m])/2; };
+  const pr=it.filter(c=>c.canal!=="ifood"), fi=it.filter(c=>c.canal==="ifood");
+  return {proprio:med(pr), ifood:med(fi), n:it.length, lista:it};
+}
+const PREC = {
+  cap: {est:0.10, bur:0.06, que:0, cao:0},          // reajuste máximo por rodada que o volume aguenta
+  tol: {est:0.05, bur:0.00, que:-0.05, cao:-0.05},  // posição tolerada frente à mediana dos concorrentes
+  vol: {est:"vende bem e deixa boa margem: aguenta reajuste de até 10% por rodada.",
+        bur:"volume alto e sensível a preço: reajuste em degraus de até 6%, acompanhando as vendas.",
+        que:"já vende pouco: subir o preço derruba mais o volume. Segurar o preço e divulgar.",
+        cao:"vende pouco e deixa pouca margem: rever receita, combo ou retirada antes de mexer no preço."}
+};
+const p90=v=>{ let r=Math.floor(v)+0.9; if(r<v-0.001) r+=1; return r; };
+function precoRec(x,X){
+  const alvo=store.get("cmvAlvo",0.30), taxa=(x.ifr&&x.rec)?1-x.rec/x.ifr:null, C=concPrecos(x.p);
+  const cap=PREC.cap[x.k]*((x.tr!=null&&x.tr<-0.1)?0.5:1), tol=PREC.tol[x.k];
+  const canal=(id,nome,atual,margem,med)=>{
+    if(!atual) return null;
+    const tetoV=atual*(1+cap), tetoC=med?med*(1+tol):null;
+    let alvoP=Math.min(Math.max(margem,atual), tetoV, tetoC??Infinity), rec=Math.max(atual, alvoP);
+    if(tetoC!=null && atual>tetoC*1.02 && (x.k==="que"||x.k==="cao")) rec=Math.max(tetoC, x.c/0.5); // acima do mercado e vendendo pouco: aproximar do mercado
+    rec=Math.abs(rec-atual)<0.05?atual:(rec>atual?p90(rec):Math.round(rec*10)/10);
+    const dims=[
+      {d:"Margem", k:margem>atual*1.005?"ate":"fav", v:margem, t:margem>atual*1.005?`pede R$ ${nf2.format(margem)} para ${id==="ifood"?"receber o mesmo que no balcão, depois das taxas":`CMV de ${pc(alvo,0)}`}`:`o preço atual já cobre ${id==="ifood"?"as taxas do marketplace":`o CMV-alvo de ${pc(alvo,0)}`}`},
+      {d:"Volume", k:cap>0?"fav":"ate", v:cap>0?tetoV:atual, t:cap>0?`aceita até R$ ${nf2.format(tetoV)} nesta rodada (${QUAD[x.k].n.toLowerCase()}${x.tr!=null&&x.tr<-0.1?", vendas caindo: degrau reduzido":""})`:`segurar o preço: ${QUAD[x.k].n.toLowerCase()}`},
+      med?{d:"Concorrência", k:atual<=tetoC?"fav":"ate", v:tetoC, t:`mediana dos concorrentes R$ ${nf2.format(med)} (estamos ${atual>=med?"+":""}${pc(atual/med-1,0)}); teto R$ ${nf2.format(tetoC)}`}
+         :{d:"Concorrência", k:null, v:null, t:"aguardando pesquisa de preços dos concorrentes"}
+    ];
+    return {id, nome, atual, rec, delta:rec-atual, dims};
+  };
+  const b=canal("proprio", X.propNome, x.v, x.c/alvo, C&&C.proprio);
+  const recB=b?Math.max(b.rec,x.v):x.v;
+  const i=taxa!=null?canal("ifood", X.ifNome, x.ifr, recB/(1-taxa), C&&C.ifood):null;
+  const imp=(b?b.delta*x.q*(1-X.wIf):0)+(i?i.delta*(1-taxa)*x.q*X.wIf:0);
+  return {alvo, taxa, cap, canais:[b,i].filter(Boolean), imp, conc:C};
+}
+const dimChip=d=>`<span class="pill ${d.k?"p-"+d.k:""}" title="${esc(d.t)}">${d.d}</span>`;
+function precoBloco(x,X){
+  const R=precoRec(x,X);
+  return `<div class="precos">${R.canais.map(c=>`<div class="pcan"><div class="pcab"><b>${esc(c.nome)}</b><span>R$ ${nf2.format(c.atual)} → <b class="${c.delta>0?"pos":""}">R$ ${nf2.format(c.rec)}</b>${c.delta?` <small class="dim">(${c.delta>0?"+":""}${pc(c.delta/c.atual,0)})</small>`:` <small class="dim">manter</small>`}</span></div>
+    <ul class="dims">${c.dims.map(d=>`<li><span class="dot" style="background:${d.k==="fav"?"var(--good)":d.k==="ate"?"var(--warn)":"var(--line)"}"></span><b>${d.d}:</b> ${esc(d.t)}</li>`).join("")}</ul></div>`).join("")}
+    <p class="src">Recomendação = o menor entre o que a margem pede, o que o volume aguenta e o teto da concorrência, nunca abaixo do preço atual (exceto item que vende pouco e está acima do mercado). ${R.imp>0?`Efeito estimado: <b class="pos">≈ ${brlK(R.imp)}/mês</b>, antes de qualquer reação no volume.`:""}</p></div>`;
+}
+function prodCard(x,X){
+  const it=X.itens, tot=it.reduce((s,y)=>s+Math.max(0,y.mcTot),0), rank=it.slice().sort((a,b)=>b.mcTot-a.mcTot).findIndex(y=>y.p===x.p)+1;
+  return `<div class="pcard"><div class="pc-top"><button class="btn" id="comVoltar">← Quadrantes</button><select id="comProdSel" aria-label="Produto">${it.slice().sort((a,b)=>a.p.localeCompare(b.p)).map(y=>`<option ${y.p===x.p?"selected":""}>${esc(y.p)}</option>`).join("")}</select></div>
+    <h3>${esc(x.p)} <span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 18%, transparent)">${QUAD[x.k].n}</span></h3>
+    <p class="dim">${QUAD[x.k].d}. ${QUAD[x.k].a}</p>
+    <div class="chart">${chart({labels:M,h:120,fmt:v=>nf0.format(v),active:X.P.m==="mes"?X.P.k:-1,bars:[{n:"Unidades",c:QUAD[x.k].c,v:M.map((_,k)=>x.qm[k]||null)}]})}</div>
+    <div class="mini">
+      <div><span>Unidades/mês</span><b>${nf0.format(x.q)}</b><small class="${x.tr==null?"dim":x.tr>=0?"pos":"neg"}">${x.tr==null?"sem comparação":(x.tr>=0?"+":"")+pc(x.tr,0)+" tendência"}</small></div>
+      <div><span>CMV balcão</span><b class="${x.cmv>0.35?"neg":""}">${pc(x.cmv)}</b><small class="dim">custo R$ ${nf2.format(x.c)}</small></div>
+      <div><span>Margem/un</span><b>R$ ${nf2.format(x.mcP)}</b><small class="dim">${x.mcI!=null?`${esc(X.ifNome)} R$ ${nf2.format(x.mcI)}`:"só canal próprio"}</small></div>
+      <div><span>Margem no mês</span><b>${brlK(x.mcTot)}</b><small class="dim">${rank}º de ${it.length} · ${pc(tot?Math.max(0,x.mcTot)/tot:0,0)} da categoria</small></div>
+    </div>
+    <h4>Preço recomendado</h4>${precoBloco(x,X)}
+    <a class="addlink" href="#relatorio" data-prefill="${esc(PAPEL_DRE&&PAPEL_DRE.cmv||"")}">+ criar ação para este produto</a></div>`;
+}
+function bindComercial(){
+  const s=document.getElementById("comCat"); if(s) s.onchange=()=>{ store.set("comCat",s.value); ui.comProd=null; ui.comQuad=null; render(); };
+  const v=document.getElementById("comVis"); if(v) v.onchange=()=>{ store.set("comVis",v.value); rerenderKeep(); };
+  const sel=p=>{ ui.comProd=p; ui.comQuad=null; rerenderKeep(); };
+  document.querySelectorAll("#main [data-prod]").forEach(el=>{ el.onclick=()=>sel(el.dataset.prod===ui.comProd?null:el.dataset.prod); el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.onclick(); } }; });
+  document.querySelectorAll("#main [data-quad]").forEach(el=>el.onclick=()=>{ ui.comQuad=ui.comQuad===el.dataset.quad?null:el.dataset.quad; ui.comProd=null; rerenderKeep(); });
+  const ps=document.getElementById("comProdSel"); if(ps) ps.onchange=()=>sel(ps.value);
+  const bv=document.getElementById("comVoltar"); if(bv) bv.onclick=()=>sel(null);
+}
+function bindPreco(){ const a=document.getElementById("cmvAlvo"); if(a) a.onchange=()=>{ const v=+a.value; if(v>=10&&v<=60){ store.set("cmvAlvo",v/100); rerenderKeep(); } }; }
+function precoSecao(sel){
+  const X=comercialDados(sel); if(!X||!X.itens.length||X.sel!==sel) return "";
+  const alvo=store.get("cmvAlvo",0.30), rows=X.itens.map(x=>({x,R:precoRec(x,X)})).sort((a,b)=>b.R.imp-a.R.imp), comC=rows.filter(r=>r.R.conc).length;
+  const imp=rows.reduce((s,r)=>s+Math.max(0,r.R.imp),0), sobem=rows.filter(r=>r.R.canais.some(c=>c.delta>0)).length;
+  const cel=c=>c?`${nf2.format(c.atual)} → <b class="${c.delta>0?"pos":c.delta<0?"neg":""}">${nf2.format(c.rec)}</b>`:"—";
+  return `<section class="panel"><h2>Precificação estratégica <small>${esc(sel)} · margem × volume × concorrência</small></h2>
+    <div class="dim3">
+      <div><b>1. Margem</b><span>Quanto o preço precisa ser para atingir o CMV-alvo no balcão e receber o mesmo no ${esc(X.ifNome)} depois das taxas.</span><label class="ctl"><span>CMV-alvo</span><input id="cmvAlvo" type="number" min="10" max="60" step="1" value="${Math.round(alvo*100)}" style="width:64px"> %</label></div>
+      <div><b>2. Volume</b><span>Quanto reajuste o produto aguenta, pela posição na matriz e pela tendência de vendas. Estrelas até 10%, burros de carga até 6%; quebra-cabeças e cães seguram o preço.</span></div>
+      <div><b>3. Concorrência</b><span>${comC?`${comC} produtos com pesquisa de preços: a recomendação respeita a mediana do mercado.`:`Ainda sem pesquisa de preços. Quando os preços dos concorrentes forem lançados, esta dimensão passa a limitar a recomendação.`}</span></div>
+    </div>
+    <p class="note">${sobem} de ${rows.length} itens com reajuste recomendado · efeito estimado <b class="pos">≈ ${brlK(imp)}/mês</b> (base: ${esc(X.txt)}), antes de reação no volume.</p>
+    <div class="tw"><table><thead><tr><th>Produto</th><th style="text-align:left">Quadrante</th><th>${esc(X.propNome)} (R$)</th><th>${esc(X.ifNome)} (R$)</th><th style="text-align:left">Dimensões</th><th>Efeito/mês</th></tr></thead><tbody>
+    ${rows.map(({x,R})=>{ const b=R.canais.find(c=>c.id==="proprio"), i=R.canais.find(c=>c.id==="ifood"), ds=(i||b).dims;
+      return `<tr><td>${esc(x.p)}</td><td style="text-align:left"><span class="pill" style="background:color-mix(in srgb, ${QUAD[x.k].c} 16%, transparent)">${QUAD[x.k].n}</span></td><td>${cel(b)}</td><td>${cel(i)}</td><td style="text-align:left">${ds.map(dimChip).join(" ")}</td><td class="${R.imp>0?"pos":"dim"}">${R.imp>0?brlK(R.imp):"—"}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <p class="src">Passe o mouse sobre cada dimensão para ver o motivo. No Painel comercial, clique no produto da matriz para ver a recomendação detalhada por canal.</p></section>`;
+}
