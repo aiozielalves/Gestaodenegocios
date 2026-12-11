@@ -608,7 +608,7 @@ function updateCounts(){
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
     if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
-  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(CFG&&CFG.empresa&&["caixa","cmv","produtos","balanco","comercial"].includes(curRoute())) rerenderKeep(); });
+  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(["caixa","cmv","produtos","balanco","comercial"].includes(curRoute())) rerenderKeep(); });
 })();
 function onConfig(){
   const c=LIVE.cfgDocs||{}; const first=!LIVE.cfgLoaded; LIVE.cfgLoaded=true;
