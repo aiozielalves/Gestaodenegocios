@@ -3,13 +3,15 @@
     <div class="brand"><b id="brandEmp">Gestão de Negócios</b><span id="brandSub">Gestão de Negócios</span></div>
     <div class="navgrp nav">
       <a href="#relatorio">Painel de gestão</a>
-      <a href="#dre">DRE &amp; desvios</a>
+    </div>
+    <div class="navgrp nav"><h6>Demonstrativos</h6>
+      <a href="#dre">DRE</a>
+      <a href="#balanco">Balanço</a>
       <a href="#canais" id="navCanais">Canais de venda</a>
     </div>
     <div class="navgrp nav"><h6>Orçamento</h6>
       <a href="#orcamento">Planejamento</a>
       <a href="#realizacao">Realização</a>
-      <a href="#acompanhamento">Orçado × realizado</a>
     </div>
     <div class="navgrp nav" id="navSnap"><h6>Operação (planilha)</h6>
       <a href="#produtos">Cardápio &amp; preços</a>
@@ -148,7 +150,7 @@ V.dre = () => {
     }
   });
   const thead = mode==="mes" ? `<tr><th>Linha do DRE</th><th>Real ${M[mes]}</th><th>Plano ${M[mes]}</th><th>Desvio R$</th><th>Desvio %</th><th>Farol</th><th style="text-align:left">Leitura / ação sugerida</th><th>Real acum.</th><th>Farol acum.</th></tr>` : `<tr><th>Linha do DRE</th>${M.map(m=>`<th>${m}</th>`).join("")}<th>Ano</th></tr>`;
-  return head(`DRE gerencial & análise de desvios — ${ANO}`, "Realizado × orçado por linha, com farol automático. Os limites são editáveis e recalculam tudo na hora.", `<div class="ctl"><div class="seg" role="group" aria-label="Visão"><button id="mMes" aria-pressed="${mode==="mes"}" ${lastClosed<0?"disabled":""}>Mês</button><button id="mAno" aria-pressed="${mode==="ano"}" ${lastClosed<0?"disabled":""}>Realizado no ano</button><button id="mOrc" aria-pressed="${mode==="orc"}">Orçado no ano</button></div>${mode==="mes"?mesSel():`<div class="ctl">${anoSel()}</div>`}</div>`) +
+  return head(`Demonstrativo de resultado (DRE) — ${ANO}`, "Realizado × orçado por linha, com farol automático. Os limites são editáveis e recalculam tudo na hora.", `<div class="ctl"><div class="seg" role="group" aria-label="Visão"><button id="mMes" aria-pressed="${mode==="mes"}" ${lastClosed<0?"disabled":""}>Mês</button><button id="mAno" aria-pressed="${mode==="ano"}" ${lastClosed<0?"disabled":""}>Realizado no ano</button><button id="mOrc" aria-pressed="${mode==="orc"}">Orçado no ano</button></div>${mode==="mes"?mesSel():`<div class="ctl">${anoSel()}</div>`}</div>`) +
   `<section class="panel"><h2>Parâmetros do farol</h2>
     <div class="ctl" style="gap:16px">
       <label>Atenção acima de <input type="number" id="pAmar" step="1" value="${Math.round(P.amar*100)}"> %</label>
@@ -222,6 +224,30 @@ V.cmv = () => {
     <p class="src">Fonte: <code>Insumos - CMV</code> (compras do <code>Entrada - Fluxo de Caixa</code>, consumo do <code>Real. Orçamento</code>) e quantidades do <code>Entrada - Saipos</code>.</p></section>`;
 };
 
+/* ---------- Balanço patrimonial (estrutura; saldos preenchidos à medida que a empresa informa) ---------- */
+V.balanco = () => {
+  const F=LIVE.snap&&LIVE.snap.fluxo, sf=F?line(F,"Saldo Final"):null;
+  let km=-1; if(sf) for(let k=11;k>=0;k--){ if(closed[k]&&sf.r[k]){ km=k; break; } }
+  const caixa = km>=0 ? sf.r[km] : null;
+  const ni=`<span class="dim">a informar</span>`;
+  const row=(n,v,fonte)=>`<tr><td>${n}</td><td>${v==null?ni:brl(v)}</td><td class="dim" style="text-align:left">${fonte}</td></tr>`;
+  return head(`Balanço — ${ANO}`, "O que a empresa tem (ativo), o que deve (passivo) e o que sobra para os sócios (patrimônio líquido).", `<div class="ctl">${anoSel()}</div>`) +
+  `<section class="grid g2">
+    <div class="panel"><h2>Ativo <small>bens e direitos</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th>Saldo</th><th style="text-align:left">Origem</th></tr></thead><tbody>
+      ${row("Caixa e bancos", caixa, km>=0?`saldo final de ${MF[km].toLowerCase()} no Fluxo de caixa`:"Fluxo de caixa")}
+      ${row("Recebíveis de apps (iFood, Anota Aí)", null, "repasses a receber no fim do mês")}
+      ${row("Estoque de insumos", null, "contagem de estoque do fim do mês")}
+      ${row("Máquinas, equipamentos e instalações", null, "lista de bens e valor de compra")}
+    </tbody></table></div></div>
+    <div class="panel"><h2>Passivo e patrimônio <small>obrigações e capital dos sócios</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th>Saldo</th><th style="text-align:left">Origem</th></tr></thead><tbody>
+      ${row("Fornecedores a pagar", null, "contas a pagar em aberto")}
+      ${row("Salários, encargos e impostos a pagar", null, "folha e guias do mês seguinte")}
+      ${row("Empréstimos e financiamentos", null, "saldo devedor nos contratos (BNB, máquinas)")}
+      ${row("Patrimônio líquido", null, "ativo − passivo")}
+    </tbody></table></div></div>
+  </section>
+  <section class="panel"><p class="note">O balanço fica completo quando a empresa informar, no fechamento, os saldos de fim de mês marcados como <i>a informar</i>. Com ele, o painel passa a mostrar liquidez (folga para pagar as contas de curto prazo) e endividamento.</p></section>`;
+};
 V.caixa = () => {
   if (!LIVE.snap) return snapVazio("Fluxo de caixa");
   const D=LIVE.snap;
@@ -327,7 +353,7 @@ function subPlanContas(ano){
 }
 let _mt=null, lastLocalWrite=0;
 function onModel(){ clearTimeout(_mt); _mt=setTimeout(()=>{ if(!(CFG&&CFG.empresa&&CFG.estrutura)) return; refreshModel(); const r=curRoute();
-  if (["painel","dre","canais","acompanhamento","orcamento","realizacao","arquitetura","acoes","config","relatorio"].includes(r)){
+  if (["painel","dre","balanco","canais","acompanhamento","orcamento","realizacao","arquitetura","acoes","config","relatorio"].includes(r)){
     const ae=document.activeElement; const typing = Date.now()-lastLocalWrite>1500 && ae && ae.closest && ae.closest("#main") && /INPUT|TEXTAREA/.test(ae.tagName);
     if (editingCell || typing || (r==="realizacao" && (IMP.lines.length||IMP.files.length)) ) { if (r==="realizacao"){ const h=document.getElementById("impHist"); if(h) {} } return; }
     rerenderKeep();
@@ -487,7 +513,7 @@ V.arquitetura = () => {
     </div>
     <div class="stage"><h3>3 · Leituras para decisão</h3>
       ${node("out","Orçado × realizado","Centro de custo e conta, mês e acumulado")}
-      ${node("out","Farol de desvios","DRE & desvios, limites editáveis")}
+      ${node("out","Farol de desvios","DRE e Painel de gestão, limites editáveis")}
       ${node("out","Plano de ação","Ações por linha do DRE")}
       ${node("out","Governança","Pendências e conferências")}
     </div></div></section>
@@ -508,7 +534,7 @@ V.arquitetura = () => {
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
 const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="config" || r==="inicio";
-const curRoute = () => { let h=location.hash.slice(1); if (h==="painel") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
+const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
 function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
 function refreshModel(){
   const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);

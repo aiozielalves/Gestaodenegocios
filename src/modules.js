@@ -93,10 +93,8 @@ function bindOrcamento(){
 let editingCell=null;
 
 /* ================= Acompanhamento (orçado × realizado por centro de custo e conta) ================= */
-V.acompanhamento = () => {
+function acompDados(){
   const {R, closed: cl, imp} = realYear(ANO), {P} = planYear(ANO);
-  if (!cl.some(Boolean)) return head(`Orçado × realizado ${ANO}`, "Acompanhamento do orçamento por centro de custo e conta.", `<div class="ctl">${anoSel()}</div>`) +
-    `<div class="empty">Ainda não há mês realizado em ${ANO}. Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>.</div>`;
   const ytd = (a,i) => a.slice(0,i+1).reduce((s,x,k)=>s+(cl[k]?x:0),0);
   let rows="", alertas=[];
   for (const [g,gn] of GRUPOS){
@@ -113,11 +111,20 @@ V.acompanhamento = () => {
     }
   }
   alertas.sort((a,b)=>a.f.eff-b.f.eff);
-  return head(`Orçado × realizado — ${MF[mes]} ${ANO}`, "Cada centro de custo e conta contra o orçamento do mês e do acumulado do ano. Abra um centro de custo para ver as contas.", mesSel()) +
-  `${alertas.length?`<section class="panel"><h2>Contas com desvio crítico <small>${MF[mes]}</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th style="text-align:left">Centro de custo</th><th>Orçado</th><th>Realizado</th><th>Efeito no resultado</th></tr></thead><tbody>${alertas.slice(0,8).map(a=>`<tr><td>${esc(a.c.n)}</td><td style="text-align:left;font-family:var(--f-body)">${esc(GN[a.g])}</td><td class="dim">${brl(a.f.dv>0&&a.g!=="rec"?P_(a.c.id):P_(a.c.id))}</td><td>${brl(R[a.c.id][mes])}</td><td class="neg">${brl(a.f.eff)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
-  <section class="panel"><div class="tw"><table><thead><tr><th>Centro de custo / conta</th><th>Orçado ${M[mes]}</th><th>Realizado ${M[mes]}</th><th>Desvio</th><th>Farol</th><th>Orçado acum.</th><th>Realizado acum.</th><th>Farol acum.</th><th style="text-align:left">Uso do orçamento anual</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="src">Orçado: módulo Planejamento (${planCfg(ANO).status==="aprovado"?"aprovado":"rascunho"}). Realizado: histórico importado e arquivos conferidos. Farol com os limites definidos em DRE &amp; desvios.</p></section>`;
+  return {rows, alertas, R};
+}
+V.acompanhamento = () => {
+  const {R, closed: cl} = realYear(ANO);
+  if (!cl.some(Boolean)) return head(`Orçado × realizado ${ANO}`, "Acompanhamento do orçamento por centro de custo e conta.", `<div class="ctl">${anoSel()}</div>`) +
+    `<div class="empty">Ainda não há mês realizado em ${ANO}. Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>.</div>`;
+  return head(`Orçado × realizado — ${MF[mes]} ${ANO}`, "Cada centro de custo e conta contra o orçamento do mês e do acumulado do ano. Abra um centro de custo para ver as contas.", mesSel()) + acompBody();
 };
+function acompBody(){
+  const {rows, alertas, R} = acompDados();
+  return `${alertas.length?`<section class="panel"><h2>Contas com desvio crítico <small>${MF[mes]}</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th style="text-align:left">Centro de custo</th><th>Orçado</th><th>Realizado</th><th>Efeito no resultado</th></tr></thead><tbody>${alertas.slice(0,8).map(a=>`<tr><td>${esc(a.c.n)}</td><td style="text-align:left;font-family:var(--f-body)">${esc(GN[a.g])}</td><td class="dim">${brl(a.f.dv>0&&a.g!=="rec"?P_(a.c.id):P_(a.c.id))}</td><td>${brl(R[a.c.id][mes])}</td><td class="neg">${brl(a.f.eff)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+  <section class="panel"><h2>Orçado × realizado <small>por centro de custo · abra um centro de custo para ver as contas</small></h2><div class="tw"><table><thead><tr><th>Centro de custo / conta</th><th>Orçado ${M[mes]}</th><th>Realizado ${M[mes]}</th><th>Desvio</th><th>Farol</th><th>Orçado acum.</th><th>Realizado acum.</th><th>Farol acum.</th><th style="text-align:left">Uso do orçamento anual</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="src">Orçado: módulo Planejamento (${planCfg(ANO).status==="aprovado"?"aprovado":"rascunho"}). Realizado: histórico importado e arquivos conferidos. Farol com os limites definidos em DRE.</p></section>`;
+}
 const P_MIN = () => P.min;
 const P_ = id => planYear(ANO).P[id][mes];
 function bindAcomp(){

@@ -51,30 +51,16 @@ function diagnostico(){
 }
 V.relatorio = () => {
   if (lastClosed<0) return semRealizado("Painel de gestão");
-  const X=diagnostico(), L=leitura(X), O=orcExec(X.i);
+  const X=diagnostico();
   const sc = X.score>=70?"fav":X.score>=45?"ate":"cri";
-  const maxE=Math.max(1,...O.map(o=>Math.abs(o.f.eff)));
+  const saude=`<div class="panel kpi kscore"><span class="lab">Índice de saúde</span><span class="val">${X.score}<small>/100</small></span><span class="sub"><span class="pill p-${sc}">${sc==="fav"?"ok":sc==="cri"?"crítico":"atenção"}</span> média dos indicadores ao lado</span></div>`;
   return head(`Painel de gestão — ${MF[mes]} ${ANO}`, "", `<div class="ctl">${mesSel()}<button class="btn" id="relBaixar">Baixar relatório</button></div>`) +
-  `<section class="panel verdict"><div class="vhead"><div class="vbody"><span class="lab">Conclusão do mês</span><h2 class="vtitle">${esc(X.veredito)}${X.vsOrc?`, ${esc(X.vsOrc)}`:""}.</h2>
-     <ul class="insights">${L.map(l=>`<li class="in-${l.k}"><b>${esc(l.t)}</b> ${esc(l.d)}</li>`).join("")}</ul></div>
-     <div class="score p-${sc}" title="Índice de saúde: média do placar abaixo"><b>${X.score}</b><span>saúde</span></div></div></section>
-  <section class="grid g4">${X.placar.map(p=>`<div class="panel kpi"><span class="lab">${esc(p.n)}</span><span class="val">${p.v}</span><span class="sub"><span class="pill p-${p.k}">${p.k==="fav"?"ok":p.k==="cri"?"crítico":"atenção"}</span> ${esc(p.d)}</span></div>`).join("")}</section>
+  `<section class="grid g3">${saude}${X.placar.map(p=>`<div class="panel kpi"><span class="lab">${esc(p.n)}</span><span class="val">${p.v}</span><span class="sub"><span class="pill p-${p.k}">${p.k==="fav"?"ok":p.k==="cri"?"crítico":"atenção"}</span> ${esc(p.d)}</span></div>`).join("")}</section>
   <section class="panel"><h2>Resultado mês a mês <small>lucro líquido realizado × orçado em ${ANO} · clique num mês para analisá-lo</small></h2>
     <div class="chart reschart">${resChart(X)}</div>
     ${legend([["Lucro","var(--good)"],["Prejuízo","var(--bad)"],["Orçado","var(--muted)"]])}
   </section>
-  <section class="grid g2">
-    <div class="panel"><h2>Prioridades <small>em ordem de impacto</small></h2>
-      <ol class="prio">${X.C.slice(0,5).map(c=>`<li class="pr-${c.k}"><b>${esc(c.t)}</b><span>${esc(c.a)}</span>${c.cat&&CATS.includes(c.cat)&&c.k!=="fav"?`<a class="addlink" href="#acoes" data-prefill="${esc(c.cat)}">+ criar ação</a>`:""}</li>`).join("")}</ol>
-    </div>
-    <div class="panel"><h2>Orçado × realizado <small>efeito de cada centro de custo no resultado de ${MF[X.i].toLowerCase()}</small></h2>
-      <div class="oexec">${O.map(o=>{ const w=(Math.abs(o.f.eff)/maxE*50).toFixed(1), pos=o.f.eff>=0;
-        return `<div class="orow"><span class="on">${esc(o.n)}</span><span class="ob" title="Orçado ${brl(o.p)} · realizado ${brl(o.r)}"><i class="${pos?"up":"dn"} k-${o.f.k}" style="width:${w}%"></i></span><span class="ov ${pos?"pos":o.f.k==="cri"||o.f.k==="ate"?"neg":""}">${pos?"+":"−"}${brlK(Math.abs(o.f.eff)).replace("−","")}</span><span class="ou" title="${pc(o.uso)} do orçamento anual já realizado"><span class="bar"><span style="width:${Math.min(100,o.uso*100).toFixed(1)}%;${o.uso>1&&!o.rev?"background:var(--bad)":""}"></span></span></span></div>`; }).join("")}
-        <div class="orow ohead"><span></span><span class="ob lbl"><em>pior que o orçado</em><em>melhor</em></span><span></span><span class="ou lbl">uso do orçamento do ano</span></div>
-      </div>
-      <a class="addlink" href="#acompanhamento">Abrir Orçado × realizado completo →</a>
-    </div>
-  </section>`;
+  ${acompBody()}`;
 };
 /* Gráfico do resultado: uma barra por mês (verde lucro, vermelho prejuízo), traço do orçado, mês em análise destacado; clique troca o mês. */
 function resChart(X){
@@ -96,33 +82,8 @@ function resChart(X){
     s+=`<text x="${cx}" y="${h-8}" text-anchor="middle" ${sel?'font-weight="700"':""}>${M[k]}</text></g>`; }
   return s+"</svg>";
 }
-/* Leitura estratégica: junta em frases curtas o que as outras telas mostram (resultado, causas, margem, canais, folga, preços). */
-function leitura(X){
-  const out=[], i=X.i, cl=closed;
-  const falt=M.map((m,k)=>k).filter(k=>k<=i&&!cl[k]);
-  out.push({k:X.ytdLL>=X.ytdLLP?"fav":"ate", t:"No ano:", d:`resultado ${brlK(X.ytdLL)} contra ${brlK(X.ytdLLP)} orçados e receita ${brlK(X.ytdRB)} (${X.ytdRBP?(X.ytdRB>=X.ytdRBP?"+":"")+pc((X.ytdRB-X.ytdRBP)/X.ytdRBP):"sem orçamento"}).${falt.length?` Atenção: ${falt.map(k=>MF[k].toLowerCase()).join(", ")} sem realizado, fora do acumulado.`:""}`});
-  const O=orcExec(i).filter(o=>Math.abs(o.f.eff)>=P.min);
-  const ganhos=O.filter(o=>o.f.eff>0).sort((a,b)=>b.f.eff-a.f.eff).slice(0,2), perdas=O.filter(o=>o.f.eff<0).sort((a,b)=>a.f.eff-b.f.eff).slice(0,2);
-  if (ganhos.length||perdas.length) out.push({k:perdas.length&&(!ganhos.length||-perdas[0].f.eff>ganhos[0].f.eff)?"ate":"fav", t:"O que explica o mês:", d:[ganhos.length?`a favor, ${ganhos.map(o=>`${o.n} +${brlK(o.f.eff)}`).join(" e ")}`:"", perdas.length?`contra, ${perdas.map(o=>`${o.n} −${brlK(-o.f.eff).replace("−","")}`).join(" e ")}`:""].filter(Boolean).join("; ")+" frente ao orçado."});
-  const mcH=X.prev.length?X.prev.reduce((s,k)=>s+(X.rbs[k]?line(X.dR,"LUCRO BRUTO").v[k]/X.rbs[k]:0),0)/X.prev.length:null;
-  out.push({k:X.mc>=P.mc?"fav":X.mc>=P.mc-0.05?"ate":"cri", t:"Margem:", d:`cada R$ 100 vendidos deixam R$ ${nf1.format(X.mc*100)} para pagar a estrutura (meta R$ ${nf1.format(P.mc*100)}${mcH!=null?`, média recente R$ ${nf1.format(mcH*100)}`:""}). CMV em ${pc(X.cmvp)} da receita.`});
-  if (X.ch.length>1){
-    const mcC=c=>c.r?c.lb/c.r:0, big=X.ch.slice().sort((a,b)=>b.r-a.r)[0], best=X.ch.slice().sort((a,b)=>mcC(b)-mcC(a))[0];
-    if (best!==big && mcC(best)>mcC(big)) out.push({k:"ate", t:"Canais:", d:`${big.n} traz ${pc(X.tch?big.r/X.tch:0,0)} da receita com margem de ${pc(mcC(big))}; ${best.n} deixa ${pc(mcC(best))}. Levar 10% das vendas do ${big.n} para o ${best.n} soma cerca de ${brlK(0.1*big.r*(mcC(best)-mcC(big)))} de margem por mês.`});
-  }
-  if (X.pe!=null) out.push({k:X.ms>=0.15?"fav":X.ms>=0.05?"ate":"cri", t:"Folga:", d:X.ms>=0?`o ponto de equilíbrio é ${brlK(X.pe)}; a receita pode cair ${pc(X.ms)} antes de virar prejuízo.`:`faltaram ${brlK(X.pe-X.rb)} de receita para cobrir a estrutura (ponto de equilíbrio ${brlK(X.pe)}).`});
-  const port=(LIVE.snap&&LIVE.snap.port)||[], comSug=port.filter(p=>p.sug), abaixo=comSug.filter(p=>p.def<0).sort((a,b)=>a.def-b.def);
-  if (abaixo.length) out.push({k:abaixo.length/comSug.length>0.5?"ate":"med", t:"Preços:", d:`${abaixo.length} de ${comSug.length} itens do cardápio estão no iFood abaixo do preço que mantém a margem (maior diferença: ${abaixo[0].p}, R$ ${nf2.format(-abaixo[0].def)} por unidade).`});
-  return out;
-}
-function orcExec(i){
-  const {R}=realYear(ANO), {P:Pl}=planYear(ANO);
-  return GRUPOS.map(([g,gn])=>{ const rev=grupoPapel(g)==="receita", gr=grpSum(R,g), gp=grpSum(Pl,g), anoP=gp.reduce((s,x)=>s+x,0);
-    const ytdR=gr.slice(0,i+1).reduce((s,x,k)=>s+(closed[k]?x:0),0);
-    return {g, n:gn, rev, r:gr[i], p:gp[i], f:farol(rev?"RECEITA":"(-) x",gr[i],gp[i],rev), uso:anoP?ytdR/anoP:0}; })
-    .filter(o=>o.r||o.p).sort((a,b)=>Math.abs(b.f.eff)-Math.abs(a.f.eff));
-}
 function bindRelatorio(){
+  bindAcomp();
   document.querySelectorAll("[data-rmes]").forEach(g=>{ const go=()=>{ mes=+g.dataset.rmes; mesEscolhido=true; render(); }; g.onclick=go; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
   const bx=document.getElementById("relBaixar");
   if (bx) bx.onclick=async()=>{
