@@ -292,11 +292,12 @@ V.caixa = () => {
     ${kpi(`Saldo em ${MF[ult].toLowerCase()}`, brlK(sf[ult]), folego!=null?`cobre ${nf0.format(folego)} dias de pagamentos`:"", folego==null?null:folego>=15?"fav":folego>=7?"ate":"cri")}
     ${kpi("Geração de caixa no período", brlK(ger), `entradas ${brlK(totR)} − saídas ${brlK(-totP)}`, ger>=0?"fav":"cri")}
     ${kpi("Menor saldo", brlK(sf[minK]), `em ${MF[minK].toLowerCase()}`, sf[minK]>=0?(sf[minK]<diaPag*7?"ate":"fav"):"cri")}
-    ${kpi("Maior saída", grupos[0]?esc(grupos[0].n):"—", grupos[0]?`${brlK(-grupos[0].v)} · ${pc(grupos[0].v/totP,0)} das saídas`:"", null)}
+    ${kpi("Maior saída", grupos[0]?brlK(-grupos[0].v):"—", grupos[0]?`${esc(grupos[0].n)} · ${pc(grupos[0].v/totP,0)} das saídas`:"", null)}
   </section>
-  <section class="panel"><h2>Entradas, saídas e saldo <small>por mês</small></h2>
-    <div class="chart">${chart({labels:M,bars:[{n:"Entradas",c:"var(--good)",v:M.map((_,k)=>mv[k]?rec[k]:null)},{n:"Saídas",c:"var(--bad)",v:M.map((_,k)=>mv[k]?pag[k]:null)}],lines:[{n:"Geração do mês",c:"var(--warn)",v:M.map((_,k)=>mv[k]?rec[k]+pag[k]:null)},{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div>
-    ${legend([["Entradas","var(--good)"],["Saídas","var(--bad)"],["Geração do mês (entradas − saídas)","var(--warn)"],["Saldo final","var(--accent)"]])}</section>
+  <section class="grid g2">
+    <div class="panel"><h2>Saldo de caixa no fim do mês</h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Saldo final",c:"var(--accent)",v:M.map((_,k)=>mv[k]?sf[k]:null)}]})}</div></div>
+    <div class="panel"><h2>Geração de caixa do mês <small>entradas − saídas</small></h2><div class="chart">${chart({labels:M,h:210,bars:[{n:"Gerou caixa",c:"var(--good)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]>=0?gerM[ks.indexOf(k)]:null)},{n:"Consumiu caixa",c:"var(--bad)",v:M.map((_,k)=>mv[k]&&gerM[ks.indexOf(k)]<0?gerM[ks.indexOf(k)]:null)}]})}</div>${legend([["Gerou caixa","var(--good)"],["Consumiu caixa","var(--bad)"]])}</div>
+  </section>
   <section class="panel"><h2>Para onde foi o dinheiro <small>cascata de ${MF[k0].toLowerCase()} a ${MF[ult].toLowerCase()}: do saldo inicial ao saldo final</small></h2>
     <div class="chart">${casc}</div></section>
   <details class="panel"><summary><b>Detalhe por grupo do plano de contas</b> <small class="dim">valores realizados por mês</small></summary><div class="tw"><table><thead><tr><th>Grupo</th>${ks.map(k=>`<th>${M[k]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
