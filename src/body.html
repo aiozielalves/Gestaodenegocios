@@ -12,7 +12,7 @@
     <div class="navgrp nav"><h6>Comercial</h6>
       <a href="#canais" id="navCanais">Canais de venda</a>
     </div>
-    <div class="navgrp nav"><h6>Portfólio e eficiência operacional</h6>
+    <div class="navgrp nav"><h6>Operação</h6>
       <a href="#produtos" class="snapnav">Cardápio &amp; preços</a>
       <a href="#cmv" class="snapnav">CMV</a>
     </div>
@@ -366,7 +366,7 @@ function updateCounts(){
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
     if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
-  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); });
+  db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(CFG&&CFG.empresa&&["caixa","cmv","produtos","balanco"].includes(curRoute())) rerenderKeep(); });
 })();
 function onConfig(){
   const c=LIVE.cfgDocs||{}; const first=!LIVE.cfgLoaded; LIVE.cfgLoaded=true;
