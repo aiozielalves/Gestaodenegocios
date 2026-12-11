@@ -5,7 +5,7 @@ const SUPA = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd
 const shell = rd("src/shell.html");
 const gateCss = rd("src/gate.css");
 let body = rd("src/body.html");
-for (const [ph, f] of [["/*__ENGINE__*/","engine.js"],["/*__MODULES__*/","modules.js"],["/*__REALIZACAO__*/","realizacao.js"],["/*__SAIPOS__*/","saipos.js"],["/*__RELATORIO__*/","relatorio.js"]]) {
+for (const [ph, f] of [["/*__ENGINE__*/","engine.js"],["/*__MODULES__*/","modules.js"],["/*__REALIZACAO__*/","realizacao.js"],["/*__SAIPOS__*/","saipos.js"],["/*__RELATORIO__*/","relatorio.js"],["/*__COMERCIAL__*/","comercial.js"]]) {
   let src = rd("src/" + f).replace('if (typeof module!=="undefined") module.exports=SAIPOS;', "");
   if (f === "modules.js") src += "\n" + rd("src/setup.js");
   body = body.replace(ph, () => src);
