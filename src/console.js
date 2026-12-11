@@ -191,7 +191,7 @@ V.metodo = () => head("Método e rotina", "O que a plataforma aplica em cada cli
     <li><b>Orçamento anual</b><span>Projeção pelo histórico (média da janela, sazonal, % da receita), calibrada conta a conta e aprovada pelo administrador.</span></li>
     <li><b>Fechamento mensal (até o 5º dia útil)</b><span>Arquivos do mês em Realização: faturamento dos canais, Conta Azul, Saipos e comprovantes. A IA classifica, a equipe confere e grava.</span></li>
     <li><b>Orçado × realizado e farol</b><span>Desvios por centro de custo e conta, no mês e no acumulado; crítico vira ação.</span></li>
-    <li><b>Relatório estratégico</b><span>Veredito, placar de saúde, ponto de equilíbrio, prioridades e análise do conselheiro. Base da reunião mensal de gestão.</span></li>
+    <li><b>Painel de gestão</b><span>Conclusão do mês, placar de saúde, prioridades e orçado × realizado por centro de custo. Base da reunião mensal de gestão.</span></li>
     <li><b>Governança</b><span>Pendências e plano de ação com dono, prazo e ganho estimado, revistos a cada reunião.</span></li></ol></section>
   <section class="panel"><h2>Indicadores do placar</h2><div class="tw"><table><tbody>
     <tr><td>Margem de contribuição</td><td class="wrap">(receita − impostos − CMV) ÷ receita. Meta definida por empresa.</td></tr>

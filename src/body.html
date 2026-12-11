@@ -1,9 +1,8 @@
 <div class="app">
   <nav class="rail" aria-label="Módulos">
     <div class="brand"><b id="brandEmp">Gestão de Negócios</b><span id="brandSub">Gestão de Negócios</span></div>
-    <div class="navgrp nav"><h6>Resultado</h6>
-      <a href="#relatorio">Relatório estratégico</a>
-      <a href="#painel">Visão geral</a>
+    <div class="navgrp nav">
+      <a href="#relatorio">Painel de gestão</a>
       <a href="#dre">DRE &amp; desvios</a>
       <a href="#canais" id="navCanais">Canais de venda</a>
     </div>
@@ -89,7 +88,7 @@ function chart({labels, bars=[], lines=[], h=230, fmt=brlK, active=-1}){
 const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
 const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
 const mesSel = () => `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]?"":"disabled"}>${MF[i]}${closed[i]?"":" (não fechado)"}</option>`).join("")}</select></div>`;
-const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1><p>${p}</p></div>${ctl}</header>`;
+const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div>${ctl}</header>`;
 const nulls = v => v.map((x,i)=>closed[i]?x:null);
 const snapVazio = t => head(t, "Este módulo mostra dados operacionais importados da planilha da empresa.") + `<div class="empty">Esta empresa ainda não tem dados operacionais importados.</div>`;
 
@@ -297,8 +296,7 @@ function updateCounts(){
   db.collection("planos").onSnapshot(s=>{ LIVE.planos=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.planVer++; anosDisponiveis().forEach(subPlanContas); onModel(); });
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
-  db.collection("relatorios").onSnapshot(s=>{ LIVE.rels=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); if(curRoute()==="relatorio"&&!document.querySelector("#relGerar:disabled")) rerenderKeep(); });
-  if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
+    if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
   db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); });
 })();
 function onConfig(){
@@ -510,7 +508,7 @@ V.arquitetura = () => {
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
 const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="config" || r==="inicio";
-const curRoute = () => { const h=location.hash.slice(1); if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
+const curRoute = () => { let h=location.hash.slice(1); if (h==="painel") h="relatorio"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
 function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
 function refreshModel(){
   const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
