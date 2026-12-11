@@ -88,10 +88,10 @@ function resChart(X){
   for(let k=0;k<12;k++){ const cx=Lm+gw*k+gw/2, on=closed[k], sel=k===X.i;
     s+=`<g class="rbar${on?" on":""}" ${on?`data-rmes="${k}" tabindex="0" role="button" aria-label="${MF[k]}: ${brl(ll[k])}"`:""}>`;
     s+=`<rect x="${Lm+gw*k+2}" y="${T}" width="${gw-4}" height="${ih}" fill="${sel?"var(--accent-soft)":"transparent"}" opacity=".7"/>`;
+    if(llP[k]) s+=`<line x1="${cx-bw/2-4}" x2="${cx+bw/2+4}" y1="${y(llP[k])}" y2="${y(llP[k])}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>`;
     if(on){ const y0=y(0),y1=y(ll[k]); s+=`<rect x="${cx-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1.5,Math.abs(y1-y0))}" rx="3" fill="${ll[k]>=0?"var(--good)":"var(--bad)"}"/>`;
       s+=`<text x="${cx}" y="${ll[k]>=0?Math.min(y0,y1)-5:Math.max(y0,y1)+12}" text-anchor="middle" class="rv${sel?" sel":""}">${af(ll[k])}</text>`; }
     else if(k<=lastClosed) s+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" class="rv nd">sem dados</text>`;
-    if(llP[k]) s+=`<line x1="${cx-bw/2-4}" x2="${cx+bw/2+4}" y1="${y(llP[k])}" y2="${y(llP[k])}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>`;
     s+=`<title>${MF[k]}: ${on?`lucro ${brl(ll[k])}`:"sem realizado"}${llP[k]?` · orçado ${brl(llP[k])}`:""}</title>`;
     s+=`<text x="${cx}" y="${h-8}" text-anchor="middle" ${sel?'font-weight="700"':""}>${M[k]}</text></g>`; }
   return s+"</svg>";
@@ -103,7 +103,7 @@ function leitura(X){
   out.push({k:X.ytdLL>=X.ytdLLP?"fav":"ate", t:"No ano:", d:`resultado ${brlK(X.ytdLL)} contra ${brlK(X.ytdLLP)} orçados e receita ${brlK(X.ytdRB)} (${X.ytdRBP?(X.ytdRB>=X.ytdRBP?"+":"")+pc((X.ytdRB-X.ytdRBP)/X.ytdRBP):"sem orçamento"}).${falt.length?` Atenção: ${falt.map(k=>MF[k].toLowerCase()).join(", ")} sem realizado, fora do acumulado.`:""}`});
   const O=orcExec(i).filter(o=>Math.abs(o.f.eff)>=P.min);
   const ganhos=O.filter(o=>o.f.eff>0).sort((a,b)=>b.f.eff-a.f.eff).slice(0,2), perdas=O.filter(o=>o.f.eff<0).sort((a,b)=>a.f.eff-b.f.eff).slice(0,2);
-  if (ganhos.length||perdas.length) out.push({k:perdas.length&&(!ganhos.length||-perdas[0].f.eff>ganhos[0].f.eff)?"ate":"fav", t:"O que explica o mês:", d:[ganhos.length?`a favor, ${ganhos.map(o=>`${o.n.toLowerCase()} +${brlK(o.f.eff)}`).join(" e ")}`:"", perdas.length?`contra, ${perdas.map(o=>`${o.n.toLowerCase()} −${brlK(-o.f.eff).replace("−","")}`).join(" e ")}`:""].filter(Boolean).join("; ")+" frente ao orçado."});
+  if (ganhos.length||perdas.length) out.push({k:perdas.length&&(!ganhos.length||-perdas[0].f.eff>ganhos[0].f.eff)?"ate":"fav", t:"O que explica o mês:", d:[ganhos.length?`a favor, ${ganhos.map(o=>`${o.n} +${brlK(o.f.eff)}`).join(" e ")}`:"", perdas.length?`contra, ${perdas.map(o=>`${o.n} −${brlK(-o.f.eff).replace("−","")}`).join(" e ")}`:""].filter(Boolean).join("; ")+" frente ao orçado."});
   const mcH=X.prev.length?X.prev.reduce((s,k)=>s+(X.rbs[k]?line(X.dR,"LUCRO BRUTO").v[k]/X.rbs[k]:0),0)/X.prev.length:null;
   out.push({k:X.mc>=P.mc?"fav":X.mc>=P.mc-0.05?"ate":"cri", t:"Margem:", d:`cada R$ 100 vendidos deixam R$ ${nf1.format(X.mc*100)} para pagar a estrutura (meta R$ ${nf1.format(P.mc*100)}${mcH!=null?`, média recente R$ ${nf1.format(mcH*100)}`:""}). CMV em ${pc(X.cmvp)} da receita.`});
   if (X.ch.length>1){
