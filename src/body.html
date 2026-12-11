@@ -243,29 +243,6 @@ V.cmv = () => {
 };
 
 /* ---------- Balanço patrimonial (estrutura; saldos preenchidos à medida que a empresa informa) ---------- */
-V.balanco = () => {
-  const F=LIVE.snap&&LIVE.snap.fluxo, sf=F?line(F,"Saldo Final"):null;
-  let km=-1; if(sf) for(let k=11;k>=0;k--){ if(closed[k]&&sf.r[k]){ km=k; break; } }
-  const caixa = km>=0 ? sf.r[km] : null;
-  const ni=`<span class="dim">a informar</span>`;
-  const row=(n,v,fonte)=>`<tr><td>${n}</td><td>${v==null?ni:brl(v)}</td><td class="dim" style="text-align:left">${fonte}</td></tr>`;
-  return head(`Balanço — ${ANO}`, "O que a empresa tem (ativo), o que deve (passivo) e o que sobra para os sócios (patrimônio líquido).", `<div class="ctl">${anoSel()}</div>`) +
-  `<section class="grid g2">
-    <div class="panel"><h2>Ativo <small>bens e direitos</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th>Saldo</th><th style="text-align:left">Origem</th></tr></thead><tbody>
-      ${row("Caixa e bancos", caixa, km>=0?`saldo final de ${MF[km].toLowerCase()} no Fluxo de caixa`:"Fluxo de caixa")}
-      ${row("Recebíveis de apps (iFood, Anota Aí)", null, "repasses a receber no fim do mês")}
-      ${row("Estoque de insumos", null, "contagem de estoque do fim do mês")}
-      ${row("Máquinas, equipamentos e instalações", null, "lista de bens e valor de compra")}
-    </tbody></table></div></div>
-    <div class="panel"><h2>Passivo e patrimônio <small>obrigações e capital dos sócios</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th>Saldo</th><th style="text-align:left">Origem</th></tr></thead><tbody>
-      ${row("Fornecedores a pagar", null, "contas a pagar em aberto")}
-      ${row("Salários, encargos e impostos a pagar", null, "folha e guias do mês seguinte")}
-      ${row("Empréstimos e financiamentos", null, "saldo devedor nos contratos (BNB, máquinas)")}
-      ${row("Patrimônio líquido", null, "ativo − passivo")}
-    </tbody></table></div></div>
-  </section>
-  <section class="panel"><p class="note">O balanço fica completo quando a empresa informar, no fechamento, os saldos de fim de mês marcados como <i>a informar</i>. Com ele, o painel passa a mostrar liquidez (folga para pagar as contas de curto prazo) e endividamento.</p></section>`;
-};
 V.caixa = () => {
   if (!LIVE.snap) return snapVazio("Fluxo de caixa");
   const F=LIVE.snap.fluxo, L=l=>F.find(x=>x.l.startsWith(l))||{r:zeros(),p:zeros()};
@@ -370,6 +347,7 @@ function updateCounts(){
   db.collection("config").onSnapshot(s=>{ LIVE.cfgDocs=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); onConfig(); }, e=>{ LIVE.err=e.code; LIVE.cfgLoaded=true; render(); });
   db.collection("historico").onSnapshot(s=>{ LIVE.hist=Object.fromEntries(s.docs.map(d=>[+d.id,d.data()])); LIVE.cfgVer++; onModel(); });
     if (user){ try{ LIVE.isAdmin=await user.canEdit(); }catch(e){} navVis(); }
+  db.collection("balanco").onSnapshot(s=>{ LIVE.bal=docs(s); const a=document.activeElement; if(curRoute()==="balanco" && !(a&&a.closest&&a.closest("#balForm,.balgrid"))) rerenderKeep(); }, ()=>{ LIVE.bal=[]; });
   db.collection("concorrencia").onSnapshot(s=>{ LIVE.conc=docs(s); const a=document.activeElement; if(["produtos","comercial"].includes(curRoute()) && !(a&&a.closest&&a.closest("#concForm"))) rerenderKeep(); }, ()=>{ LIVE.conc=[]; });
   db.collection("snapshot").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="planilha"); LIVE.snap=d?d.data():null; navVis(); if(["caixa","cmv","produtos","balanco","comercial"].includes(curRoute())) rerenderKeep(); });
 })();
@@ -579,6 +557,7 @@ function arqBody(){
 /*__REALIZACAO__*/
 /*__RELATORIO__*/
 /*__COMERCIAL__*/
+/*__BALANCO__*/
 /*__SAIPOS__*/
 /* ---------- Router ---------- */
 const ROUTES = Object.keys(V);
@@ -630,6 +609,7 @@ function render(){
   if(r==="config") bindConfig();
   if(r==="relatorio") bindRelatorio();
   if(r==="comercial") bindComercial();
+  if(r==="balanco") bindBalanco();
   if(r==="produtos"){ bindPreco(); main.querySelectorAll("[data-scroll]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.scroll); if(t) t.scrollIntoView({block:"start"}); });
     if(ui.goPesquisa){ ui.goPesquisa=false; const t=document.getElementById("pesquisa"); if(t) t.scrollIntoView({block:"start"}); const pr=document.getElementById("cfPreco"); if(pr) pr.focus({preventScroll:true}); } }
   const sp=document.getElementById("simPct"); if(sp) sp.oninput=()=>{ const p=+sp.value/100, g=p*+sp.dataset.big*+sp.dataset.dm; document.getElementById("simPctV").textContent=sp.value+"%"; document.getElementById("simGanho").textContent=brlK(g); document.getElementById("simAno").textContent=brlK(g*12); };
