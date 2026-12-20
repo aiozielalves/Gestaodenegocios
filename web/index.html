@@ -118,6 +118,8 @@ td.wrap{white-space:normal;min-width:220px;font-family:var(--f-body);font-size:1
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .status{font-size:12.5px;color:var(--muted)}
 .status.err{color:var(--bad)}
+.metabar{margin:0;padding:10px 14px;border-radius:8px;font-size:13.5px;background:var(--sunk);border-left:4px solid var(--warn)} .metabar.ok{border-left-color:var(--good)}
+.metaleit{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:500 12px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -346,7 +348,7 @@ const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i styl
 const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
 const perGet=(key,ks)=>{ const p=store.get("per."+key,{}); const m=p.m||"ano"; let k=p.k; if(!ks.includes(k)) k=ks.includes(mes)?mes:ks[ks.length-1]; return {m,k}; };
 const perSel=(key,ks,P,opts)=>`<div class="ctl"><div class="seg" role="group" aria-label="Período">${opts.map(([v,n])=>`<button data-perm="${key}|${v}" aria-pressed="${P.m===v}">${n}</button>`).join("")}</div>${P.m==="mes"?`<label for="perK_${key}">Mês</label><select id="perK_${key}" data-perk="${key}">${ks.map(k=>`<option value="${k}" ${k===P.k?"selected":""}>${MF[k]}</option>`).join("")}</select>`:""}</div>`;
-const mesSel = () => `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]?"":"disabled"}>${MF[i]}${closed[i]?"":" (não fechado)"}</option>`).join("")}</select></div>`;
+const mesSel = () => { const meta=lastClosed<0; return `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]||meta?"":"disabled"}>${MF[i]}${closed[i]||meta?"":" (não fechado)"}</option>`).join("")}</select></div>`; };
 const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div>${ctl}</header>`;
 const nulls = v => v.map((x,i)=>closed[i]?x:null);
 const snapVazio = t => head(t, "Este módulo mostra dados operacionais importados da planilha da empresa.") + `<div class="empty">Esta empresa ainda não tem dados operacionais importados.</div>`;
@@ -731,14 +733,14 @@ function renderAcoesList(){
   const ro=readOnly();
   const ganho=sum(LIVE.acoes.filter(a=>a.status!=="resolvida").map(a=>+a.impacto||0));
   const rows=CATS.map(c=>{
-    const r=line(D.real,c), p=line(D.plan,c); const f=r&&p?farol(c,r.v[mes],p.v[mes]):null;
+    const r=line(D.real,c), p=line(D.plan,c); const f=r&&p&&closed[mes]?farol(c,r.v[mes],p.v[mes]):null;
     const items=LIVE.acoes.filter(a=>a.categoria===c).sort((a,b)=>(a.status==="resolvida")-(b.status==="resolvida")||String(a.prazo||"9").localeCompare(String(b.prazo||"9")));
     if(!items.length && !(f&&(f.k==="ate"||f.k==="cri"))) return "";
     return `<div class="cat"><header><h3>${esc(c)}</h3><div class="actions">${f?`<span class="src">${MF[mes]}: real ${brl(r.v[mes])} · plano ${brl(p.v[mes])}</span>${pill(f)}`:""}${ro?"":`<button class="btn sm" data-newcat="${esc(c)}">+ ação</button>`}</div></header>
       ${items.length?`<div class="tw"><table><thead><tr><th>Ação</th><th style="text-align:left">Responsável</th><th>Prazo</th><th>Ganho/mês</th><th style="text-align:left">Status</th><th></th></tr></thead><tbody>${items.map(a=>{const [st,k]=ST[a.status]||ST.aberta;return `<tr><td class="wrap" style="font-size:13px">${esc(a.acao)}</td><td style="text-align:left;font-family:var(--f-body)">${respSpan(a.resp)}</td><td class="${isLate(a)?"late":""}">${a.prazo?fmtDate(a.prazo):"—"}</td><td>${a.impacto?brl(+a.impacto):"—"}</td><td style="text-align:left">${ro?`<span class="pill p-${k}">${a.status==="resolvida"?"Concluída":st}</span>`:`<select class="inl" data-ast="${esc(a.id)}">${Object.entries(ST).map(([kk,[t]])=>`<option value="${kk}" ${a.status===kk?"selected":""}>${kk==="resolvida"?"Concluída":t}</option>`).join("")}</select>`}</td><td>${ro?"":`<button class="btn sm" data-eda="${esc(a.id)}">Editar</button> <button class="btn sm dan" data-dela="${esc(a.id)}">${ui.confirm===a.id?"Confirmar":"Excluir"}</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Desvio desfavorável sem ação registrada.</p>`}</div>`;
   }).join("");
   box.innerHTML = `<h2>Plano de ação <small>${LIVE.acoes.filter(a=>a.status!=="resolvida").length} abertas · ganho estimado ${brl(ganho)}/mês</small></h2>` +
-    (rows || `<div class="empty">Nenhuma ação registrada e nenhum desvio desfavorável em ${MF[mes]}. Use “Nova ação” para registrar a primeira.</div>`);
+    (rows || `<div class="empty">${closed[mes]?`Nenhuma ação registrada e nenhum desvio desfavorável em ${MF[mes]}.`:`Nenhuma ação registrada. ${MF[mes]} ainda não tem realizado: os desvios aparecem quando o mês for enviado.`} Use “Nova ação” para registrar a primeira.</div>`);
   fillNames(box);
   box.querySelectorAll("[data-newcat]").forEach(b=>b.onclick=()=>openAcaoForm({categoria:b.dataset.newcat}));
   box.querySelectorAll("[data-ast]").forEach(s=>s.onchange=()=>write(()=>LIVE.db.doc("acoes/"+s.dataset.ast).update({status:s.value,atualizadoEm:Date.now(),atualizadoPor:LIVE.me}),"Status atualizado."));
@@ -1561,7 +1563,7 @@ function diagnostico(){
   return {i, rb, rbP, mc, cmvp, df, ll, llP, pe, ms, finp, dep, ch, tch, placar, score, C, desv, pend, ac, late, veredito, vsOrc, ytdLL, ytdLLP, ytdRB, ytdRBP, prev, rbs, g, dR};
 }
 V.relatorio = () => {
-  if (lastClosed<0) return semRealizado("Painel de gestão");
+  if (lastClosed<0) return painelMeta();
   const X=diagnostico();
   const sc = X.score>=70?"fav":X.score>=45?"ate":"cri";
   const saude=`<div class="panel kpi kscore"><span class="lab">Índice de saúde</span><span class="val">${X.score}<small>/100</small></span><span class="sub"><span class="pill p-${sc}">${sc==="fav"?"ok":sc==="cri"?"crítico":"atenção"}</span> média dos indicadores ao lado</span></div>`;
@@ -1597,6 +1599,7 @@ function resChart(X){
 }
 function bindRelatorio(){
   bindAcomp();
+  if (lastClosed<0) bindMeta();
   const na=document.getElementById("novaAcao"); if(na) na.onclick=()=>openAcaoForm(null);
   renderAcoesList();
   const pa=document.getElementById("planoAcao");
@@ -1611,6 +1614,84 @@ function bindRelatorio(){
     const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Painel de gestão ${esc(CFG.empresa.nome)} ${M[mes]} ${ANO}</title><style>${css} body{padding:24px} .relrail{display:none}</style></head><body><main style="display:flex;flex-direction:column;gap:18px;max-width:1100px;margin:auto">${body}</main></body></html>`;
     try{ await dl.save({filename:`relatorio-${slugId(CFG.empresa.nome)}-${ANO}-${pad2(mes+1)}.html`, data:html}); }catch(e){ if(e.code!=="declined") setStatus("Não foi possível baixar ("+e.code+").", true); }
   };
+}
+
+/* ---------- Painel de metas: ano sem mês realizado. O planejamento vira a meta e o painel mostra tudo o que dá para tirar dele. ---------- */
+function painelMeta(){
+  const Pl=planYear(ANO).P, dP=D.plan, g=k=>line(dP,k).v, i=mes;
+  const rb=g("RECEITA BRUTA"), imp=g("(-) Impostos"), cmv=g("(-) Custo"), lb=g("LUCRO BRUTO"), df=g("(-) DESPESAS FIXAS"), lo=g("(=) LUCRO OPERACIONAL"), fin=g("(-) Despesas Financeiras"), ll=g("(=) LUCRO LÍQUIDO");
+  const acoes=`<section class="panel" id="planoAcao"><div id="acaoFormBox"></div><div id="acoesList"><div class="empty">Carregando plano de ação…</div></div>
+    <div class="actions">${readOnly()?"":`<button class="btn pri" id="novaAcao">Nova ação</button>`}<span id="liveStatus" class="status" role="status"></span></div></section>`;
+  if (!sum(rb) && !sum(df) && !sum(cmv)) return head(`Painel de gestão — ${ANO}`, `Ainda não há mês realizado nem orçamento em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) +
+    `<div class="empty">Monte o orçamento do ano em <a href="#orcamento">Planejamento</a>: o painel passa a mostrar as metas na hora. Depois, envie os arquivos do mês em <a href="#realizacao">Realização</a> para comparar o realizado com a meta.</div>` + acoes;
+  const r=(a,b)=>b?a/b:null, tot=sum, kp=(lab,val,sub,cls="")=>`<div class="panel kpi ${cls}"><span class="lab">${lab}</span><span class="val">${val}</span><span class="sub">${sub}</span></div>`;
+  const pe=k=>{ const m=r(lb[k],rb[k]); return m>0 ? (df[k]+fin[k])/m : null; };
+  const mc=r(lb[i],rb[i]), mo=r(lo[i],rb[i]), ml=r(ll[i],rb[i]), mcA=r(tot(lb),tot(rb)), peI=pe(i), seg=peI!=null&&rb[i]?(rb[i]-peI)/rb[i]:null;
+  const peA = mcA>0 ? (tot(df)+tot(fin))/mcA : null, segA = peA!=null&&tot(rb) ? (tot(rb)-peA)/tot(rb) : null;
+  const neg = M.map((_,k)=>k).filter(k=>ll[k]<0), status=planCfg(ANO).status;
+  const kk=(v,ok,warn)=>v==null?"med":v>=ok?"fav":v>=warn?"ate":"cri", pl=(k,t)=>`<span class="pill p-${k}">${t}</span>`;
+  const fixas=dP.filter(x=>x.g);
+  // para onde vai cada R$ 100 da receita meta do mês
+  const comp=[["Impostos",imp[i],"var(--c5)"],["CMV",cmv[i],"var(--warn)"],...fixas.map((x,j)=>[x.l,x.v[i],`color-mix(in srgb, var(--bad) ${85-j*9}%, var(--surface))`]),["Desp. financeiras",fin[i],"var(--c4)"]].filter(x=>x[1]>0);
+  const segs=rb[i]?[...comp.map(([n,v,c])=>({n,v:v/rb[i],c})), ...(ll[i]>0?[{n:"Lucro",v:ll[i]/rb[i],c:"var(--good)"}]:[])]:[];
+  const custos=B.contas.filter(c=>grupoPapel(c.g)!=="receita").map(c=>({n:contaNome(c.id),grp:GN[c.g]||"",a:tot(Pl[c.id]||[]),m:(Pl[c.id]||[])[i]||0})).filter(x=>x.a>0).sort((a,b)=>b.a-a.a).slice(0,10);
+  const chs=CANAIS.length>1?canalFrom(Pl).map(c=>({c:c.ch,r:line(c.linhas,"RECEITA BRUTA").v[i],lb:line(c.linhas,"LUCRO BRUTO").v[i],ra:tot(line(c.linhas,"RECEITA BRUTA").v)})):[]; const tch=tot(chs.map(x=>x.r));
+  const dreRows=dP.map(x=>{ if(isPct(x.l)) return `<tr class="sub"><td>${esc(x.l)}</td><td class="dim">${pc(x.v[i])}</td><td></td><td class="dim">${pc(x.l.startsWith("Margem de")?mcA:r(tot(lo),tot(rb)))}</td><td></td></tr>`;
+    const t=x.l.startsWith("(=)")||x.l==="(-) DESPESAS FIXAS"||(!x.g&&!x.l.startsWith("(")); if(x.l==="(=) LUCRO ANTES DO IMPOSTO DE RENDA") return "";
+    return `<tr class="${t?"tot":x.g?"sub":""}"><td>${esc(x.l)}</td><td class="${x.v[i]<0?"neg":""}">${brl(x.v[i])}</td><td class="dim">${pc(r(x.v[i],rb[i]))}</td><td class="${tot(x.v)<0?"neg":""}">${brlK(tot(x.v))}</td><td class="dim">${pc(r(tot(x.v),tot(rb)))}</td></tr>`; }).join("");
+  return head(`Painel de gestão — metas de ${MF[i]} ${ANO}`, `Ainda não há mês realizado em ${ANO}: o planejamento vira a meta. Quando o primeiro mês for enviado em Realização, o painel passa a comparar realizado com meta.`, `<div class="ctl">${mesSel()}</div>`) +
+  `<p class="metabar ${status==="aprovado"?"ok":""}">${status==="aprovado"?"Orçamento aprovado: estas são as metas oficiais do ano.":`Orçamento em rascunho: as metas ainda podem mudar. Aprove em <a href="#orcamento">Planejamento</a> quando estiver fechado.`}</p>
+  <section class="grid g4">
+    ${kp("Receita meta", brlK(rb[i]), `no ano ${brlK(tot(rb))} · média ${brlK(tot(rb)/12)}/mês`)}
+    ${kp("Margem de contribuição", pc(mc), `${pl(kk(mc,P.mc,P.mc-0.05),`referência ${pc(P.mc)}`)} ano ${pc(mcA)}`)}
+    ${kp("Lucro operacional meta", brlK(lo[i]), `${pl(kk(mo,P.mo,0),`${pc(mo)} da receita`)} referência ${pc(P.mo)}`)}
+    ${kp("Lucro líquido meta", brlK(ll[i]), `${pl(ll[i]>=0?"fav":"cri",pc(ml))} no ano <b class="${tot(ll)<0?"neg":"pos"}">${brlK(tot(ll))}</b>`)}
+  </section>
+  <section class="grid g4">
+    ${kp("Ponto de equilíbrio", peI!=null?brlK(peI):"—", peI!=null?`receita mínima em ${M[i]} para não ter prejuízo`:"margem de contribuição não cobre os custos")}
+    ${kp("Margem de segurança", pc(seg), seg==null?"sem ponto de equilíbrio":seg>=0?`a receita meta pode cair ${pc(seg)} antes do prejuízo`:`faltam ${brlK(peI-rb[i])} de receita para empatar`)}
+    ${kp("Teto de CMV", brlK(cmv[i]), `${pc(r(cmv[i],rb[i]))} da receita · ano ${brlK(tot(cmv))}`)}
+    ${kp("Teto de despesas fixas", brlK(df[i]), `${pc(r(df[i],rb[i]))} da receita · + financeiras ${brlK(fin[i])}`)}
+  </section>
+  <section class="grid gmain">
+    <div class="panel"><h2>Metas mês a mês <small>receita, lucro líquido e ponto de equilíbrio · ${ANO}</small></h2>
+      <div class="chart">${chart({labels:M,active:i,bars:[{n:"Receita meta",c:"var(--plan)",v:rb}],lines:[{n:"Ponto de equilíbrio",c:"var(--bad)",dash:true,v:M.map((_,k)=>pe(k))},{n:"Lucro líquido meta",c:"var(--warn)",v:ll}]})}</div>
+      ${legend([["Receita meta","var(--plan)"],["Ponto de equilíbrio","var(--bad)"],["Lucro líquido meta","var(--warn)"]])}
+      <p class="src">Ponto de equilíbrio = (despesas fixas + financeiras) ÷ margem de contribuição do mês. No ano: ${peA!=null?`${brlK(peA)} de receita (${brlK(peA/12)}/mês), margem de segurança ${pc(segA)}`:"a margem não cobre os custos"}.</p>
+    </div>
+    <div class="panel"><h2>Leitura das metas <small>${ANO}</small></h2>
+      <ul class="metaleit">
+        <li>${tot(ll)>=0?`O plano fecha o ano com lucro de <b>${brlK(tot(ll))}</b> (${pc(r(tot(ll),tot(rb)))} da receita).`:`O plano fecha o ano com <b class="neg">prejuízo de ${brlK(-tot(ll))}</b>: ${peA!=null?`seria preciso vender ${brlK(peA-tot(rb))} a mais no ano, ou cortar o mesmo valor de margem em custos.`:"a margem de contribuição não cobre a estrutura."}`}</li>
+        <li>${neg.length?`${neg.length===12?"Todos os meses":`${neg.length} ${neg.length>1?"meses":"mês"}`} com prejuízo previsto${neg.length<12?`: ${neg.map(k=>M[k]).join(", ")}`:""}.`:"Nenhum mês com prejuízo previsto."}</li>
+        <li>Margem de contribuição planejada de <b>${pc(mcA)}</b> ${mcA!=null&&mcA>=P.mc?"atinge":"fica abaixo d"}a referência de ${pc(P.mc)}${mcA!=null&&mcA<P.mc?`: cada ponto a menos custa ${brlK(tot(rb)*0.01)} no ano.`:"."}</li>
+        <li>CMV planejado de ${pc(r(tot(cmv),tot(rb)))} da receita e estrutura fixa de ${pc(r(tot(df),tot(rb)))}. ${custos[0]?`A maior conta de custo é <b>${esc(custos[0].n)}</b> (${brlK(custos[0].a)} no ano).`:""}</li>
+        ${chs.length?`<li>Canal com maior receita prevista: <b>${esc(chs.slice().sort((a,b)=>b.ra-a.ra)[0].c.nome)}</b>.</li>`:""}
+      </ul>
+      <a href="#orcamento" class="src">Ajustar o planejamento →</a>
+    </div>
+  </section>
+  ${segs.length?`<section class="panel"><h2>Para onde vai cada R$ 100 da receita meta <small>${MF[i]}</small></h2>
+    <div class="stk"><div class="stkh"><span><b>${MF[i]}</b></span><span class="dim">${ll[i]>=0?`sobram <b class="pos">R$ ${nf1.format(ll[i]/rb[i]*100)}</b> de lucro`:`os custos passam a receita em <b class="neg">R$ ${nf1.format(-ll[i]/rb[i]*100)}</b>`}</span></div>
+    <div class="stkbar">${segs.map(s=>`<i style="width:${Math.max(0,Math.min(100,s.v*100)).toFixed(2)}%;background:${s.c}" title="${esc(s.n)}: R$ ${nf1.format(s.v*100)}"></i>`).join("")}</div>
+    <div class="stkleg">${segs.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)} ${nf1.format(s.v*100)}</span>`).join("")}</div></div></section>`:""}
+  <section class="grid g2">
+    <div class="panel"><h2>DRE meta <small>${MF[i]} e ano</small></h2><div class="tw"><table><thead><tr><th>Linha</th><th>${M[i]}</th><th>% rec.</th><th>Ano</th><th>% rec.</th></tr></thead><tbody>${dreRows}</tbody></table></div></div>
+    <div class="panel"><h2>Maiores custos planejados <small>${ANO}</small></h2><div class="tw"><table><thead><tr><th>Conta</th><th>${M[i]}</th><th>Ano</th><th>% rec.</th></tr></thead><tbody>
+      ${custos.map(x=>`<tr><td>${esc(x.n)}<br><small class="dim">${esc(x.grp)}</small></td><td>${brlK(x.m)}</td><td>${brlK(x.a)}</td><td class="dim">${pc(r(x.a,tot(rb)))}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${chs.length?`<h2 style="margin-top:10px">Canais na meta <small>${MF[i]}</small></h2><div class="tw"><table><thead><tr><th>Canal</th><th>Receita</th><th>Part.</th><th>MC %</th></tr></thead><tbody>
+        ${chs.map(x=>`<tr><td><span class="dot" style="background:${x.c.cor}"></span> ${esc(x.c.nome)}</td><td>${brlK(x.r)}</td><td>${pc(r(x.r,tch),0)}</td><td>${pc(r(x.lb,x.r))}</td></tr>`).join("")}</tbody></table></div>`:""}
+    </div>
+  </section>
+  <section class="panel"><h2>Tabela de metas <small>clique num mês para vê-lo acima</small></h2><div class="tw"><table><thead><tr><th>Indicador</th>${M.map((m,k)=>`<th>${k===i?`<b>${m}</b>`:`<a href="#relatorio" data-mmes="${k}">${m}</a>`}</th>`).join("")}<th>Ano</th></tr></thead><tbody>
+    ${[["Receita",rb],["CMV",cmv],["Lucro bruto",lb],["Despesas fixas",df],["Desp. financeiras",fin],["Lucro líquido",ll]].map(([n,v])=>`<tr class="${n==="Lucro líquido"?"tot":""}"><td>${n}</td>${v.map(x=>`<td class="${x<0?"neg":""}">${brlK(x)}</td>`).join("")}<td>${brlK(tot(v))}</td></tr>`).join("")}
+    <tr class="sub"><td>Margem de contribuição</td>${M.map((_,k)=>`<td>${pc(r(lb[k],rb[k]))}</td>`).join("")}<td>${pc(mcA)}</td></tr>
+    <tr class="sub"><td>Ponto de equilíbrio</td>${M.map((_,k)=>`<td>${pe(k)!=null?brlK(pe(k)):"—"}</td>`).join("")}<td>${peA!=null?brlK(peA):"—"}</td></tr>
+  </tbody></table></div><p class="src">Fonte: módulo Planejamento (${status==="aprovado"?"aprovado":"rascunho"}). Os limites de referência (margem de contribuição e margem operacional) são os do farol do DRE.</p></section>
+  ${acoes}`;
+}
+function bindMeta(){
+  document.querySelectorAll("[data-mmes]").forEach(a=>a.onclick=e=>{ e.preventDefault(); mes=+a.dataset.mmes; mesEscolhido=true; render(); });
 }
 
 /* ================= Painel comercial: portfólio × canal (engenharia de cardápio) ================= */
@@ -2133,7 +2214,8 @@ function refreshModel(){
   D.real = dreFrom(R); D.plan = dreFrom(Pl);
   D.canais = canalFrom(R);
   RB = line(D.real,"RECEITA BRUTA").v; closed = cl.slice(); lastClosed = closed.lastIndexOf(true);
-  if (!mesEscolhido || !closed[mes]) mes = lastClosed>=0 ? lastClosed : 0;
+  if (lastClosed<0){ if (!mesEscolhido) mes = ANO===new Date().getFullYear() ? new Date().getMonth() : 0; }
+  else if (!mesEscolhido || !closed[mes]) mes = lastClosed;
 }
 let mesEscolhido = false;
 function setAno(a){ ANO=a; store.set("ano",a); subPlanContas(a); mesEscolhido=false; refreshModel(); rerenderKeep(); }
