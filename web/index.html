@@ -294,7 +294,7 @@ const P_DEF = {amar:0.05, verm:0.1, min:1000, mc:0.45, mo:0.08};
 const P = Object.assign({}, P_DEF, store.get("params", {})||{});
 const line = (arr, lab) => arr.find(x => x.l.toUpperCase().startsWith(lab.toUpperCase()));
 let ANO = store.get("ano", new Date().getFullYear());
-let RB = zeros12(), closed = Array(12).fill(false), lastClosed = -1, mes = store.get("mes", 9);
+let RB = zeros12(), closed = Array(12).fill(false), parcial = Array(12).fill(false), lastClosed = -1, mes = store.get("mes", 9);
 function zeros12(){ return Array(12).fill(0); }
 
 const nf0 = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
@@ -347,7 +347,8 @@ const legend = items => `<div class="legend">${items.map(([n,c])=>`<span><i styl
 const semRealizado = t => head(`${t} — ${ANO}`, `Ainda não há mês realizado em ${ANO}.`, `<div class="ctl">${anoSel()}</div>`) + `<div class="empty">Envie os arquivos do primeiro mês em <a href="#realizacao">Realização</a>. O orçamento do ano está em <a href="#orcamento">Planejamento</a>.</div>`;
 const perGet=(key,ks)=>{ const p=store.get("per."+key,{}); const m=p.m||"ano"; let k=p.k; if(!ks.includes(k)) k=ks.includes(mes)?mes:ks[ks.length-1]; return {m,k}; };
 const perSel=(key,ks,P,opts)=>`<div class="ctl"><div class="seg" role="group" aria-label="Período">${opts.map(([v,n])=>`<button data-perm="${key}|${v}" aria-pressed="${P.m===v}">${n}</button>`).join("")}</div>${P.m==="mes"?`<label for="perK_${key}">Mês</label><select id="perK_${key}" data-perk="${key}">${ks.map(k=>`<option value="${k}" ${k===P.k?"selected":""}>${MF[k]}</option>`).join("")}</select>`:""}</div>`;
-const mesSel = () => { const meta=lastClosed<0; return `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>`<option value="${i}" ${i===mes?"selected":""} ${closed[i]||meta?"":"disabled"}>${MF[i]}${closed[i]||meta?"":" (não fechado)"}</option>`).join("")}</select></div>`; };
+const mesSel = () => { const meta=lastClosed<0; return `<div class="ctl">${anoSel()}<label for="mesSel">Mês</label><select id="mesSel">${M.map((m,i)=>{ const ok=closed[i]||parcial[i]||meta; return `<option value="${i}" ${i===mes?"selected":""} ${ok?"":"disabled"}>${MF[i]}${closed[i]||meta?"":parcial[i]?" (em andamento)":" (não fechado)"}</option>`; }).join("")}</select></div>`; };
+const avisoParcial = () => parcial[mes] && !closed[mes] ? `<p class="metabar">${MF[mes]} está em andamento: mostra só o que já foi lançado (despesas pagas até agora${sum(RB)&&RB[mes]?"":", ainda sem receita"}). Os acumulados do ano consideram apenas meses fechados.</p>` : "";
 const head = (t,p,ctl="") => `<header class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div>${ctl}</header>`;
 const nulls = v => v.map((x,i)=>closed[i]?x:null);
 const snapVazio = t => head(t, "Este módulo mostra dados operacionais importados da planilha da empresa.") + `<div class="empty">Esta empresa ainda não tem dados operacionais importados.</div>`;
@@ -409,6 +410,7 @@ V.dre = () => {
   });
   const thead = mode==="mes" ? `<tr><th>Linha do DRE</th><th>Real ${M[mes]}</th><th>Plano ${M[mes]}</th><th>Desvio R$</th><th>Desvio %</th><th>Farol</th><th style="text-align:left">Leitura / ação sugerida</th><th>Real acum.</th><th>Farol acum.</th></tr>` : `<tr><th>Linha do DRE</th>${M.map(m=>`<th>${m}</th>`).join("")}<th>Ano</th></tr>`;
   return head(`Demonstrativo de resultado (DRE) — ${ANO}`, "Realizado × orçado por linha, com farol automático. Os limites são editáveis e recalculam tudo na hora.", `<div class="ctl"><div class="seg" role="group" aria-label="Visão"><button id="mMes" aria-pressed="${mode==="mes"}" ${lastClosed<0?"disabled":""}>Mês</button><button id="mAno" aria-pressed="${mode==="ano"}" ${lastClosed<0?"disabled":""}>Realizado no ano</button><button id="mOrc" aria-pressed="${mode==="orc"}">Orçado no ano</button></div>${mode==="mes"?mesSel():`<div class="ctl">${anoSel()}</div>`}</div>`) +
+  (mode==="mes"?avisoParcial():"") +
   `<section class="panel"><h2>Parâmetros do farol</h2>
     <div class="ctl" style="gap:16px">
       <label>Atenção acima de <input type="number" id="pAmar" step="1" value="${Math.round(P.amar*100)}"> %</label>
@@ -869,7 +871,8 @@ function realYear(ano){
   }
   const ops = recOperacionais();
   const closed = zeros().map((_,i)=>ops.reduce((t,id)=>t+(R[id]?R[id][i]:0),0)>0);
-  return (_realCache[key] = {R, imp, closed, compras: acc.compras||Array(12).fill(null)});
+  const parcial = zeros().map((_,i)=>!closed[i] && B.contas.some(c=>R[c.id]&&R[c.id][i]));
+  return (_realCache[key] = {R, imp, closed, parcial, compras: acc.compras||Array(12).fill(null)});
 }
 
 /* Orçado: orçamento importado da planilha (se houver) ou projeção pelo histórico; depois método por conta, ajuste % e valores manuais */
@@ -1567,6 +1570,7 @@ function painelRelatorio(){
   const sc = X.score>=70?"fav":X.score>=45?"ate":"cri";
   const saude=`<div class="panel kpi kscore"><span class="lab">Índice de saúde</span><span class="val">${X.score}<small>/100</small></span><span class="sub"><span class="pill p-${sc}">${sc==="fav"?"ok":sc==="cri"?"crítico":"atenção"}</span> média dos indicadores ao lado</span></div>`;
   return head(`Painel de gestão — ${MF[mes]} ${ANO}`, "", `<div class="ctl">${mesSel()}<button class="btn" id="relBaixar">Baixar relatório</button></div>`) +
+  avisoParcial() +
   `<section class="grid g3">${saude}${X.placar.map(p=>`<div class="panel kpi"><span class="lab">${esc(p.n)}</span><span class="val">${p.v}</span><span class="sub"><span class="pill p-${p.k}">${p.k==="fav"?"ok":p.k==="cri"?"crítico":"atenção"}</span> ${esc(p.d)}</span></div>`).join("")}</section>
   <section class="panel"><h2>Resultado mês a mês <small>lucro líquido realizado × orçado em ${ANO} · clique num mês para analisá-lo</small></h2>
     <div class="chart reschart">${resChart(X)}</div>
@@ -2146,12 +2150,12 @@ const permitido = r => !window.GN_PERM || window.GN_PERM.includes(r) || r==="con
 const curRoute = () => { let h=location.hash.slice(1); if (h==="painel"||h==="acompanhamento"||h==="acoes") h="relatorio"; if (h==="arquitetura") h="pendencias"; if (ROUTES.includes(h) && permitido(h)) return h; return permitido("relatorio") ? "relatorio" : (window.GN_PERM||["relatorio"])[0]; };
 function refreshModelSafe(){ if (CFG && CFG.empresa && CFG.estrutura) refreshModel(); }
 function refreshModel(){
-  const {R, closed:cl} = realYear(ANO), {P:Pl} = planYear(ANO);
-  D.real = dreFrom(R); D.plan = dreFrom(Pl);
+  const {R, closed:cl, parcial:pa} = realYear(ANO), {P:Pl} = planYear(ANO);
+  D.real = dreFrom(R); parcial = (pa||Array(12).fill(false)).slice(); D.plan = dreFrom(Pl);
   D.canais = canalFrom(R);
   RB = line(D.real,"RECEITA BRUTA").v; closed = cl.slice(); lastClosed = closed.lastIndexOf(true);
   if (lastClosed<0){ if (!mesEscolhido) mes = ANO===new Date().getFullYear() ? new Date().getMonth() : 0; }
-  else if (!mesEscolhido || !closed[mes]) mes = lastClosed;
+  else if (!mesEscolhido || !(closed[mes]||parcial[mes])) mes = lastClosed;
 }
 let mesEscolhido = false;
 function setAno(a){ ANO=a; store.set("ano",a); subPlanContas(a); mesEscolhido=false; refreshModel(); rerenderKeep(); }
