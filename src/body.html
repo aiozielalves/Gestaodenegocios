@@ -372,7 +372,7 @@ function navVis(){
   const na=document.getElementById("navAdmin"); if(na) na.hidden = LIVE.isAdmin===false;
   document.querySelectorAll(".nav a").forEach(a=>{ const r=(a.getAttribute("href")||"").slice(1); if (r && r!=="config" && !permitido(r)) a.hidden=true; });
   document.querySelectorAll(".navgrp").forEach(g=>{ const vis=[...g.querySelectorAll("a")].some(a=>!a.hidden); g.hidden=!vis; });
-  const uf=document.getElementById("userBox"); if(uf && window.GNS && GNS.user){ uf.hidden=false; uf.innerHTML=`<b>${esc(GNS.user.email)}</b><span>${esc(GNS.adminPlataforma?"Administrador da plataforma":(GNS.PAPEIS[GNS.papel]||""))}</span><div class="actions"><a class="linkbtn" href="${location.pathname}">Trocar empresa</a>${GNS.adminPlataforma?`<a class="linkbtn" href="admin.html">Console</a>`:""}<button class="linkbtn" id="btnSair">Sair</button></div>`; const bs=document.getElementById("btnSair"); if(bs) bs.onclick=()=>GNS.sair(); }
+  const uf=document.getElementById("userBox"); if(uf && window.GNS && GNS.user){ uf.hidden=false; uf.innerHTML=`<b>${esc(GNS.user.email)}</b><span>${esc(GNS.adminPlataforma?"Administrador da plataforma":(GNS.PAPEIS[GNS.papel]||""))}</span><div class="actions"><a class="linkbtn" href="${location.pathname}">Trocar empresa</a>${GNS.adminPlataforma?`<a class="linkbtn" href="admin.html">Console</a>`:""}<button class="linkbtn" id="btnSenha">Alterar senha</button><button class="linkbtn" id="btnSair">Sair</button></div>`; const bs=document.getElementById("btnSair"); if(bs) bs.onclick=()=>GNS.sair(); const bp=document.getElementById("btnSenha"); if(bp) bp.onclick=()=>GNS.alterarSenha(); }
   document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("off", !ok));
 }
 function subPlanContas(ano){
