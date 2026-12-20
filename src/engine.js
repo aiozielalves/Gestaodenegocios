@@ -58,7 +58,8 @@ function realYear(ano){
   }
   const ops = recOperacionais();
   const closed = zeros().map((_,i)=>ops.reduce((t,id)=>t+(R[id]?R[id][i]:0),0)>0);
-  return (_realCache[key] = {R, imp, closed, compras: acc.compras||Array(12).fill(null)});
+  const parcial = zeros().map((_,i)=>!closed[i] && B.contas.some(c=>R[c.id]&&R[c.id][i]));
+  return (_realCache[key] = {R, imp, closed, parcial, compras: acc.compras||Array(12).fill(null)});
 }
 
 /* Orçado: orçamento importado da planilha (se houver) ou projeção pelo histórico; depois método por conta, ajuste % e valores manuais */
