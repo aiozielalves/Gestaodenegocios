@@ -19,6 +19,12 @@ Resultado: `https://<seu-projeto>.pages.dev` com login (Google e link por e-mail
    - Em console.cloud.google.com → APIs e serviços → Credenciais → Criar credencial → **ID do cliente OAuth** → Aplicativo da Web.
    - Em *URIs de redirecionamento autorizados* coloque `https://<seu-projeto>.supabase.co/auth/v1/callback`.
    - Copie o *Client ID* e o *Client Secret* para **Supabase → Authentication → Providers → Google** e ative.
+   - Depois de ativar, coloque `google: true` em `web/config.js` para o botão "Entrar com Google" aparecer (sem isso ele fica oculto).
+4. **Senha própria**: o login aceita e-mail e senha. No primeiro acesso a pessoa entra pelo link do e-mail e o site pede para criar a senha; depois disso não depende mais de e-mail. "Alterar senha" fica no rodapé do menu.
+5. **E-mail próprio (SMTP)**, recomendado antes de convidar equipes: o envio embutido do Supabase permite só ~2 e-mails/hora.
+   - **Authentication → Emails → SMTP Settings**: ative, remetente e usuário = a conta de envio, host `smtp.gmail.com`, porta `465`, senha = *senha de app* do Google (myaccount.google.com/apppasswords, exige verificação em 2 etapas; cole sem espaços). O limite sobe para 30/hora.
+   - Gmail recém-criado pode recusar o login por alguns dias (erro `535 BadCredentials` em Logs → Auth); nesse caso desligue o SMTP e tente de novo depois, ou use um serviço como Resend com domínio próprio.
+   - **Authentication → Emails → Templates**: cole os modelos em português de `supabase/templates/` (magic_link, confirmation, invite, recovery). Desligar o SMTP volta os modelos ao padrão.
 
 ## 3. Supabase: função de IA
 1. Na Anthropic (console.anthropic.com), crie uma chave de API e defina um limite de gasto mensal.
@@ -70,4 +76,6 @@ A planilha do cliente continua sendo a fonte e funciona sozinha; o site espelha 
 - *"Configuração pendente"* na tela: `web/config.js` ainda tem `COLE_AQUI`.
 - *Link do e-mail volta para a tela de login*: confira o passo 2.1 (Site URL / Redirect URLs).
 - *"Sem acesso"*: a pessoa entrou com um e-mail diferente do convite.
+- *"Error sending magic link email"*: o SMTP está ligado mas recusou o envio; veja Logs → Auth.
+- *"muitas tentativas"*: limite de e-mails por hora; aguarde ou configure o SMTP (passo 2.5).
 - *IA responde "config"*: secret `ANTHROPIC_API_KEY` ausente ou inválido.
